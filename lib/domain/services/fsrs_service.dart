@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:profero/core/utils/canonical_normalizer.dart';
 import 'package:profero/data/db/app_database.dart';
@@ -103,11 +104,11 @@ class FsrsService {
 
     final updatedCard = item.card.copyWith(
       fsrsState: next.state.value,
-      step: next.step,
-      stability: next.stability,
-      difficulty: next.difficulty,
+      step: Value(next.step),
+      stability: Value(next.stability),
+      difficulty: Value(next.difficulty),
       dueAt: next.due.toUtc(),
-      lastReviewAt: reviewTime,
+      lastReviewAt: Value(reviewTime),
       reviewCount: item.card.reviewCount + 1,
     );
 

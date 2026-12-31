@@ -124,7 +124,7 @@ class DeltaCommitService {
 
         if (entry.state != 'active_used') {
           await (_db.update(_db.lexicalEntries)
-                ..where((t) => t.id.equals(entry!.id)))
+                ..where((t) => t.id.equals(entry.id)))
               .write(
             LexicalEntriesCompanion(
               state: const Value('active_used'),
@@ -144,7 +144,7 @@ class DeltaCommitService {
               );
         } else {
           await (_db.update(_db.lexicalEntries)
-                ..where((t) => t.id.equals(entry!.id)))
+                ..where((t) => t.id.equals(entry.id)))
               .write(LexicalEntriesCompanion(updatedAt: Value(now)));
         }
 
