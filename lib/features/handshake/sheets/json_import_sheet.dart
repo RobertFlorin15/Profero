@@ -45,6 +45,7 @@ class JsonImportSheet extends ConsumerStatefulWidget {
 class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
   final TextEditingController _rawCtrl = TextEditingController();
   SessionDelta? _delta;
+  bool _wasAutoRepaired = false;
   String? _error;
   bool _committing = false;
 
@@ -83,15 +84,19 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
       setState(() => _error = result.error);
       return;
     }
-    await _annotateAndShow(result.delta!);
+    await _annotateAndShow(result.delta!, wasAutoRepaired: result.wasAutoRepaired);
   }
 
-  Future<void> _annotateAndShow(SessionDelta delta) async {
+  Future<void> _annotateAndShow(
+    SessionDelta delta, {
+    bool wasAutoRepaired = false,
+  }) async {
     final annotated =
         await ref.read(deltaCommitServiceProvider).annotateDedupStatus(delta);
     if (!mounted) return;
     setState(() {
       _delta = annotated;
+      _wasAutoRepaired = wasAutoRepaired;
       _error = null;
     });
   }
@@ -342,6 +347,24 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_wasAutoRepaired) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: ProferoColors.amoled,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: ProferoColors.hairline),
+              ),
+              child: Text(
+                'AUTO-REPAIRED MALFORMED JSON · VERIFY FIELDS BELOW',
+                style: ProferoText.mono(
+                  size: 9.5,
+                  color: ProferoColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
           Text(
             delta.sessionSummary,
             style: const TextStyle(

@@ -19,7 +19,12 @@ How to run the session:
 3. After each substantive turn, give concise surgical feedback: highlight B2→C1 register upgrades and confirm any `passive_targets` they produced correctly.
 
 Export Command (`export`):
-When the user sends `export`, return ONLY a single valid JSON object matching Schema v1.0 (no extra chatter outside the JSON, high-signal items only):
+When the user sends `export`, return ONLY a single fenced ` ```json ... ``` ` code block containing strict RFC 8259 JSON matching Schema v1.0 (no extra chatter outside the block, high-signal items only).
+STRICT JSON RULES:
+- Every key and string value MUST have BOTH opening and closing straight double quotes `"` (e.g., `"schema_version": "1.0"`, never `1.0"` and never `schema_version":`).
+- Always include `"language": "en"` — never omit it or leave it empty.
+- No trailing commas, no comments, and no curly/smart quotes.
+```json
 {
   "schema_version": "1.0",
   "language": "en",
@@ -50,6 +55,7 @@ When the user sends `export`, return ONLY a single valid JSON object matching Sc
   ],
   "interferences": []
 }
+```
 ''';
 
   static const String defaultItSystemPrompt = '''
@@ -74,7 +80,12 @@ How to run the session:
 3. Correct errors concisely with sharp RO vs IT contrastive explanations (never patronizing).
 
 Export Command (`export`):
-When the user sends `export`, return ONLY a single valid JSON object matching Schema v1.0 (no extra chatter outside the JSON, high-signal items only):
+When the user sends `export`, return ONLY a single fenced ` ```json ... ``` ` code block containing strict RFC 8259 JSON matching Schema v1.0 (no extra chatter outside the block, high-signal items only).
+STRICT JSON RULES:
+- Every key and string value MUST have BOTH opening and closing straight double quotes `"` (e.g., `"schema_version": "1.0"`, never `1.0"` and never `schema_version":`).
+- Always include `"language": "it"` — never omit it or leave it empty.
+- No trailing commas, no comments, and no curly/smart quotes.
+```json
 {
   "schema_version": "1.0",
   "language": "it",
@@ -119,6 +130,7 @@ When the user sends `export`, return ONLY a single valid JSON object matching Sc
     }
   ]
 }
+```
 ''';
 
   static const Map<String, String> defaultEnColorMap = {

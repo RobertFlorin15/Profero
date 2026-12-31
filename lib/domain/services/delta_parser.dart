@@ -2,36 +2,46 @@ import 'dart:convert';
 import 'package:profero/core/utils/canonical_normalizer.dart';
 import 'package:profero/domain/models/delta_models.dart';
 
-/// Tolerant parser for LLM -> App JSON Schema v1.0 payloads.
-/// Extracts JSON between the first '{' and last '}', ignoring chatter and markdown fences.
+/// Tolerant, self-healing parser for LLM -> App JSON Schema v1.0 payloads.
+/// Extracts JSON ignoring chatter/markdown fences and repairs common LLM glitches
+/// such as missing opening quotes on `schema_version` / `"1.0"`, omitted/empty
+/// `language`, missing outer braces, smart quotes, and trailing commas.
 class DeltaParser {
+  static final RegExp _headerKeyPattern = RegExp(
+    r'schema_version|session_summary|processed_inbox_ids',
+    caseSensitive: false,
+  );
+  static final RegExp _sectionKeyPattern = RegExp(
+    r'new_items|promotions|interferences',
+    caseSensitive: false,
+  );
+
   static bool looksLikeDeltaPayload(String raw) {
-    final first = raw.indexOf('{');
-    final last = raw.lastIndexOf('}');
-    if (first == -1 || last <= first) return false;
-    final slice = raw.substring(first, last + 1);
-    return slice.contains('"schema_version"') &&
-        (slice.contains('"new_items"') ||
-            slice.contains('"promotions"') ||
-            slice.contains('"interferences"') ||
-            slice.contains('"session_summary"'));
+    final cleaned = _stripInvisibleAndFences(raw);
+    return _headerKeyPattern.hasMatch(cleaned) &&
+        _sectionKeyPattern.hasMatch(cleaned);
   }
 
   static DeltaParseResult parse(String raw, {String fallbackLanguage = 'en'}) {
-    final firstBrace = raw.indexOf('{');
-    final lastBrace = raw.lastIndexOf('}');
-    if (firstBrace == -1 || lastBrace == -1 || lastBrace <= firstBrace) {
+    final candidate = _extractCandidateSlice(raw);
+    if (candidate == null) {
       return const DeltaParseResult.err(
         'No JSON object found between { and }.',
       );
     }
 
-    final jsonSlice = raw.substring(firstBrace, lastBrace + 1);
+    var wasAutoRepaired = false;
     Object? decoded;
     try {
-      decoded = jsonDecode(jsonSlice);
-    } on FormatException catch (e) {
-      return DeltaParseResult.err('JSON syntax error: ${e.message}');
+      decoded = jsonDecode(candidate);
+    } on FormatException catch (strictError) {
+      final repaired = _repairMalformedJson(candidate);
+      try {
+        decoded = jsonDecode(repaired);
+        wasAutoRepaired = true;
+      } on FormatException {
+        return DeltaParseResult.err('JSON syntax error: ${strictError.message}');
+      }
     }
 
     if (decoded is! Map) {
@@ -39,9 +49,9 @@ class DeltaParser {
     }
 
     final map = Map<String, dynamic>.from(decoded);
-    final schemaVersion = (map['schema_version'] ?? '1.0').toString();
-    final rawLang = (map['language'] ?? fallbackLanguage).toString().trim().toLowerCase();
-    final language = rawLang == 'it' ? 'it' : 'en';
+    final rawVersion = map['schema_version']?.toString().trim();
+    final schemaVersion =
+        (rawVersion == null || rawVersion.isEmpty) ? '1.0' : rawVersion;
     final summary = (map['session_summary'] ?? 'Session delta imported.').toString().trim();
 
     final processedInboxIds = <String>[];
@@ -52,6 +62,16 @@ class DeltaParser {
         if (s.isNotEmpty) processedInboxIds.add(s);
       }
     }
+
+    final rawInterferences = map['interferences'];
+    final hasInterferences =
+        rawInterferences is List && rawInterferences.isNotEmpty;
+
+    final language = _resolveLanguage(
+      map['language'],
+      hasInterferences: hasInterferences,
+      fallbackLanguage: fallbackLanguage,
+    );
 
     final promotions = <PromotionDraft>[];
     final rawPromotions = map['promotions'];
@@ -110,7 +130,6 @@ class DeltaParser {
     }
 
     final interferences = <InterferenceDraft>[];
-    final rawInterferences = map['interferences'];
     if (rawInterferences is List) {
       for (final item in rawInterferences) {
         if (item is! Map) continue;
@@ -164,7 +183,164 @@ class DeltaParser {
         newItems: newItems,
         interferences: interferences,
       ),
+      wasAutoRepaired: wasAutoRepaired,
     );
+  }
+
+  static String _resolveLanguage(
+    Object? raw, {
+    required bool hasInterferences,
+    required String fallbackLanguage,
+  }) {
+    final normalized = (raw?.toString() ?? '').trim().toLowerCase();
+    if (normalized == 'it' || normalized == 'italian' || normalized == 'italiano') {
+      return 'it';
+    }
+    if (normalized == 'en' || normalized == 'english') {
+      return 'en';
+    }
+    if (hasInterferences) return 'it';
+    return fallbackLanguage == 'it' ? 'it' : 'en';
+  }
+
+  static String _stripInvisibleAndFences(String raw) {
+    return raw
+        .replaceAll(RegExp(r'[\uFEFF\u200B\u200C\u200D]'), '')
+        .replaceAll(RegExp(r'```(?:json|JSON)?'), '')
+        .replaceAll('```', '');
+  }
+
+  static String? _extractCandidateSlice(String raw) {
+    final cleaned = _stripInvisibleAndFences(raw).trim();
+    if (cleaned.isEmpty) return null;
+
+    final firstBrace = cleaned.indexOf('{');
+    final lastBrace = cleaned.lastIndexOf('}');
+    final keyMatch = RegExp(
+      r'"?(?:schema_version|language|session_summary|processed_inbox_ids|promotions|new_items|interferences)"?\s*:',
+    ).firstMatch(cleaned);
+
+    // Handle missing outer '{' when text starts directly with a delta key
+    if (keyMatch != null && (firstBrace == -1 || keyMatch.start < firstBrace)) {
+      final tail = lastBrace > keyMatch.start
+          ? cleaned.substring(keyMatch.start, lastBrace + 1)
+          : '${cleaned.substring(keyMatch.start)}\n}';
+      return '{\n$tail';
+    }
+
+    if (firstBrace == -1) return null;
+    if (lastBrace > firstBrace) {
+      return cleaned.substring(firstBrace, lastBrace + 1);
+    }
+    // Truncated trailing brace
+    return '${cleaned.substring(firstBrace)}\n}';
+  }
+
+  static String _repairMalformedJson(String input) {
+    var s = input
+        // Normalize curly/smart double quotes
+        .replaceAll(RegExp(r'[\u201C\u201D\u201E\u00AB\u00BB]'), '"');
+
+    // Remove full-line // comments
+    s = s.replaceAll(RegExp(r'^\s*//.*$', multiLine: true), '');
+
+    // Fix missing opening quote on keys: {schema_version": "1.0" or ,\n language": "en"
+    s = s.replaceAllMapped(
+      RegExp(r'([\{\,\n]\s*)([a-zA-Z_][a-zA-Z0-9_]*)"(\s*:)'),
+      (m) => '${m[1]}"${m[2]}"${m[3]}',
+    );
+
+    // Fix completely unquoted identifier keys: {schema_version: "1.0"
+    s = s.replaceAllMapped(
+      RegExp(r'([\{\,\n]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*:)'),
+      (m) => '${m[1]}"${m[2]}"${m[3]}',
+    );
+
+    // Fix empty/missing value immediately after colon: "language": ,  or "language":\n  "session_summary"
+    s = s.replaceAllMapped(
+      RegExp(
+        r'("(?:language|schema_version|b2_original|note|register|category|initial_state|type)"\s*:\s*)(?=,|\r?\n\s*"|\})',
+      ),
+      (m) => '${m[1]}null',
+    );
+
+    // Fix missing opening quote on scalar values with a closing quote: "schema_version": 1.0",
+    // Anchored to a JSON key so colons inside string values (e.g. "RO: a depinde de") are never touched.
+    s = s.replaceAllMapped(
+      RegExp(
+        r'([\{\,\n]\s*"[a-zA-Z_][a-zA-Z0-9_]*"\s*:\s*)([^"\[\{\s][^"\r\n,\}\]]*)"(\s*[,\}\]])',
+      ),
+      (m) => '${m[1]}"${m[2]}"${m[3]}',
+    );
+
+    // Fix missing closing quote on short scalar fields: "schema_version": "1.0,
+    s = s.replaceAllMapped(
+      RegExp(
+        r'("(?:schema_version|language|category|register|initial_state|type)"\s*:\s*"[^"\r\n,\}\]]+)(?=\s*(?:,|\r?\n|\}))',
+      ),
+      (m) => '${m[1]}"',
+    );
+
+    // Fix bare unquoted language tokens: "language": en
+    s = s.replaceAllMapped(
+      RegExp(
+        r'("language"\s*:\s*)(en|it|english|italian|italiano)\b',
+        caseSensitive: false,
+      ),
+      (m) => '${m[1]}"${m[2]!.toLowerCase()}"',
+    );
+
+    // Fix missing comma between adjacent properties or items separated by newline
+    s = s.replaceAllMapped(
+      RegExp(r'("\s*|null|true|false|\d|\}|\])\r?\n(\s*"[a-zA-Z_][a-zA-Z0-9_]*"\s*:)'),
+      (m) => '${m[1]},\n${m[2]}',
+    );
+
+    // Remove trailing commas before } or ]
+    s = s.replaceAllMapped(
+      RegExp(r',(\s*[\}\]])'),
+      (m) => m[1]!,
+    );
+
+    // Balance any missing closing brackets/braces at EOF
+    return _balanceClosingDelimiters(s);
+  }
+
+  static String _balanceClosingDelimiters(String input) {
+    final stack = <String>[];
+    var inString = false;
+    var escaped = false;
+
+    for (var i = 0; i < input.length; i++) {
+      final ch = input[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch == r'\') {
+          escaped = true;
+        } else if (ch == '"') {
+          inString = false;
+        }
+        continue;
+      }
+      if (ch == '"') {
+        inString = true;
+      } else if (ch == '{') {
+        stack.add('}');
+      } else if (ch == '[') {
+        stack.add(']');
+      } else if ((ch == '}' || ch == ']') && stack.isNotEmpty) {
+        if (stack.last == ch) stack.removeLast();
+      }
+    }
+
+    if (stack.isEmpty) return input;
+    final buf = StringBuffer(input);
+    if (inString) buf.write('"');
+    for (final closer in stack.reversed) {
+      buf.write(closer);
+    }
+    return buf.toString();
   }
 
   static ClozeDraft _parseCloze(

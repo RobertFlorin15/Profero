@@ -114,11 +114,15 @@ class SessionDelta {
 }
 
 class DeltaParseResult {
-  const DeltaParseResult.ok(this.delta) : error = null;
-  const DeltaParseResult.err(this.error) : delta = null;
+  const DeltaParseResult.ok(this.delta, {this.wasAutoRepaired = false})
+      : error = null;
+  const DeltaParseResult.err(this.error)
+      : delta = null,
+        wasAutoRepaired = false;
 
   final SessionDelta? delta;
   final String? error;
+  final bool wasAutoRepaired;
 
   bool get isOk => delta != null;
 }
