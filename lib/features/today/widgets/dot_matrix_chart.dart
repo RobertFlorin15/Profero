@@ -37,11 +37,19 @@ class _DotMatrixChartState extends State<DotMatrixChart> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('14 DAYS · FSRS + OUTPUT', style: ProferoText.microLabel),
+            const Flexible(
+              child: Text(
+                '14 DAYS · FSRS + OUTPUT',
+                overflow: TextOverflow.ellipsis,
+                style: ProferoText.microLabel,
+              ),
+            ),
+            const SizedBox(width: 8),
             Flexible(
               child: Text(
                 '${active.label} · ${active.reviews} rev · ${active.sessions} sess',
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
                 style: const TextStyle(
                   fontSize: 11,
                   color: ProferoColors.textProse,

@@ -263,8 +263,10 @@ class _AppShellState extends ConsumerState<AppShell>
                       ),
                     ],
                   ),
-                  Align(
-                    alignment: Alignment.bottomCenter,
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
                     child: FloatingBottomNav(
                       activeIndex: activeTab,
                       onSelected: (idx) =>

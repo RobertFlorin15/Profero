@@ -229,15 +229,19 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${counts?.passive ?? 0} Passive · ${counts?.active ?? 0} Active · ${counts?.unknown ?? 0} Unknown',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    letterSpacing: 0.5,
-                    color: ProferoColors.textMicro,
-                    fontFeatures: ProferoText.tabular,
+                Flexible(
+                  child: Text(
+                    '${counts?.passive ?? 0} Passive · ${counts?.active ?? 0} Active · ${counts?.unknown ?? 0} Unknown',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      letterSpacing: 0.5,
+                      color: ProferoColors.textMicro,
+                      fontFeatures: ProferoText.tabular,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${items.length} shown',
                   style: const TextStyle(
@@ -290,8 +294,10 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: ProferoColors.subtleBorder),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 10,
+                runSpacing: 4,
                 children: [
                   _RadarCount(
                     label: 'Falso Amico',
@@ -371,10 +377,14 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()}',
-                  style: ProferoText.microLabel.copyWith(fontSize: 10),
+                Expanded(
+                  child: Text(
+                    '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()}',
+                    overflow: TextOverflow.ellipsis,
+                    style: ProferoText.microLabel.copyWith(fontSize: 10),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 ProferoStateBadge(
                   label: formatStateShort(e.state),
                   tone: e.state == 'active_used'
@@ -531,10 +541,14 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()}',
-                style: ProferoText.microLabel.copyWith(fontSize: 10),
+              Expanded(
+                child: Text(
+                  '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()}',
+                  overflow: TextOverflow.ellipsis,
+                  style: ProferoText.microLabel.copyWith(fontSize: 10),
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 dueText,
                 style: const TextStyle(

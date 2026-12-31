@@ -95,24 +95,27 @@ class TodayScreen extends ConsumerWidget {
             children: [
               const ProferoDot(color: ProferoColors.accentSage),
               const SizedBox(width: 7),
-              RichText(
-                text: TextSpan(
-                  style: const TextStyle(
-                    fontFamily: ProferoFonts.sans,
-                    fontSize: 12.5,
-                    color: ProferoColors.textSecondary,
-                    fontFeatures: ProferoText.tabular,
-                  ),
-                  children: [
-                    const TextSpan(text: 'Passive → Active conversion: '),
-                    TextSpan(
-                      text: '${telemetry.conversionPct}%',
-                      style: const TextStyle(
-                        color: ProferoColors.accentSage,
-                        fontWeight: FontWeight.w500,
-                      ),
+              Flexible(
+                child: RichText(
+                  overflow: TextOverflow.ellipsis,
+                  text: TextSpan(
+                    style: const TextStyle(
+                      fontFamily: ProferoFonts.sans,
+                      fontSize: 12.5,
+                      color: ProferoColors.textSecondary,
+                      fontFeatures: ProferoText.tabular,
                     ),
-                  ],
+                    children: [
+                      const TextSpan(text: 'Passive → Active conversion: '),
+                      TextSpan(
+                        text: '${telemetry.conversionPct}%',
+                        style: const TextStyle(
+                          color: ProferoColors.accentSage,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -123,24 +126,27 @@ class TodayScreen extends ConsumerWidget {
               children: [
                 const ProferoDot(color: ProferoColors.accentTerracotta),
                 const SizedBox(width: 7),
-                RichText(
-                  text: TextSpan(
-                    style: const TextStyle(
-                      fontFamily: ProferoFonts.sans,
-                      fontSize: 12.5,
-                      color: ProferoColors.textSecondary,
-                      fontFeatures: ProferoText.tabular,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: '${telemetry.activeTrapsCount}',
-                        style: const TextStyle(
-                          color: ProferoColors.accentTerracotta,
-                          fontWeight: FontWeight.w500,
-                        ),
+                Flexible(
+                  child: RichText(
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontFamily: ProferoFonts.sans,
+                        fontSize: 12.5,
+                        color: ProferoColors.textSecondary,
+                        fontFeatures: ProferoText.tabular,
                       ),
-                      const TextSpan(text: ' active RO → IT traps tracked'),
-                    ],
+                      children: [
+                        TextSpan(
+                          text: '${telemetry.activeTrapsCount}',
+                          style: const TextStyle(
+                            color: ProferoColors.accentTerracotta,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const TextSpan(text: ' active RO → IT traps tracked'),
+                      ],
+                    ),
                   ),
                 ),
               ],

@@ -245,14 +245,18 @@ class InboxScreen extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '$selectedCount selected for Brief',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: ProferoColors.textProse,
-                    fontFeatures: ProferoText.tabular,
+                Flexible(
+                  child: Text(
+                    '$selectedCount selected for Brief',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: ProferoColors.textProse,
+                      fontFeatures: ProferoText.tabular,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 10),
                 ProferoPrimaryButton(
                   label: 'Copy Brief',
                   compact: true,

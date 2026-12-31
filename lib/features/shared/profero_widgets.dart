@@ -302,15 +302,24 @@ class ProferoSheetFrame extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        if (leadingDotColor != null) ...[
-                          ProferoDot(color: leadingDotColor!),
-                          const SizedBox(width: 6),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          if (leadingDotColor != null) ...[
+                            ProferoDot(color: leadingDotColor!),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            child: Text(
+                              title,
+                              overflow: TextOverflow.ellipsis,
+                              style: ProferoText.microLabel,
+                            ),
+                          ),
                         ],
-                        Text(title, style: ProferoText.microLabel),
-                      ],
+                      ),
                     ),
+                    const SizedBox(width: 10),
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
                       behavior: HitTestBehavior.opaque,
