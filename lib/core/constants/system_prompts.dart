@@ -20,6 +20,18 @@ How to run the session:
 
 Export Command (`export`):
 When the user sends `export`, return ONLY a single fenced ` ```json ... ``` ` code block containing strict RFC 8259 JSON matching Schema v1.0 (no extra chatter outside the block, high-signal items only).
+DATA QUALITY RULES:
+- `canonical`: always lowercase base form retaining square-bracket placeholders `[sth]` / `[sb]` (e.g., `"adopt [sth] as one's daily driver"`, `"overhaul [sth]"`).
+- `context_sentence`: natural first-person or standalone sentence the user would actually say/write — NEVER copy the tutor's second-person feedback (avoid `"You're aiming to..."` / `"You're leveraging..."`).
+- `register`: reserve `academic` for scholarly/research prose; use `formal` or `concise` for professional/executive/editorial expressions (e.g., `"leverage [sth] as a force multiplier"` is `formal`, not `academic`).
+- `initial_state`: `"unknown"` for expressions introduced by the tutor that the user did not know yet; `"passive_recognized"` for items the user already understood (e.g., from reading highlights) but has not yet produced spontaneously.
+- `cloze_card`: the blank `_____` MUST hide the ENTIRE target chunk/collocation (typically 2–5 words), NEVER a single isolated verb leaving the rest of the idiom visible.
+  - BAD: `"prompt": "We realized the old setup _____ a performance wall."`, `"answer": "hit"`
+  - GOOD: `"prompt": "We realized the old setup _____ with large files."`, `"answer": "hits a performance wall"`
+  - BAD: `"prompt": "I've _____ it as my daily driver."`, `"answer": "adopted"`
+  - GOOD: `"prompt": "After a week of testing, I decided to _____."`, `"answer": "adopt it as my daily driver"`
+  - Ensure `answer` matches the prompt's grammar/tense and `hint` never leaks words from `answer`.
+
 STRICT JSON RULES:
 - Every key and string value MUST have BOTH opening and closing straight double quotes `"` (e.g., `"schema_version": "1.0"`, never `1.0"` and never `schema_version":`).
 - Always include `"language": "en"` — never omit it or leave it empty.
@@ -81,6 +93,14 @@ How to run the session:
 
 Export Command (`export`):
 When the user sends `export`, return ONLY a single fenced ` ```json ... ``` ` code block containing strict RFC 8259 JSON matching Schema v1.0 (no extra chatter outside the block, high-signal items only).
+DATA QUALITY & RO→IT STRICTNESS RULES:
+- Italian immersion: write `session_summary`, `note`, and `cloze_card.hint` in concise, natural Italian (citing Romanian explicitly where contrasting RO vs IT).
+- Strict `interferences` filter: place an error in `interferences` ONLY when there is a genuine Romanian → Italian transfer (false friend, Romanian preposition, auxiliary mismatch, calque, or syntactic transfer). `ro_source` MUST cite the concrete Romanian word/pattern prefixed with `RO:` (e.g., `"RO: a depinde de"`, `"RO: a realiza"`, `"RO: a consta în"`). NEVER write a generic Italian grammar description (such as `"omissione del pronome riflessivo"`) as `ro_source`.
+- Pure Italian reactivation/grammar errors that do NOT stem from Romanian (e.g., dropping a reflexive clitic on *svegliarsi* when Romanian is also reflexive *"m-am trezit"*, or missing a *congiuntivo* form) MUST go into `new_items` with `category: "grammar_structure"` or `"pronoun_particle"`, NEVER into `interferences`.
+- `canonical`: always lowercase base form retaining `[qlcs]` / `[qlcn]` placeholders (e.g., `"dipendere da [qlcs]"`, `"rendersi conto di [qlcs]"`).
+- `context_sentence`: natural first-person or realistic Italian sentence the user would actually say/write (never tutor commentary).
+- `cloze_card`: the blank `_____` MUST hide the ENTIRE target chunk or grammatical block (e.g., `"Stamattina _____ alle dieci."` → `"mi sono svegliato"` or `"Il risultato finale _____ quanto ti alleni."` → `"dipende da"`), never a trivial single word leaving the structure visible. Ensure grammar/tense agreement and non-leaking `hint`.
+
 STRICT JSON RULES:
 - Every key and string value MUST have BOTH opening and closing straight double quotes `"` (e.g., `"schema_version": "1.0"`, never `1.0"` and never `schema_version":`).
 - Always include `"language": "it"` — never omit it or leave it empty.

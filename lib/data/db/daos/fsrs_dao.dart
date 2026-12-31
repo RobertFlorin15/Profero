@@ -174,6 +174,34 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
           difficultyAfter: Value(difficultyAfter),
         ),
       );
+
+      // Auto-graduate unknown -> passive_recognized when leaving FSRS Learning.
+      // Never auto-promote passive_recognized -> active_used.
+      if (fsrsStateAfter == 2) {
+        final entry = await (select(lexicalEntries)
+              ..where((t) => t.id.equals(entryId)))
+            .getSingleOrNull();
+        if (entry != null && entry.state == 'unknown') {
+          final ts = reviewedAt.toUtc();
+          await (update(lexicalEntries)..where((t) => t.id.equals(entryId)))
+              .write(
+            LexicalEntriesCompanion(
+              state: const Value('passive_recognized'),
+              updatedAt: Value(ts),
+              stateChangedAt: Value(ts),
+            ),
+          );
+          await into(stateTransitions).insert(
+            StateTransitionsCompanion.insert(
+              entryId: entryId,
+              fromState: const Value('unknown'),
+              toState: 'passive_recognized',
+              reason: 'fsrs_graduated',
+              createdAt: ts,
+            ),
+          );
+        }
+      }
     });
   }
 

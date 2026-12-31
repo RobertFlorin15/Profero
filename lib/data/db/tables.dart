@@ -69,8 +69,7 @@ class StateTransitions extends Table {
       )();
   TextColumn get fromState => text().nullable()();
   TextColumn get toState => text()();
-  TextColumn get reason =>
-      text()(); // 'import' | 'llm_promotion' | 'manual' | 'interference_relapse'
+  TextColumn get reason => text()(); // 'import' | 'fsrs_graduated' | 'llm_promotion' | 'manual' | 'interference_relapse'
   IntColumn get sessionId => integer().nullable().references(
         Sessions,
         #id,

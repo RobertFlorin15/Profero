@@ -240,13 +240,14 @@ class DeltaCommitService {
       for (final inf in selectedInterferences) {
         final key = normalizeCanonical(inf.canonical);
         final existing = await _db.lexicalDao.findByCanonical(delta.language, key);
+        final contextSentence = _resolveInterferenceContextSentence(inf);
         if (existing == null) {
           final entryId = await _db.into(_db.lexicalEntries).insert(
                 LexicalEntriesCompanion.insert(
                   language: delta.language,
                   canonical: key,
                   displayChunk: inf.canonical,
-                  category: 'syntax',
+                  category: _categoryForInterferenceType(inf.type),
                   state: const Value('passive_recognized'),
                   isInterference: const Value(true),
                   interferenceType: Value(inf.type),
@@ -263,7 +264,7 @@ class DeltaCommitService {
           await _db.lexicalDao.addExampleIfAbsent(
             entryId: entryId,
             kind: 'context',
-            sentence: inf.naturalIt,
+            sentence: contextSentence,
             createdAt: now,
           );
           await _db.into(_db.stateTransitions).insert(
@@ -304,7 +305,7 @@ class DeltaCommitService {
           await _db.lexicalDao.addExampleIfAbsent(
             entryId: existing.id,
             kind: 'context',
-            sentence: inf.naturalIt,
+            sentence: contextSentence,
             createdAt: now,
           );
           await _db.into(_db.stateTransitions).insert(
@@ -344,6 +345,36 @@ class DeltaCommitService {
       relapsesRecorded: relapsesRecorded,
       inboxArchived: inboxArchived,
     );
+  }
+
+  String _resolveInterferenceContextSentence(InterferenceDraft inf) {
+    final naturalIt = inf.naturalIt.trim();
+    final prompt = inf.cloze.prompt.trim();
+    final answer = inf.cloze.answer.trim();
+    final blankPattern = RegExp(r'_{3,}');
+    var reconstructed = '';
+    if (blankPattern.hasMatch(prompt) && answer.isNotEmpty) {
+      reconstructed = prompt.replaceFirst(blankPattern, answer).trim();
+      if (reconstructed.length > naturalIt.length) {
+        return reconstructed;
+      }
+    }
+    return naturalIt.isNotEmpty ? naturalIt : reconstructed;
+  }
+
+  String _categoryForInterferenceType(String type) {
+    switch (type.trim().toLowerCase()) {
+      case 'falso_amico':
+        return 'vocab_adult';
+      case 'auxiliary':
+        return 'grammar_structure';
+      case 'calque':
+        return 'collocation';
+      case 'preposition':
+      case 'syntax':
+      default:
+        return 'syntax';
+    }
   }
 
   Future<void> _upsertSingleActiveCard({

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:profero/data/db/app_database.dart';
@@ -197,5 +198,80 @@ void main() {
     } finally {
       await tmpDir.delete(recursive: true);
     }
+  });
+
+  test('new RO->IT interference stores reconstructed full sentence and mapped category', () async {
+    final delta = DeltaParser.parse('''
+{
+  "schema_version": "1.0",
+  "language": "it",
+  "session_summary": "Falso amico caught",
+  "interferences": [
+    {
+      "canonical": "rendersi conto di [qlcs]",
+      "type": "falso_amico",
+      "ro_source": "RO: a realiza",
+      "user_said": "ho realizzato",
+      "natural_it": "mi sono reso conto",
+      "note": "Realizzare = creare/raggiungere; per capire si usa rendersi conto.",
+      "cloze_card": {
+        "prompt": "Solo ieri _____ dell'errore.",
+        "answer": "mi sono reso conto",
+        "hint": "non 'realizzato' (RO: a realiza)"
+      }
+    }
+  ]
+}
+''').delta!;
+    await committer.commit(delta);
+
+    final entry = await db.lexicalDao.findByCanonical('it', 'rendersi conto di [qlcs]');
+    expect(entry, isNotNull);
+    expect(entry!.category, 'vocab_adult');
+
+    final detail = await db.lexicalDao.watchEntryDetail(entry.id).first;
+    expect(detail!.examples.single.sentence, "Solo ieri mi sono reso conto dell'errore.");
+  });
+
+  test('reconcileGraduatedUnknowns idempotently promotes pre-existing graduated unknowns', () async {
+    final now = DateTime.now().toUtc();
+    final entryId = await db.into(db.lexicalEntries).insert(
+          LexicalEntriesCompanion.insert(
+            language: 'en',
+            canonical: 'overhaul [sth]',
+            displayChunk: 'overhaul the file manager',
+            category: 'collocation',
+            state: const Value('unknown'),
+            createdAt: now,
+            updatedAt: now,
+            stateChangedAt: now,
+          ),
+        );
+    await db.into(db.fsrsCards).insert(
+          FsrsCardsCompanion.insert(
+            entryId: entryId,
+            language: 'en',
+            prompt: 'We plan to _____ this quarter.',
+            answer: 'overhaul the file manager',
+            fsrsState: const Value(2),
+            dueAt: now.add(const Duration(days: 1)),
+            lastReviewAt: Value(now),
+            reviewCount: const Value(2),
+          ),
+        );
+
+    await db.reconcileGraduatedUnknowns();
+    await db.reconcileGraduatedUnknowns();
+
+    final entry = await db.lexicalDao.findByCanonical('en', 'overhaul [sth]');
+    expect(entry!.state, 'passive_recognized');
+
+    final detail = await db.lexicalDao.watchEntryDetail(entry.id).first;
+    final graduatedTransitions = detail!.transitions
+        .where((t) => t.reason == 'fsrs_graduated')
+        .toList();
+    expect(graduatedTransitions.length, 1);
+    expect(graduatedTransitions.single.fromState, 'unknown');
+    expect(graduatedTransitions.single.toState, 'passive_recognized');
   });
 }

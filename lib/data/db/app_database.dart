@@ -58,6 +58,39 @@ class AppDatabase extends _$AppDatabase {
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
           await customStatement('PRAGMA journal_mode = WAL');
+          await reconcileGraduatedUnknowns();
         },
       );
+
+  /// Idempotently graduates any `unknown` entries whose active FSRS card has
+  /// already graduated into Review (`fsrs_state = 2`).
+  Future<void> reconcileGraduatedUnknowns() async {
+    await customStatement('''
+      INSERT INTO state_transitions (entry_id, from_state, to_state, reason, created_at)
+      SELECT le.id, 'unknown', 'passive_recognized', 'fsrs_graduated',
+             COALESCE(fc.last_review_at, le.updated_at)
+      FROM lexical_entries le
+      INNER JOIN fsrs_cards fc ON fc.entry_id = le.id AND fc.is_active = 1
+      WHERE le.state = 'unknown' AND fc.fsrs_state = 2
+    ''');
+    await customStatement('''
+      UPDATE lexical_entries
+      SET state = 'passive_recognized',
+          state_changed_at = COALESCE(
+            (SELECT fc.last_review_at FROM fsrs_cards fc
+             WHERE fc.entry_id = lexical_entries.id AND fc.is_active = 1 LIMIT 1),
+            state_changed_at
+          ),
+          updated_at = COALESCE(
+            (SELECT fc.last_review_at FROM fsrs_cards fc
+             WHERE fc.entry_id = lexical_entries.id AND fc.is_active = 1 LIMIT 1),
+            updated_at
+          )
+      WHERE state = 'unknown'
+        AND EXISTS (
+          SELECT 1 FROM fsrs_cards fc
+          WHERE fc.entry_id = lexical_entries.id AND fc.is_active = 1 AND fc.fsrs_state = 2
+        )
+    ''');
+  }
 }
