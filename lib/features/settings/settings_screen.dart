@@ -248,16 +248,84 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  void _openAdvanced(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: ProferoColors.sheetScrim,
+      builder: (sheetContext) => Consumer(
+        builder: (_, sheetRef, _) {
+          final stats = sheetRef.watch(dbSummaryStatsProvider).value;
+          final backupAt =
+              sheetRef.watch(settingsStreamProvider).value?.lastBackupAt;
+          final lastBackup = backupAt != null
+              ? DateFormat('MMM dd, HH:mm').format(backupAt.toLocal())
+              : 'Never';
+          return ProferoSheetFrame(
+            title: 'ADVANCED',
+            closeLabel: 'Close',
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'SQLite · ${stats?.totalChunks ?? 0} chunks · ${stats?.totalInterferences ?? 0} traps · ${stats?.totalSessions ?? 0} sessions\nLast backup: $lastBackup · Local-first',
+                  style: ProferoText.mono(
+                    size: 10.5,
+                    height: 1.55,
+                    color: ProferoColors.textSecondary,
+                    tabularFigures: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ProferoSecondaryButton(
+                  label: 'Export Raw SQLite (.db)',
+                  onPressed: () => _exportSqlite(context, ref),
+                ),
+                const SizedBox(height: 8),
+                ProferoSecondaryButton(
+                  label: 'Load Demo Data',
+                  onPressed: () async {
+                    Navigator.of(sheetContext).pop();
+                    await seedDemoData(ref.read(databaseProvider));
+                    if (!context.mounted) return;
+                    showProferoToast(
+                      context,
+                      title: 'Demo dataset loaded',
+                      subtitle:
+                          'Authentic EN & IT entries added for inspection.',
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+                ProferoSecondaryButton(
+                  label: 'Clear All Data',
+                  onPressed: () async {
+                    Navigator.of(sheetContext).pop();
+                    await clearAllProferoData(ref.read(databaseProvider));
+                    if (!context.mounted) return;
+                    showProferoToast(
+                      context,
+                      title: 'Database cleared',
+                      subtitle: 'Ready for a fresh local-first start.',
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsStreamProvider).value ??
         ProferoSettings.fromRawMap(const {});
     final lang = ref.watch(activeLanguageProvider);
-    final stats = ref.watch(dbSummaryStatsProvider).value;
     final colorMap = settings.colorMapFor(lang);
-    final lastBackupLabel = settings.lastBackupAt != null
-        ? DateFormat('MMM dd, HH:mm').format(settings.lastBackupAt!.toLocal())
-        : 'Never';
 
     return Scaffold(
       backgroundColor: ProferoColors.amoled,
@@ -285,24 +353,8 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                   const Text('SETTINGS', style: ProferoText.microLabel),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: ProferoColors.surface,
-                      borderRadius: BorderRadius.circular(ProferoRadii.pill),
-                      border: Border.all(color: ProferoColors.hairline),
-                    ),
-                    child: Text(
-                      'v1.0',
-                      style: ProferoText.mono(
-                        size: 10,
-                        color: ProferoColors.textProse,
-                      ),
-                    ),
-                  ),
+                  // Balances "Back" so the title stays centred.
+                  const SizedBox(width: 32),
                 ],
               ),
             ),
@@ -313,12 +365,11 @@ class SettingsScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // System Prompts
-                    const _SectionHead(label: 'LLM SYSTEM PROMPTS'),
+                    const _SectionHead(label: 'SYSTEM PROMPTS'),
                     _SettingsCard(
                       children: [
                         _SettingsRow(
-                          title: 'English B2 → C1 Tutor',
-                          subtitle: 'Register diffs · JSON schema v1.0',
+                          title: 'English B2 → C1',
                           onTap: () => _editPrompt(
                             context,
                             ref,
@@ -337,8 +388,7 @@ class SettingsScreen extends ConsumerWidget {
                           ),
                         ),
                         _SettingsRow(
-                          title: 'Italian Reactivation + RO → IT',
-                          subtitle: 'Congiuntivo · RO trap detection',
+                          title: 'Italian RO → IT',
                           last: true,
                           onTap: () => _editPrompt(
                             context,
@@ -360,325 +410,99 @@ class SettingsScreen extends ConsumerWidget {
                       ],
                     ),
 
-                    // Readest Color Mapping
-                    _SectionHead(
-                      label: 'READEST COLOR MAPPING (${lang.toUpperCase()})',
-                      trailing: GestureDetector(
-                        onTap: () =>
-                            _editColorMap(context, ref, lang, colorMap),
-                        child: const Text(
-                          'Edit',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: ProferoColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    _SettingsCard(
-                      children: ['yellow', 'blue', 'red'].map((c) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            border: c == 'red'
-                                ? null
-                                : const Border(
-                                    bottom: BorderSide(
-                                      color: ProferoColors.subtleBorder,
-                                    ),
-                                  ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(
-                                        ProferoRadii.pill,
-                                      ),
-                                      border: Border.all(
-                                        color: ProferoColors.strongBorder,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      c.toUpperCase(),
-                                      style: const TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.9,
-                                        color: ProferoColors.textProse,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  const Text(
-                                    '→',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: ProferoColors.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                colorMap[c] ?? '',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: ProferoColors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-
-                    // FSRS & Capture
-                    const _SectionHead(label: 'FSRS & CAPTURE'),
+                    const _SectionHead(label: 'LEARNING'),
                     _SettingsCard(
                       children: [
                         _SettingsRow(
-                          title: 'Target Retention',
-                          subtitle: 'Tap to cycle 0.85 / 0.90 / 0.93',
-                          trailing: GestureDetector(
-                            onTap: () {
-                              final next = settings.desiredRetention < 0.88
-                                  ? 0.90
-                                  : settings.desiredRetention < 0.92
-                                      ? 0.93
-                                      : 0.85;
-                              ref.read(databaseProvider).settingsDao.setValue(
-                                    SettingKeys.desiredRetention,
-                                    next.toStringAsFixed(2),
-                                  );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ProferoColors.amoled,
-                                borderRadius:
-                                    BorderRadius.circular(ProferoRadii.pill),
-                                border:
-                                    Border.all(color: ProferoColors.hairline),
-                              ),
-                              child: Text(
-                                settings.desiredRetention.toStringAsFixed(2),
-                                style: ProferoText.mono(
-                                  size: 11,
-                                  color: ProferoColors.textPrimary,
-                                  tabularFigures: true,
-                                ),
-                              ),
-                            ),
+                          title: 'Target retention',
+                          trailing: _RowValue(
+                            settings.desiredRetention.toStringAsFixed(2),
                           ),
-                        ),
-                        _SettingsRow(
-                          title: 'Daily New Card Cap',
-                          subtitle: 'Per language · tap to cycle 5 / 10 / 20',
-                          trailing: GestureDetector(
-                            onTap: () {
-                              final next = settings.dailyNewCap < 10
-                                  ? 10
-                                  : settings.dailyNewCap < 20
-                                      ? 20
-                                      : 5;
-                              ref.read(databaseProvider).settingsDao.setValue(
-                                    SettingKeys.dailyNewCap,
-                                    '$next',
-                                  );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ProferoColors.amoled,
-                                borderRadius:
-                                    BorderRadius.circular(ProferoRadii.pill),
-                                border:
-                                    Border.all(color: ProferoColors.hairline),
-                              ),
-                              child: Text(
-                                '${settings.dailyNewCap}',
-                                style: ProferoText.mono(
-                                  size: 11,
-                                  color: ProferoColors.textPrimary,
-                                  tabularFigures: true,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        _SettingsRow(
-                          title: 'Clipboard JSON Auto-Detect',
-                          subtitle: switch (settings.clipboardMode) {
-                            'always' => 'Check on every app resume',
-                            'off' => 'Manual Paste only (zero toasts)',
-                            _ => 'Smart: 90m window after Copy Brief',
+                          onTap: () {
+                            final next = settings.desiredRetention < 0.88
+                                ? 0.90
+                                : settings.desiredRetention < 0.92
+                                    ? 0.93
+                                    : 0.85;
+                            ref.read(databaseProvider).settingsDao.setValue(
+                                  SettingKeys.desiredRetention,
+                                  next.toStringAsFixed(2),
+                                );
                           },
-                          last: true,
-                          trailing: GestureDetector(
-                            onTap: () {
-                              final next = switch (settings.clipboardMode) {
-                                'smart' => 'always',
-                                'always' => 'off',
-                                _ => 'smart',
-                              };
-                              ref.read(databaseProvider).settingsDao.setValue(
-                                    SettingKeys.clipboardMode,
-                                    next,
-                                  );
+                        ),
+                        _SettingsRow(
+                          title: 'New cards per day',
+                          trailing: _RowValue('${settings.dailyNewCap}'),
+                          onTap: () {
+                            final next = settings.dailyNewCap < 10
+                                ? 10
+                                : settings.dailyNewCap < 20
+                                    ? 20
+                                    : 5;
+                            ref.read(databaseProvider).settingsDao.setValue(
+                                  SettingKeys.dailyNewCap,
+                                  '$next',
+                                );
+                          },
+                        ),
+                        _SettingsRow(
+                          title: 'Clipboard detect',
+                          trailing: _RowValue(
+                            switch (settings.clipboardMode) {
+                              'always' => 'Always',
+                              'off' => 'Off',
+                              _ => 'Smart',
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: settings.clipboardMode == 'off'
-                                    ? ProferoColors.amoled
-                                    : ProferoColors.textPrimary,
-                                borderRadius:
-                                    BorderRadius.circular(ProferoRadii.pill),
-                                border:
-                                    Border.all(color: ProferoColors.hairline),
-                              ),
-                              child: Text(
-                                settings.clipboardMode.toUpperCase(),
-                                style: ProferoText.mono(
-                                  size: 10,
-                                  weight: FontWeight.w600,
-                                  color: settings.clipboardMode == 'off'
-                                      ? ProferoColors.textSecondary
-                                      : ProferoColors.amoled,
-                                ),
-                              ),
-                            ),
                           ),
+                          onTap: () {
+                            final next = switch (settings.clipboardMode) {
+                              'smart' => 'always',
+                              'always' => 'off',
+                              _ => 'smart',
+                            };
+                            ref.read(databaseProvider).settingsDao.setValue(
+                                  SettingKeys.clipboardMode,
+                                  next,
+                                );
+                          },
+                        ),
+                        _SettingsRow(
+                          title: 'Readest colors (${lang.toUpperCase()})',
+                          last: true,
+                          trailing: _RowValue('${colorMap.length}'),
+                          onTap: () =>
+                              _editColorMap(context, ref, lang, colorMap),
                         ),
                       ],
                     ),
 
-                    // Local Backup
-                    const _SectionHead(label: 'LOCAL BACKUP'),
+                    const _SectionHead(label: 'BACKUP'),
                     _SettingsCard(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                'SQLite · ${stats?.totalChunks ?? 0} chunks · ${stats?.totalInterferences ?? 0} traps · ${stats?.totalSessions ?? 0} sessions\nLast backup: $lastBackupLabel · Local-first',
-                                style: ProferoText.mono(
-                                  size: 10.5,
-                                  height: 1.55,
-                                  color: ProferoColors.textSecondary,
-                                  tabularFigures: true,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: ProferoSecondaryButton(
-                                      label: 'Export JSON',
-                                      compact: true,
-                                      onPressed: () => _exportJson(context, ref),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: ProferoSecondaryButton(
-                                      label: 'Restore JSON',
-                                      compact: true,
-                                      onPressed: () => _restoreJson(context, ref),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              ProferoSecondaryButton(
-                                label: 'Export Raw SQLite (.db)',
-                                compact: true,
-                                onPressed: () => _exportSqlite(context, ref),
-                              ),
-                            ],
-                          ),
+                        _SettingsRow(
+                          title: 'Export',
+                          trailing: const _RowValue(''),
+                          onTap: () => _exportJson(context, ref),
+                        ),
+                        _SettingsRow(
+                          title: 'Restore',
+                          last: true,
+                          trailing: const _RowValue(''),
+                          onTap: () => _restoreJson(context, ref),
                         ),
                       ],
                     ),
 
-                    // Optional Demo Data
-                    const _SectionHead(label: 'TESTING & DEMO DATA'),
+                    const SizedBox(height: 22),
                     _SettingsCard(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: ProferoSecondaryButton(
-                                  label: 'Load Demo Data',
-                                  compact: true,
-                                  onPressed: () async {
-                                    await seedDemoData(
-                                      ref.read(databaseProvider),
-                                    );
-                                    if (!context.mounted) return;
-                                    showProferoToast(
-                                      context,
-                                      title: 'Demo dataset loaded',
-                                      subtitle:
-                                          'Authentic EN & IT entries added for inspection.',
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: ProferoSecondaryButton(
-                                  label: 'Clear All Data',
-                                  compact: true,
-                                  onPressed: () async {
-                                    await clearAllProferoData(
-                                      ref.read(databaseProvider),
-                                    );
-                                    if (!context.mounted) return;
-                                    showProferoToast(
-                                      context,
-                                      title: 'Database cleared',
-                                      subtitle:
-                                          'Ready for a fresh local-first start.',
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
+                        _SettingsRow(
+                          title: 'Advanced',
+                          last: true,
+                          trailing: const _RowValue('Database, demo data'),
+                          onTap: () => _openAdvanced(context, ref),
                         ),
                       ],
-                    ),
-
-                    const SizedBox(height: 18),
-                    Text(
-                      'PROFERO · \$0 API · ZERO TELEMETRY',
-                      textAlign: TextAlign.center,
-                      style: ProferoText.mono(
-                        size: 10.5,
-                        color: ProferoColors.textMuted,
-                      ),
                     ),
                   ],
                 ),
@@ -692,21 +516,14 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _SectionHead extends StatelessWidget {
-  const _SectionHead({required this.label, this.trailing});
+  const _SectionHead({required this.label});
   final String label;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 7),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: ProferoText.microLabel),
-          ?trailing,
-        ],
-      ),
+      child: Text(label, style: ProferoText.microLabel),
     );
   }
 }
@@ -735,14 +552,12 @@ class _SettingsCard extends StatelessWidget {
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
     required this.title,
-    required this.subtitle,
     required this.trailing,
     this.onTap,
     this.last = false,
   });
 
   final String title;
-  final String subtitle;
   final Widget trailing;
   final VoidCallback? onTap;
   final bool last;
@@ -753,7 +568,7 @@ class _SettingsRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 15),
         decoration: BoxDecoration(
           border: last
               ? null
@@ -764,26 +579,12 @@ class _SettingsRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                      color: ProferoColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: ProferoColors.textMicro,
-                    ),
-                  ),
-                ],
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: ProferoColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -791,6 +592,34 @@ class _SettingsRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Current value of a tappable row, followed by a chevron.
+class _RowValue extends StatelessWidget {
+  const _RowValue(this.value);
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            color: ProferoColors.textSecondary,
+            fontFeatures: ProferoText.tabular,
+          ),
+        ),
+        const Icon(
+          Icons.chevron_right_rounded,
+          size: 16,
+          color: ProferoColors.textSecondary,
+        ),
+      ],
     );
   }
 }
