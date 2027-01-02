@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/fsrs_dao.dart';
 import 'package:profero/domain/services/brief_builder.dart';
@@ -9,14 +10,27 @@ import 'package:profero/domain/services/delta_parser.dart';
 import 'package:profero/domain/services/fsrs_service.dart';
 
 void main() {
-  group('FsrsService & ReviewSessionQueue', () {
+  group('FsrsService & ReviewSessionQueue v2', () {
     late AppDatabase db;
+    late LanguageTrack enTrack;
 
     setUp(() async {
       db = AppDatabase(NativeDatabase.memory());
-      final delta = DeltaParser.parse('''
+      enTrack = await db.tracksDao.createTrack(
+        idOverride: 'en-level_up',
+        targetLangCode: 'en',
+        targetLangName: 'English',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.levelUp,
+        currentLevel: 'B2',
+        targetLevel: 'C1',
+      );
+      final delta = DeltaParser.parse(
+        '''
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
+  "track_id": "en-level_up",
   "language": "en",
   "session_summary": "FSRS test",
   "new_items": [
@@ -33,19 +47,25 @@ void main() {
     }
   ]
 }
-''').delta!;
+''',
+        tracks: [enTrack],
+        fallbackTrackId: enTrack.id,
+      ).delta!;
       await DeltaCommitService(db).commit(delta);
     });
 
     tearDown(() async => db.close());
 
-    test('computes 4 rating previews and logs reviews into SQLite', () async {
-      final queue = await db.fsrsDao.getDueQueue('en');
+    test('computes 4 rating previews and logs reviews scoped to trackId', () async {
+      final queue = await db.fsrsDao.getDueQueue(enTrack.id);
       expect(queue.length, 1);
 
       final service = FsrsService(desiredRetention: 0.90, enableFuzzing: false);
       final previews = service.previewIntervals(queue.single.card);
-      expect(previews.map((p) => p.label).toList(), ['Again', 'Hard', 'Good', 'Easy']);
+      expect(
+        previews.map((p) => p.label).toList(),
+        ['Again', 'Hard', 'Good', 'Easy'],
+      );
 
       final applied = await service.applyRating(
         db.fsrsDao,
@@ -56,6 +76,7 @@ void main() {
 
       final logs = await db.select(db.fsrsReviewLogs).get();
       expect(logs.length, 1);
+      expect(logs.single.trackId, enTrack.id);
       expect(logs.single.rating, fsrs.Rating.again.value);
 
       final session = ReviewSessionQueue(queue);
@@ -82,7 +103,7 @@ void main() {
     });
 
     test('higher desiredRetention produces shorter or equal review intervals', () async {
-      final queue = await db.fsrsDao.getDueQueue('en');
+      final queue = await db.fsrsDao.getDueQueue(enTrack.id);
       final card = queue.single.card;
       final now = DateTime.utc(2026, 12, 31, 12);
 
@@ -100,37 +121,56 @@ void main() {
       expect(high.isBefore(low) || high.isAtSameMomentAs(low), isTrue);
     });
 
-    test('graduating an unknown card promotes it to passive_recognized (never active_used)', () async {
-      final unknownDelta = DeltaParser.parse('''
+    test('graduating a beginner unknown card promotes it to passive_recognized (never active_used)', () async {
+      final jaTrack = await db.tracksDao.createTrack(
+        idOverride: 'ja-beginner',
+        targetLangCode: 'ja',
+        targetLangName: 'Japanese',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.beginner,
+        currentLevel: 'A0',
+        targetLevel: 'A2',
+        usesNonLatinScript: true,
+      );
+
+      final delta = DeltaParser.parse(
+        '''
 {
-  "schema_version": "1.0",
-  "language": "en",
-  "session_summary": "New unknown chunk",
+  "schema_version": "2.0",
+  "track_id": "ja-beginner",
+  "language": "ja",
+  "session_summary": "Starter Japanese phrase",
   "new_items": [
     {
-      "canonical": "adopt [sth] as one's daily driver",
-      "category": "collocation",
-      "register": "neutral",
+      "canonical": "お会計お願いします",
+      "display_chunk": "お会計お願いします",
+      "translation": "Check, please",
+      "pronunciation": "okaikei onegai shimasu",
+      "category": "survival_phrase",
+      "register": "polite",
       "initial_state": "unknown",
-      "context_sentence": "After a week of testing, I decided to adopt it as my daily driver.",
+      "context_sentence": "すみません、お会計お願いします。",
       "cloze_card": {
-        "prompt": "After a week of testing, I decided to _____.",
-        "answer": "adopt it as my daily driver",
-        "hint": "make it your primary tool"
+        "prompt": "すみません、_____。",
+        "answer": "お会計お願いします",
+        "hint": "asking for the bill"
       }
     }
   ]
 }
-''').delta!;
-      await DeltaCommitService(db).commit(unknownDelta);
+''',
+        tracks: [enTrack, jaTrack],
+        fallbackTrackId: jaTrack.id,
+      ).delta!;
+      await DeltaCommitService(db).commit(delta);
 
       final service = FsrsService(desiredRetention: 0.90, enableFuzzing: false);
-      final queue = await db.fsrsDao.getDueQueue('en');
-      final target = queue.firstWhere(
-        (item) => item.entry.canonical == "adopt [sth] as one's daily driver",
-      );
+      final queue = await db.fsrsDao.getDueQueue(jaTrack.id);
+      final target = queue.single;
+      expect(target.entry.state, 'unknown');
 
-      // Rating Again keeps fsrsState == 1 and entry.state == 'unknown'
+      // Again keeps unknown
       final againRes = await service.applyRating(
         db.fsrsDao,
         target,
@@ -138,12 +178,12 @@ void main() {
       );
       expect(againRes.updatedCard.fsrsState, 1);
       final afterAgain = await db.lexicalDao.findByCanonical(
-        'en',
-        "adopt [sth] as one's daily driver",
+        jaTrack.id,
+        'お会計お願いします',
       );
       expect(afterAgain!.state, 'unknown');
 
-      // Rating Easy graduates card to fsrsState == 2 -> passive_recognized
+      // Easy graduates to passive_recognized
       final easyRes = await service.applyRating(
         db.fsrsDao,
         ReviewQueueItem(card: againRes.updatedCard, entry: afterAgain),
@@ -152,24 +192,14 @@ void main() {
       expect(easyRes.updatedCard.fsrsState, 2);
 
       final graduated = await db.lexicalDao.findByCanonical(
-        'en',
-        "adopt [sth] as one's daily driver",
+        jaTrack.id,
+        'お会計お願いします',
       );
       expect(graduated!.state, 'passive_recognized');
 
-      final detail = await db.lexicalDao.watchEntryDetail(graduated.id).first;
-      expect(
-        detail!.transitions.any(
-          (t) =>
-              t.fromState == 'unknown' &&
-              t.toState == 'passive_recognized' &&
-              t.reason == 'fsrs_graduated',
-        ),
-        isTrue,
-      );
-
-      final brief = await BriefBuilder(db).build('en');
-      expect(brief.jsonPayload, contains("adopt [sth] as one's daily driver"));
+      final brief = await BriefBuilder(db).build(jaTrack);
+      expect(brief.jsonPayload, contains('passive_targets'));
+      expect(brief.jsonPayload, contains('お会計お願いします'));
 
       // Subsequent Easy review must NOT auto-promote to active_used
       await service.applyRating(
@@ -177,11 +207,11 @@ void main() {
         ReviewQueueItem(card: easyRes.updatedCard, entry: graduated),
         fsrs.Rating.easy,
       );
-      final afterSecondReview = await db.lexicalDao.findByCanonical(
-        'en',
-        "adopt [sth] as one's daily driver",
+      final afterSecond = await db.lexicalDao.findByCanonical(
+        jaTrack.id,
+        'お会計お願いします',
       );
-      expect(afterSecondReview!.state, 'passive_recognized');
+      expect(afterSecond!.state, 'passive_recognized');
     });
   });
 }

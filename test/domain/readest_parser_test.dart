@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:profero/core/constants/system_prompts.dart';
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/data/db/daos/inbox_dao.dart';
 import 'package:profero/domain/services/readest_parser.dart';
 
 void main() {
   group('ReadestParser', () {
-    test('parses Readest JSON with exact colors, CFI, and duplicate skipping', () {
+    test('parses Readest JSON using dynamic colorMap and defaultIntent', () {
       const book = 'The Remains of the Day';
       const existingQuote =
           'It is not my place to cast aspersions on his motives.';
@@ -35,11 +35,15 @@ void main() {
 }
 ''';
 
-      expect(ReadestParser.looksLikeReadestExport(json, fileName: 'book.json'), isTrue);
+      expect(
+        ReadestParser.looksLikeReadestExport(json, fileName: 'book.json'),
+        isTrue,
+      );
+      final map = LanguageCatalog.defaultColorMap(LearningScenario.levelUp);
       final parsed = ReadestParser.parse(
         json,
-        language: 'en',
-        colorMap: ProferoDefaults.defaultEnColorMap,
+        defaultIntent: map.values.first,
+        colorMap: map,
         existingKeys: {existingHash},
         fileName: 'book.json',
       );
@@ -48,50 +52,56 @@ void main() {
       expect(parsed.skippedDuplicates, 1);
       expect(parsed.highlights.length, 1);
       expect(parsed.highlights.single.rawColor, 'yellow');
-      expect(parsed.highlights.single.intent, 'C1 Collocation');
+      expect(parsed.highlights.single.intent, 'Target Collocation');
       expect(parsed.highlights.single.chapter, 'Ch. 4');
       expect(parsed.highlights.single.cfi, 'epubcfi(/6/10!/4/6)');
     });
 
-    test('parses Markdown export with multi-line blockquotes and color tags', () {
+    test('parses Markdown export with beginner scenario intents and multi-line blockquotes', () {
       const md = '''
-# Le città invisibili
+# Genki I
 
-## Le città e la memoria
+## Chapter 3
 
-> La città non dice il suo passato, lo contiene
-> come le linee d'una mano.
-[red]
+> すみません、コーヒーをひとつ
+> ください。
+[yellow]
 
-> Benché nessuno si soffermi più a leggerlo.
+> ここで写真を撮ってもいいですか？
 ''';
 
+      final map = LanguageCatalog.defaultColorMap(LearningScenario.beginner);
       final parsed = ReadestParser.parse(
         md,
-        language: 'it',
-        colorMap: ProferoDefaults.defaultItColorMap,
-        fileName: 'calvino.md',
+        defaultIntent: 'Daily Vocab',
+        colorMap: map,
+        fileName: 'genki.md',
       );
 
       expect(parsed.detectedFormat, 'Markdown');
-      expect(parsed.detectedBookTitle, 'Le città invisibili');
+      expect(parsed.detectedBookTitle, 'Genki I');
       expect(parsed.highlights.length, 2);
-      expect(parsed.highlights[0].text, contains("linee d'una mano"));
-      expect(parsed.highlights[0].chapter, 'Le città e la memoria');
-      expect(parsed.highlights[1].intent, 'Adult Vocab');
+      expect(parsed.highlights[0].intent, 'Core Phrase');
+      expect(parsed.highlights[0].chapter, 'Chapter 3');
+      expect(parsed.highlights[1].intent, 'Daily Vocab');
     });
 
     test('falls back cleanly to plain text blocks', () {
       const txt =
           'This is a long enough sentence pulled from an essay.\n\nAnd here is another standalone quote from a newsletter.';
+      final map = LanguageCatalog.defaultColorMap(
+        LearningScenario.reactivation,
+        interferencePairLabel: 'EN → ES',
+      );
       final parsed = ReadestParser.parse(
         txt,
-        language: 'en',
-        colorMap: ProferoDefaults.defaultEnColorMap,
+        defaultIntent: 'Core Vocab',
+        colorMap: map,
         fileName: 'notes.txt',
       );
       expect(parsed.detectedFormat, 'Plain Text');
       expect(parsed.highlights.length, 2);
+      expect(parsed.highlights.first.intent, 'Core Vocab');
     });
   });
 }

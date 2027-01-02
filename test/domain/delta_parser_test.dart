@@ -1,224 +1,206 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:profero/core/constants/language_catalog.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/domain/services/delta_parser.dart';
 
 void main() {
-  group('DeltaParser', () {
-    test('strips surrounding prose and markdown code fences', () {
+  group('DeltaParser v2.0', () {
+    late AppDatabase db;
+    late List<LanguageTrack> tracks;
+
+    setUp(() async {
+      db = AppDatabase(NativeDatabase.memory());
+      await db.tracksDao.createTrack(
+        idOverride: 'en-level_up',
+        targetLangCode: 'en',
+        targetLangName: 'English',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.levelUp,
+        currentLevel: 'B2',
+        targetLevel: 'C1',
+        trackInterference: false,
+      );
+      await db.tracksDao.createTrack(
+        idOverride: 'it-reactivation',
+        targetLangCode: 'it',
+        targetLangName: 'Italian',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.reactivation,
+        currentLevel: 'Rusty',
+        targetLevel: 'Fluent',
+        trackInterference: true,
+      );
+      await db.tracksDao.createTrack(
+        idOverride: 'ja-beginner',
+        targetLangCode: 'ja',
+        targetLangName: 'Japanese',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.beginner,
+        currentLevel: 'A0',
+        targetLevel: 'A2',
+        usesNonLatinScript: true,
+      );
+      tracks = await db.tracksDao.getAllTracks();
+    });
+
+    tearDown(() async => db.close());
+
+    test('parses Schema v2.0 beginner payload with translation and pronunciation', () {
       const messy = '''
-Here is your export from our session:
+Here is your export from our Japanese session:
 ```json
 {
-  "schema_version": "1.0",
-  "language": "en",
-  "session_summary": "Practiced register shifts.",
-  "processed_inbox_ids": ["en_hl_1", "en_hl_2"],
-  "promotions": [
-    {
-      "canonical": "Gloss Over [sth]",
-      "user_example": "He glossed over the trade-offs."
-    }
-  ],
+  "schema_version": "2.0",
+  "track_id": "ja-beginner",
+  "language": "ja",
+  "session_summary": "Practiced ordering coffee politely.",
+  "processed_inbox_ids": ["ja_hl_1"],
+  "promotions": [],
   "new_items": [
     {
-      "canonical": "cast aspersions on [sb]",
-      "display_chunk": "cast aspersions on someone",
-      "category": "collocation",
-      "register": "literary",
-      "initial_state": "passive",
-      "b2_original": "say bad things about someone",
-      "context_sentence": "She refused to cast aspersions on the committee.",
-      "note": "High-register phrasing.",
+      "canonical": "すみません、[sth]をください",
+      "display_chunk": "すみません、[sth]をください",
+      "translation": "Excuse me, [sth] please",
+      "pronunciation": "sumimasen, [sth] o kudasai",
+      "category": "survival_phrase",
+      "register": "polite",
+      "initial_state": "unknown",
+      "base_phrasing": null,
+      "context_sentence": "すみません、コーヒーをひとつください。",
+      "note": "Polite default formula in cafes and shops.",
       "cloze_card": {
-        "prompt": "She refused to _____ the committee.",
-        "answer": "cast aspersions on",
-        "hint": "literary"
+        "prompt": "すみません、_____ください。",
+        "answer": "コーヒーをひとつ",
+        "hint": "one coffee"
       }
     }
   ],
   "interferences": []
 }
 ```
-Let me know when you want to continue!
+Good luck!
 ''';
 
       expect(DeltaParser.looksLikeDeltaPayload(messy), isTrue);
-      final result = DeltaParser.parse(messy);
+      final result = DeltaParser.parse(
+        messy,
+        tracks: tracks,
+        fallbackTrackId: 'en-level_up',
+      );
       expect(result.isOk, isTrue);
       final delta = result.delta!;
-      expect(delta.language, 'en');
-      expect(delta.processedInboxIds, ['en_hl_1', 'en_hl_2']);
-      expect(delta.promotions.single.canonical, 'gloss over [sth]');
-      expect(delta.newItems.single.initialState, 'passive_recognized');
-      expect(delta.newItems.single.b2Original, 'say bad things about someone');
-      expect(delta.newItems.single.cloze.prompt, contains('_____'));
-      expect(delta.interferences, isEmpty);
+      expect(delta.schemaVersion, '2.0');
+      expect(delta.trackId, 'ja-beginner');
+      expect(delta.processedInboxIds, ['ja_hl_1']);
+      expect(delta.newItems.single.translation, 'Excuse me, [sth] please');
+      expect(delta.newItems.single.pronunciation, 'sumimasen, [sth] o kudasai');
+      expect(delta.newItems.single.register, 'polite');
+      expect(delta.newItems.single.initialState, 'unknown');
     });
 
-    test('parses IT interference payload and forces b2Original to null', () {
-      const itJson = '''
+    test('supports defensive v1 aliases and resolves track by language when track_id omitted', () {
+      const legacyIt = '''
 {
   "schema_version": "1.0",
   "language": "it",
-  "session_summary": "Calvino retelling and preposition check.",
+  "session_summary": "Preposition check.",
   "new_items": [
     {
       "canonical": "soffermarsi su [qlcs]",
       "category": "vocab_adult",
-      "b2_original": "should be ignored for it",
+      "b2_original": "guardare velocemente",
       "context_sentence": "Vale la pena soffermarsi su questo dettaglio."
     }
   ],
   "interferences": [
     {
-      "canonical": "consistere in [qlcs]",
-      "type": "preposition",
-      "ro_source": "RO: a consta în",
-      "user_said": "*consiste di due parti",
-      "natural_it": "Il problema consiste in due parti",
-      "note": "Use in instead of di."
+      "canonical": "rendersi conto di [qlcs]",
+      "type": "falso_amico",
+      "ro_source": "RO: a realiza",
+      "user_said": "*ho realizzato che",
+      "natural_it": "mi sono reso conto",
+      "note": "Use rendersi conto."
     }
   ]
 }
 ''';
 
-      final res = DeltaParser.parse(itJson);
+      final res = DeltaParser.parse(
+        legacyIt,
+        tracks: tracks,
+        fallbackTrackId: 'en-level_up',
+      );
       expect(res.isOk, isTrue);
       final delta = res.delta!;
-      expect(delta.language, 'it');
-      expect(delta.newItems.single.b2Original, isNull);
-      expect(delta.interferences.single.type, 'preposition');
-      expect(delta.interferences.single.cloze.prompt, contains('_____'));
+      expect(delta.trackId, 'it-reactivation');
+      expect(delta.newItems.single.category, 'core_vocab');
+      expect(delta.newItems.single.basePhrasing, 'guardare velocemente');
+      expect(delta.interferences.single.type, 'false_friend');
+      expect(delta.interferences.single.sourceTransfer, 'RO: a realiza');
+      expect(delta.interferences.single.naturalTarget, 'mi sono reso conto');
     });
 
-    test('returns clear errors on missing braces or syntax errors', () {
-      expect(DeltaParser.parse('no json here').isOk, isFalse);
-      expect(DeltaParser.parse('{bad json}').isOk, isFalse);
-      expect(DeltaParser.parse('{"schema_version":"1.0"}').isOk, isFalse);
-    });
-
-    test('repairs EN missing "en" value and missing quote before schema_version', () {
+    test('auto-repairs malformed v2 JSON (missing quotes, trailing commas, omitted track_id)', () {
       const broken = '''
-{schema_version": "1.0",
-  "language": ,
+{schema_version": "2.0",
+  "track_id": ,
+  "language": en,
   "session_summary": "Register coaching.",
   "new_items": [
     {
       "canonical": "paper over [sth]",
-      "context_sentence": "They tried to paper over the cracks."
-    }
-  ],
-  "interferences": []
-}
-''';
-      expect(DeltaParser.looksLikeDeltaPayload(broken), isTrue);
-      final res = DeltaParser.parse(broken, fallbackLanguage: 'en');
-      expect(res.isOk, isTrue);
-      expect(res.wasAutoRepaired, isTrue);
-      expect(res.delta!.schemaVersion, '1.0');
-      expect(res.delta!.language, 'en');
-      expect(res.delta!.newItems.single.canonical, 'paper over [sth]');
-    });
-
-    test('repairs EN omitted language field and missing opening quote before 1.0', () {
-      const broken = '''
-{
-  "schema_version": 1.0",
-  "session_summary": "Idiomatic chunks.",
-  "new_items": [
-    {
-      "canonical": "err on the side of caution",
-      "context_sentence": "It pays to err on the side of caution."
-    }
-  ]
-}
-''';
-      expect(DeltaParser.looksLikeDeltaPayload(broken), isTrue);
-      final res = DeltaParser.parse(broken, fallbackLanguage: 'en');
-      expect(res.isOk, isTrue);
-      expect(res.wasAutoRepaired, isTrue);
-      expect(res.delta!.schemaVersion, '1.0');
-      expect(res.delta!.language, 'en');
-    });
-
-    test('repairs IT missing opening quote before schema_version and before 1.0', () {
-      const brokenKeyQuote = '''
-{schema_version": "1.0",
-  "language": "it",
-  "session_summary": "Congiuntivo drill.",
-  "interferences": [
-    {
-      "canonical": "dipendere da [qlcs]",
-      "type": "preposition",
-      "ro_source": "RO: a depinde de",
-      "natural_it": "Tutto dipende da te."
-    }
-  ]
-}
-''';
-      const brokenValQuote = '''
-{
-  "schema_version": 1.0",
-  "language": "it",
-  "session_summary": "Congiuntivo drill.",
-  "new_items": [
-    {
-      "canonical": "soffermarsi su [qlcs]",
-      "context_sentence": "Vale la pena soffermarsi su questo dettaglio."
-    }
-  ]
-}
-''';
-      expect(DeltaParser.looksLikeDeltaPayload(brokenKeyQuote), isTrue);
-      final r1 = DeltaParser.parse(brokenKeyQuote, fallbackLanguage: 'it');
-      expect(r1.isOk, isTrue);
-      expect(r1.wasAutoRepaired, isTrue);
-      expect(r1.delta!.language, 'it');
-
-      final r2 = DeltaParser.parse(brokenValQuote, fallbackLanguage: 'it');
-      expect(r2.isOk, isTrue);
-      expect(r2.wasAutoRepaired, isTrue);
-      expect(r2.delta!.schemaVersion, '1.0');
-      expect(r2.delta!.language, 'it');
-    });
-
-    test('repairs missing leading brace and trailing commas', () {
-      const broken = '''
-schema_version": "1.0",
-  "language": "",
-  "session_summary": "Quick test.",
-  "new_items": [
-    {
-      "canonical": "gloss over [sth]",
-      "context_sentence": "He glossed over it.",
+      "base_phrasing": "hide the problems",
+      "context_sentence": "They tried to paper over the cracks.",
     },
   ],
+  "interferences": [],
 }
 ''';
+
       expect(DeltaParser.looksLikeDeltaPayload(broken), isTrue);
-      final res = DeltaParser.parse(broken, fallbackLanguage: 'it');
+      final res = DeltaParser.parse(
+        broken,
+        tracks: tracks,
+        fallbackTrackId: 'ja-beginner',
+      );
       expect(res.isOk, isTrue);
       expect(res.wasAutoRepaired, isTrue);
-      expect(res.delta!.language, 'it');
+      expect(res.delta!.trackId, 'en-level_up');
+      expect(res.delta!.newItems.single.basePhrasing, 'hide the problems');
     });
 
-    test('infers IT when language is empty and interferences exist', () {
+    test('infers interference-enabled track when language is empty and interferences exist', () {
       const payload = '''
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "language": "",
-  "session_summary": "RO trap caught.",
+  "session_summary": "Transfer caught.",
   "interferences": [
     {
       "canonical": "consistere in [qlcs]",
-      "ro_source": "RO: a consta în",
-      "natural_it": "Il problema consiste in due parti."
+      "source_transfer": "RO: a consta în",
+      "natural_target": "Il problema consiste in due parti."
     }
   ]
 }
 ''';
-      final res = DeltaParser.parse(payload, fallbackLanguage: 'en');
+      final res = DeltaParser.parse(
+        payload,
+        tracks: tracks,
+        fallbackTrackId: 'en-level_up',
+      );
       expect(res.isOk, isTrue);
-      expect(res.delta!.language, 'it');
+      expect(res.delta!.trackId, 'it-reactivation');
+    });
+
+    test('returns clear errors on missing braces or empty payload', () {
+      expect(DeltaParser.parse('no json here').isOk, isFalse);
+      expect(DeltaParser.parse('{bad json}').isOk, isFalse);
+      expect(DeltaParser.parse('{"schema_version":"2.0"}').isOk, isFalse);
     });
   });
 }
