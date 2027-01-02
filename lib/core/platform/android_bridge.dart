@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
+import 'package:profero/core/constants/language_catalog.dart';
 
 class IncomingSharePayload {
   const IncomingSharePayload({
@@ -82,9 +83,12 @@ class AndroidBridge {
     }
   }
 
-  Future<bool> openGemini() async {
+  Future<bool> openLlmApp(PreferredLlm llm) async {
     try {
-      final ok = await _channel.invokeMethod<bool>('openGemini');
+      final ok = await _channel.invokeMethod<bool>(
+        'openLlmApp',
+        {'provider': llm.dbValue},
+      );
       return ok ?? false;
     } on MissingPluginException {
       return false;
@@ -92,6 +96,8 @@ class AndroidBridge {
       return false;
     }
   }
+
+  Future<bool> openGemini() => openLlmApp(PreferredLlm.gemini);
 
   void dispose() {
     _shareController.close();

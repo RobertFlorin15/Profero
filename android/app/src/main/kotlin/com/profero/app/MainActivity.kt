@@ -18,6 +18,10 @@ class MainActivity : FlutterActivity() {
         private const val CHANNEL = "com.profero.app/platform"
         private const val GEMINI_PACKAGE = "com.google.android.apps.bard"
         private const val GEMINI_WEB_URL = "https://gemini.google.com"
+        private const val CHATGPT_PACKAGE = "com.openai.chatgpt"
+        private const val CHATGPT_WEB_URL = "https://chatgpt.com"
+        private const val CLAUDE_PACKAGE = "com.anthropic.claude"
+        private const val CLAUDE_WEB_URL = "https://claude.ai"
         private const val MAX_SHARE_BYTES = 5 * 1024 * 1024 // 5 MB safety limit
     }
 
@@ -45,7 +49,11 @@ class MainActivity : FlutterActivity() {
                     result.success(hasPlainTextClipboard())
                 }
                 "openGemini" -> {
-                    result.success(openGeminiApp())
+                    result.success(openLlmApp("gemini"))
+                }
+                "openLlmApp" -> {
+                    val provider = call.argument<String>("provider") ?: "gemini"
+                    result.success(openLlmApp(provider))
                 }
                 else -> result.notImplemented()
             }
@@ -72,15 +80,20 @@ class MainActivity : FlutterActivity() {
             desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
     }
 
-    private fun openGeminiApp(): Boolean {
+    private fun openLlmApp(provider: String): Boolean {
+        val (pkg, webUrl) = when (provider.lowercase()) {
+            "chatgpt" -> CHATGPT_PACKAGE to CHATGPT_WEB_URL
+            "claude" -> CLAUDE_PACKAGE to CLAUDE_WEB_URL
+            else -> GEMINI_PACKAGE to GEMINI_WEB_URL
+        }
         return try {
-            val launchIntent = packageManager.getLaunchIntentForPackage(GEMINI_PACKAGE)
+            val launchIntent = packageManager.getLaunchIntentForPackage(pkg)
             if (launchIntent != null) {
                 launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(launchIntent)
                 true
             } else {
-                val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(GEMINI_WEB_URL)).apply {
+                val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(webUrl)).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 startActivity(webIntent)
@@ -88,7 +101,7 @@ class MainActivity : FlutterActivity() {
             }
         } catch (_: Exception) {
             try {
-                val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(GEMINI_WEB_URL)).apply {
+                val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(webUrl)).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 startActivity(webIntent)

@@ -52,10 +52,14 @@ String formatStateShort(String state) {
   }
 }
 
-String formatInterferenceType(String? type) {
-  switch ((type ?? '').toLowerCase()) {
+String formatInterferenceType(
+  String? type, {
+  String fallback = 'TRANSFER',
+}) {
+  switch ((type ?? '').trim().toLowerCase()) {
+    case 'false_friend':
     case 'falso_amico':
-      return 'FALSO AMICO';
+      return 'FALSE FRIEND';
     case 'preposition':
       return 'PREPOSITION';
     case 'calque':
@@ -64,9 +68,40 @@ String formatInterferenceType(String? type) {
       return 'AUXILIARY';
     case 'syntax':
       return 'SYNTAX';
+    case 'gender_case':
+      return 'GENDER / CASE';
+    case 'word_order':
+      return 'WORD ORDER';
     default:
-      return 'RO → IT';
+      return fallback;
   }
+}
+
+String slugifyTrackId(
+  String langCode,
+  String scenarioDb,
+  Set<String> existingIds,
+) {
+  final safeLang = langCode
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '')
+      .ifEmpty('lang');
+  final safeScenario = scenarioDb
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9_]+'), '_');
+  final base = '$safeLang-$safeScenario';
+  if (!existingIds.contains(base)) return base;
+  var i = 2;
+  while (existingIds.contains('$base-$i')) {
+    i++;
+  }
+  return '$base-$i';
+}
+
+extension _StringIfEmpty on String {
+  String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }
 
 String formatInterval(Duration duration) {
