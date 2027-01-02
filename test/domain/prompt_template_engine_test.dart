@@ -22,9 +22,12 @@ void main() {
       final prompt = PromptTemplateEngine.generate(config);
       expect(prompt, contains('Japanese'));
       expect(prompt, contains('Romanian'));
-      expect(prompt, contains('"schema_version": "2.0"'));
+      expect(prompt, contains('"schema_version": "2.1"'));
       expect(prompt, contains('"track_id": "ja-beginner"'));
       expect(prompt, contains('"language": "ja"'));
+      expect(prompt, contains('active_grammar_targets'));
+      expect(prompt, contains('"grammar_promotions"'));
+      expect(prompt, contains('"grammar_updates"'));
       expect(prompt, contains('REQUIRED concise meaning in Romanian'));
       expect(prompt, contains('REQUIRED for every item'));
       expect(prompt, contains('Preparing for a trip to Kyoto.'));
@@ -92,6 +95,84 @@ void main() {
       expect(esPrompt, contains('EN → ES Interference Filter'));
       expect(esPrompt, contains('EN: '));
       expect(esPrompt, contains('English → Spanish'));
+    });
+
+    test('generates grammar roadmap prompt with exclusion list', () {
+      const config = PromptTrackConfig(
+        trackId: 'it-reactivation',
+        targetLangCode: 'it',
+        targetLangName: 'Italian',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.reactivation,
+        currentLevel: 'Rusty',
+        targetLevel: 'Fluent',
+        trackInterference: true,
+        usesNonLatinScript: false,
+      );
+
+      final prompt = PromptTemplateEngine.generateGrammarRoadmapPrompt(
+        config,
+        existingCanonicals: const ['congiuntivo_presente', 'pronomi_combinati'],
+      );
+      expect(prompt, contains('"schema_version": "2.1"'));
+      expect(prompt, contains('"track_id": "it-reactivation"'));
+      expect(prompt, contains('"state": "queued"'));
+      expect(prompt, contains('`congiuntivo_presente`'));
+      expect(prompt, contains('`pronomi_combinati`'));
+      expect(prompt, contains('RO → IT'));
+      expect(prompt, contains('"grammar_updates"'));
+    });
+
+    test('generates grammar study prompt for non-Latin JA and RO->IT contrast', () {
+      const jaConfig = PromptTrackConfig(
+        trackId: 'ja-beginner',
+        targetLangCode: 'ja',
+        targetLangName: 'Japanese',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.beginner,
+        currentLevel: 'A0',
+        targetLevel: 'A2',
+        trackInterference: false,
+        usesNonLatinScript: true,
+      );
+      final jaStudy = PromptTemplateEngine.generateGrammarStudyPrompt(
+        jaConfig,
+        canonical: 'te_mo_ii_desu_ka',
+        title: 'Polite Permission',
+        cefrLevel: 'A1',
+        formula: 'V-て + もいいですか',
+        summary: 'Ask permission politely.',
+      );
+      expect(jaStudy, contains('"canonical": "te_mo_ii_desu_ka"'));
+      expect(jaStudy, contains('"state": "studying"'));
+      expect(jaStudy, contains('romanization'));
+      expect(jaStudy, contains('V-て + もいいですか'));
+      expect(jaStudy, contains('drill_cards'));
+
+      const itConfig = PromptTrackConfig(
+        trackId: 'it-reactivation',
+        targetLangCode: 'it',
+        targetLangName: 'Italian',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.reactivation,
+        currentLevel: 'Rusty',
+        targetLevel: 'Fluent',
+        trackInterference: true,
+        usesNonLatinScript: false,
+      );
+      final itStudy = PromptTemplateEngine.generateGrammarStudyPrompt(
+        itConfig,
+        canonical: 'congiuntivo_presente',
+        title: 'Congiuntivo Presente',
+        cefrLevel: 'B1',
+        formula: 'che + io/tu/lui -i/-a',
+      );
+      expect(itStudy, contains('RO → IT contrast'));
+      expect(itStudy, contains('RO: specific interference contrast'));
+      expect(itStudy, contains('cloze | conjugate | transform | error_fix'));
     });
   });
 }

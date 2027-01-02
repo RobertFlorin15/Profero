@@ -75,6 +75,62 @@ enum LearningScenario {
   bool get defaultTrackInterference => this == LearningScenario.reactivation;
 }
 
+enum GrammarState {
+  queued,
+  studying,
+  applied;
+
+  String get dbValue => name;
+
+  static GrammarState fromDb(String? raw) =>
+      switch ((raw ?? '').trim().toLowerCase()) {
+        'studying' || 'active' || 'learning' => GrammarState.studying,
+        'applied' || 'mastered' => GrammarState.applied,
+        _ => GrammarState.queued,
+      };
+
+  String get shortLabel => switch (this) {
+        GrammarState.queued => 'QUEUED',
+        GrammarState.studying => 'STUDYING',
+        GrammarState.applied => 'APPLIED',
+      };
+
+  String get displayLabel => switch (this) {
+        GrammarState.queued => 'Queued',
+        GrammarState.studying => 'Studying',
+        GrammarState.applied => 'Applied',
+      };
+}
+
+enum GrammarExerciseType {
+  cloze,
+  conjugate,
+  transform,
+  errorFix;
+
+  String get dbValue => switch (this) {
+        GrammarExerciseType.cloze => 'cloze',
+        GrammarExerciseType.conjugate => 'conjugate',
+        GrammarExerciseType.transform => 'transform',
+        GrammarExerciseType.errorFix => 'error_fix',
+      };
+
+  static GrammarExerciseType fromDb(String? raw) =>
+      switch ((raw ?? '').trim().toLowerCase()) {
+        'conjugate' || 'conjugation' || 'inflect' => GrammarExerciseType.conjugate,
+        'transform' || 'rewrite' || 'transformation' => GrammarExerciseType.transform,
+        'error_fix' || 'errorfix' || 'correction' || 'fix' => GrammarExerciseType.errorFix,
+        _ => GrammarExerciseType.cloze,
+      };
+
+  String get badgeLabel => switch (this) {
+        GrammarExerciseType.cloze => 'CLOZE',
+        GrammarExerciseType.conjugate => 'CONJUGATE',
+        GrammarExerciseType.transform => 'TRANSFORM',
+        GrammarExerciseType.errorFix => 'ERROR FIX',
+      };
+}
+
 enum PreferredLlm {
   gemini,
   chatgpt,
@@ -217,6 +273,26 @@ abstract final class LanguageCatalog {
     'auxiliary',
     'gender_case',
     'word_order',
+  ];
+
+  static const List<String> grammarCategories = [
+    'tense_aspect',
+    'mood_voice',
+    'particles_cases',
+    'word_order',
+    'clause_linking',
+    'pronouns',
+    'politeness',
+    'structure',
+  ];
+
+  static const List<String> grammarCefrLevels = [
+    'A1',
+    'A2',
+    'B1',
+    'B2',
+    'C1',
+    'C2',
   ];
 
   static List<String> defaultFocusTopics(LearningScenario scenario) => switch (scenario) {
