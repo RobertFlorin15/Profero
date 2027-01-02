@@ -4,30 +4,14 @@
 
 <h1 align="center">Profero</h1>
 
-**Profero** (*Latin: to bring forth, to bring to light, to utter*) is a personal, local-first Android language-learning hub written in **Flutter** with **Drift (SQLite)**, **Riverpod**, and pure-Dart **FSRS** (`2.0.1`), built around a **`$0 API` hybrid LLM architecture** for **English (`B2 → C1`)** and **Italian (`Childhood Reactivation` + `RO → IT` interference tracking)**.
+**Profero** (*Latin: to bring forth, to bring to light, to utter*) is a local-first Android language-learning hub written in **Flutter** with **Drift (SQLite v2)**, **Riverpod**, and pure-Dart **FSRS** (`2.0.1`), built around a **`$0 API` hybrid LLM architecture** for **any language** across **three learning scenarios**: **Beginner (`A0 → A2`)**, **Level Up (`A2 → C2`)**, and **Reactivation (`Rusty → Fluent` + configurable `L1 → L2` interference radar)**.
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.44%2B-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.12-0175C2?logo=dart)
-![SQLite](https://img.shields.io/badge/Storage-Drift%20(SQLite)-003B57?logo=sqlite)
+![SQLite](https://img.shields.io/badge/Storage-Drift%20(SQLite%20v2)-003B57?logo=sqlite)
 ![FSRS](https://img.shields.io/badge/SRS-FSRS%20v2%20(Pure%20Dart)-8FB59B)
 ![Platform](https://img.shields.io/badge/Platform-Android%20(API%2026%2B)-3DDC84?logo=android)
 ![Architecture](https://img.shields.io/badge/Cost-%240%20API%20%C2%B7%20Local--First-121214)
-
-## Screenshots
-
-| Today — English (`B2 → C1`) | Today — Italian (`RO → IT`) | Readest Inbox |
-| :---: | :---: | :---: |
-| <img src="mockups/png/01-today-en.png" alt="Today EN" width="240" /> | <img src="mockups/png/02-today-it.png" alt="Today IT" width="240" /> | <img src="mockups/png/04-inbox-en.png" alt="Readest Inbox" width="240" /> |
-
-| `B2 → C1` Register Diffs | `RO → IT` Interference Radar | FSRS Cloze Review |
-| :---: | :---: | :---: |
-| <img src="mockups/png/08-lexicon-en-diffs.png" alt="C1 Diffs" width="240" /> | <img src="mockups/png/09-lexicon-it-radar.png" alt="RO to IT Radar" width="240" /> | <img src="mockups/png/13-fsrs-en-revealed.png" alt="FSRS Review" width="240" /> |
-
-| Session Brief (`App → LLM`) | JSON Delta Import (`Step 2 / 2`) | Settings & Local Backup |
-| :---: | :---: | :---: |
-| <img src="mockups/png/15-handshake-session-brief.png" alt="Session Brief" width="240" /> | <img src="mockups/png/17-handshake-json-import-step2.png" alt="JSON Delta Confirm" width="240" /> | <img src="mockups/png/18-settings-backup-prompts.png" alt="Settings" width="240" /> |
-
-> Full 19-screen design specification and interactive self-contained gallery: [`mockups/index.html`](mockups/index.html).
 
 ## Core Philosophy: `$0 API` Hybrid Split
 
@@ -35,92 +19,91 @@ Instead of embedding recurring LLM API costs or custom STT/TTS pipelines, Profer
 
 | Layer | Role | Cost |
 | :--- | :--- | :--- |
-| **External Flagship LLM** *(e.g. Gemini app / Gems + native voice mode)* | Ephemeral tutor & processor: free-form conversation, voice retelling, register diffs, `RO → IT` interference detection, and cloze card generation via two pre-configured system prompts (`EN` & `IT`). | Existing chat / `$0` API |
-| **Profero Mobile App** *(local-first Android)* | Persistent memory & frictionless bridge: SQLite storage, lexical state graph (`unknown → passive_recognized → active_used`), FSRS scheduling, Readest capture, telemetry, and 2-tap handshake. | `$0` recurring |
+| **External Flagship LLM** *(Gemini, ChatGPT, or Claude)* | Ephemeral tutor & processor: natural conversation, roleplay, voice retelling, register upgrades, `L1 → L2` interference detection, and cloze card generation using a system prompt dynamically generated per `LanguageTrack`. | Existing chat / `$0` API |
+| **Profero Mobile App** *(local-first Android)* | Persistent memory & frictionless bridge: multi-track SQLite storage, lexical state graph (`unknown → passive_recognized → active_used`), FSRS scheduling, capture inbox, telemetry, and 2-tap handshake. | `$0` recurring |
 
 To eliminate copy-paste fatigue, the **2-tap handshake** keeps context moving cleanly both ways:
-1. **`App → LLM` (Session Brief):** One tap builds and copies a compact JSON brief containing stuck `passive_recognized` targets, selected Readest Inbox highlights (with IDs), and recent `RO → IT` interferences (for Italian sessions).
-2. **`LLM → App` (JSON Delta Import):** Sending `export` at the end of a session returns one structured JSON delta (no chat logs). Returning to Profero triggers Smart Session clipboard detection (or Android Share routing) straight into a review/edit confirmation bottom sheet before committing atomically to SQLite.
+1. **`App → LLM` (Session Brief v2.0):** One tap builds and copies a compact JSON brief containing `focus_topics`, stuck `passive_targets` (or beginner `learning_targets`), selected `inbox_captures`, and recent `known_interferences` (when enabled on the track).
+2. **`LLM → App` (JSON Delta Import):** Sending `export` at the end of a session returns one structured JSON delta (no chat logs). Returning to Profero triggers Smart Session clipboard detection (or Android Share routing) straight into a review/edit confirmation sheet with target-track selection before committing atomically to SQLite.
 
 ## Features
 
-- **Dual-Mode Engine, Unified Core (`EN | IT`):** Instant switching over a single SQLite/FSRS backbone:
-  - **English (`B2 → C1`):** Fights fossilization with multi-word collocations, register tags (`neutral`, `formal`, `academic`, `colloquial`, `concise`, `literary`), and contrastive `B2 → C1` diffs.
-  - **Italian (`Childhood Reactivation`):** Targets active retrieval speed, adult vocabulary, *congiuntivo*, pronominal verbs, and a dedicated **`RO → IT` Interference Radar** tracking *falsi amici*, calques, preposition transfers, syntax drift, and auxiliary mismatches.
-- **Strict Production-Driven State Graph:** Tracks every entry across `unknown` → `passive_recognized` → `active_used`. Promotion to `active_used` occurs **only** via LLM `promotions` (actual active output) or explicit manual override—FSRS reviews never auto-promote. Duplicate `new_items` never downgrade `active_used`, while recurring `RO → IT` interferences log an `interference_relapse` and immediately reactivate the card in FSRS.
-- **Chunk-Based FSRS (`fsrs ^2.0.1`, Pure Dart):** Schedules exclusively contextual cloze cards (`prompt` with `_____`, `answer`, `hint`) for multi-word chunks—never isolated words. Separate daily queues per language (`EN` / `IT`), configurable target retention (`0.85` / `0.90` / `0.93`), daily new-card cap (default `10`), intraday re-queue inside the active session on `Again`, and full `fsrs_review_logs` history.
-- **Readest Dual Auto-Detect Ingestion:** Imports highlights from **Readest** via File Picker or Android Share without requiring a custom reader fork in v1:
-  - **Readest JSON** (lossless: exact highlight color, chapter, book, author, note, `cfi`).
-  - **Markdown / Plain Text** fallback (`# Book`, `## Chapter`, multi-line `>` blockquotes, optional color tags).
-  - Automatic deduplication across repeated re-exports (`cfi` and SHA-256 normalized hashes against both active and processed items) and configurable monochrome `Color → Intent` mappings.
-- **2-Tap LLM Handshake & Smart Clipboard:**
-  - Compact JSON Session Brief optimized for Gemini Gems + optional **`Include System Prompt`** toggle for standalone chats + native **`Open Gemini`** launcher (`com.google.android.apps.bard` → web fallback).
-  - **Smart Session auto-detect:** Checks clipboard on `onResume` only during a 90-minute window after tapping `Copy Session Brief` (configurable `Smart` / `Always` / `Off` in Settings, hash-deduplicated, with a native MIME pre-check to avoid Android 12+ paste toast spam).
-  - Tolerant parser extracting JSON between the first `{` and last `}` (ignoring surrounding chatter/markdown fences), inline row editing in Step 2, deduplication/relapse tags, and automatic archiving of `processed_inbox_ids`.
-- **Native Android Integration (`MainActivity.kt`):**
-  - `launchMode="singleTask"` **3-way `ACTION_SEND` Share Target**: LLM JSON delta → Step 2 Confirm; Readest `.json`/`.md`/`.txt` → Readest Import Sheet; plain quote → Quick Capture Sheet.
-  - Adaptive launcher icon (`#000000`, ~55% safe zone, `+1.25dp` optical X shift), Android 13+ monochrome themed/notification icon, and zero-flash `#000000` AMOLED splash.
-- **Local Backup & Zero Telemetry:** Versioned JSON full snapshot (`Export` + atomic transactional `Restore`), plus WAL-safe raw SQLite `.db` export via `VACUUM INTO`. Clean first launch with empty states and an optional `Load / Clear Demo Data` utility in Settings.
+- **Universal Language Tracks & 3 Adaptive Scenarios:** Configure unlimited tracks from 26 built-in languages (plus **Custom Language** name/ISO code) and switch instantly via the header pill:
+  - **Beginner (`A0 → A2`):** High-frequency survival phrases and patterns, `New` tab in Lexicon, concise native `translation`, optional romanization/`pronunciation` for non-Latin scripts (`Show reading` toggle before Reveal in FSRS), and **`Focus Topics`** so sessions work cleanly even with 0 saved captures.
+  - **Level Up (`A2 → B1`, `B1 → B2`, `B2 → C1`, `C1 → C2`):** Anti-fossilization coaching, multi-word collocations, register precision (`neutral`, `casual`, `polite`, `formal`, `academic`, `colloquial`, `concise`, `literary`), and contrastive `base_phrasing → display_chunk` **`Upgrades`**.
+  - **Reactivate (`Rusty → Fluent`, `Passive → Active`):** Targets adult vocabulary and active retrieval speed, with an optional **configurable `L1 → L2` Interference Radar** (e.g., `RO → IT`, `EN → ES`) tracking `false_friend`, `preposition`, `calque`, `syntax`, `auxiliary`, `gender_case`, and `word_order`.
+- **Dynamic Prompt Engine (`PromptTemplateEngine`):** Automatically generates a tailored system prompt per track (target language, native language, scenario, level goal, non-Latin reading rules, interference rules, and personal context). Every prompt can be customized or reset to default in Settings.
+- **Production-Driven Lexical State Graph:** Tracks every entry across `unknown` (`New`) → `passive_recognized` → `active_used`. FSRS graduation moves `unknown → passive_recognized` automatically, while promotion to `active_used` occurs **only** via LLM `promotions` (actual active output) or explicit manual override. Duplicate `new_items` never downgrade `active_used`, and recurring interferences log an `interference_relapse` and reactivate the FSRS card immediately.
+- **Chunk-Based FSRS (`fsrs ^2.0.1`, Pure Dart):** Schedules contextual cloze cards per `track_id`, with configurable target retention (`0.85` / `0.90` / `0.93`), daily new-card cap (`5` / `10` / `20`), intraday re-queue on `Again`, `Show reading` toggle for non-Latin scripts, and full `fsrs_review_logs` history.
+- **Flexible Capture Inbox:** Accepts quick manual phrases, Android Share text/files, and **Readest / Markdown / Plain Text** exports with automatic deduplication (`cfi` and SHA-256 hashes) and configurable per-track `Color → Intent` mappings.
+- **Agnostic Multi-LLM Launcher (`MainActivity.kt`):** Choose your preferred tutor (**Gemini**, **ChatGPT**, or **Claude**) in Settings; Session Brief opens the installed native app (`com.google.android.apps.bard`, `com.openai.chatgpt`, `com.anthropic.claude`) with web fallback.
+- **2-Tap Handshake & Self-Healing Parser:** Smart Session clipboard detection (90-minute window, native MIME pre-check), tolerant Schema `2.0` parser (with JSON auto-repair and defensive aliases for v1 fields), `track_id` / language auto-routing, manual target-track override in Step 2, and persisted `Include System Prompt` toggle.
+- **Local Backup & Zero Telemetry:** Versioned JSON full snapshot (`backup_version: 2`, including `language_tracks`, atomic transactional `Restore`), plus WAL-safe raw SQLite `.db` export via `VACUUM INTO`. Clean Onboarding on first launch with an optional `Load 3 Demo Languages` (`English B2→C1`, `Italian RO→IT`, `Japanese A0→A2`) loader.
 - **Offline Fonts & Zero External Requests:** `InterVariable.ttf` and `JetBrainsMono` (`Regular` / `Medium`) are bundled directly inside `assets/fonts/`.
 
 ## Anti-Slop OLED Visual Contract
 
-Zero gradients, zero drop shadows, zero neon glows, zero gamification bloat (no XP, streak flames, or emojis), and a floating text-only 3-tab bottom navigation pill (`Today`, `Inbox`, `Lexicon`).
+Zero gradients, zero drop shadows, zero neon glows, zero gamification bloat, and a floating text-only 3-tab bottom navigation pill (`Today`, `Inbox`, `Lexicon`).
 
 | Token | Hex | Role |
 | :--- | :--- | :--- |
 | AMOLED | `#000000` | Pure black primary background & splash |
 | Surface | `#121214` | Cards, floating bottom nav pill, bottom sheets |
 | Hairline | `#242426` | `1px` structural borders & dividers |
-| Prose | `#E4E4E7` | Off-white multi-line reading text (`line-height: 1.55`) |
-| Sage *(surgical)* | `#8FB59B` | EN `B2 → C1` upgrades & `Passive → Active` promotions only |
-| Terracotta *(surgical)* | `#C98A7A` | `RO → IT` interferences only |
+| Prose | `#E4E4E7` | Off-white multi-line reading text |
+| Sage *(surgical)* | `#8FB59B` | Phrasing upgrades & `Passive → Active` promotions |
+| Terracotta *(surgical)* | `#C98A7A` | `L1 → L2` interferences only |
 
-## Unified Data Contract (`LLM → App JSON Schema v1.0`)
+## Unified Data Contract (`LLM → App JSON Schema v2.0`)
 
-Both `EN` and `IT` sessions emit the exact same schema so the app runs one parser and one ingestion pipeline (for `EN`, `interferences` is `[]`; for `IT`, `b2_original` is `null`):
+Every language track and scenario shares one JSON schema (`DeltaParser` also accepts legacy v1 aliases such as `b2_original`, `ro_source`, `natural_it`, and `falso_amico`):
 
 ```json
 {
-  "schema_version": "1.0",
-  "language": "en | it",
+  "schema_version": "2.0",
+  "track_id": "ja-beginner",
+  "language": "ja",
   "session_summary": "One concise sentence describing what was practiced.",
-  "processed_inbox_ids": ["id_1", "id_2"],
+  "processed_inbox_ids": ["id_1"],
   "promotions": [
     {
       "canonical": "lowercase base form matching an existing passive target",
-      "user_example": "Sentence where I produced it actively"
+      "user_example": "Exact sentence where the learner produced it actively"
     }
   ],
   "new_items": [
     {
-      "canonical": "lowercase base form with [sth]/[sb] or [qlcs]/[qlcn]",
-      "display_chunk": "Natural surface form of the expression",
-      "category": "collocation | register_upgrade | idiom | discourse_marker | syntax | vocab_adult | grammar_structure | pronoun_particle",
-      "register": "neutral | formal | academic | colloquial | concise | literary",
+      "canonical": "lowercase base form with [sth]/[sb]",
+      "display_chunk": "Natural surface form in target language",
+      "translation": "Concise meaning in native language (or null)",
+      "pronunciation": "Romanization / reading for non-Latin scripts (or null)",
+      "category": "survival_phrase | core_vocab | grammar_pattern | collocation | register_upgrade | idiom | discourse_marker | pronoun_particle | syntax",
+      "register": "neutral | casual | polite | formal | academic | colloquial | concise | literary",
       "initial_state": "passive_recognized | unknown",
-      "b2_original": "Original safe B2 phrasing (or null)",
+      "base_phrasing": "Simpler phrasing being upgraded (or null)",
       "context_sentence": "Full natural sentence anchoring the chunk",
-      "note": "Concise nuance, register, or grammar note",
+      "note": "Concise nuance, usage, or grammar note",
       "cloze_card": {
-        "prompt": "Full context sentence with _____ replacing the target chunk.",
+        "prompt": "Full sentence with _____ replacing the target chunk.",
         "answer": "exact chunk that fits the blank",
-        "hint": "short meaning/register or anti-RO trap cue"
+        "hint": "short meaning, register, or grammar cue"
       }
     }
   ],
   "interferences": [
     {
       "canonical": "lowercase deduplication key",
-      "type": "falso_amico | calque | preposition | syntax | auxiliary",
-      "ro_source": "Romanian word, preposition, or pattern causing transfer",
-      "user_said": "What I actually said/wrote in Italian",
-      "natural_it": "Natural native Italian equivalent",
-      "note": "Sharp contrastive RO vs IT explanation",
+      "type": "false_friend | preposition | calque | syntax | auxiliary | gender_case | word_order",
+      "source_transfer": "SRC: word, preposition, or pattern causing transfer",
+      "user_said": "What the learner actually produced",
+      "natural_target": "Natural native target-language equivalent",
+      "translation": "Short native-language gloss (or null)",
+      "pronunciation": null,
+      "note": "Sharp contrastive L1 vs L2 explanation",
       "cloze_card": {
-        "prompt": "Full Italian sentence with _____ testing the correct form.",
-        "answer": "correct Italian chunk",
-        "hint": "anti-RO trap cue"
+        "prompt": "Full sentence with _____ testing the correct chunk.",
+        "answer": "correct target chunk",
+        "hint": "anti-transfer cue"
       }
     }
   ]
@@ -130,28 +113,32 @@ Both `EN` and `IT` sessions emit the exact same schema so the app runs one parse
 ## Architecture
 
 ```text
-lib/features/ (Today · Inbox · Lexicon · FSRS · Handshake · Settings)
+lib/features/ (Tracks · Today · Inbox · Lexicon · FSRS · Handshake · Settings)
        │
        ▼
 lib/providers/ (Riverpod v3 NotifierProvider / StreamProvider)
        │
+       ├──▶ lib/core/constants/ (LanguageCatalog · PromptTemplateEngine)
        ├──▶ lib/domain/services/ (DeltaParser · ReadestParser · BriefBuilder · FsrsService · BackupService)
        ├──▶ lib/core/platform/   (AndroidBridge ── MethodChannel ── MainActivity.kt)
-       └──▶ lib/data/db/         (Drift SQLite · 4 DAOs · 8 Normalized Tables)
+       └──▶ lib/data/db/         (Drift SQLite v2 · 5 DAOs · 9 Normalized Tables)
 ```
 
-**SQLite Schema (`Drift`, `WAL` + `PRAGMA foreign_keys = ON`):**
+**SQLite Schema v2 (`Drift`, `WAL` + `PRAGMA foreign_keys = ON`):**
+
+> Upgrading from schema v1 performs a clean reset to v2 (`language_tracks` + `track_id` foreign keys with `ON DELETE CASCADE`).
 
 | Table | Purpose |
 | :--- | :--- |
-| `lexical_entries` | Unified EN/IT entries (`UNIQUE(language, canonical)`), nullable `b2_original` & `RO → IT` fields |
+| `language_tracks` | Configured target/native languages, scenario, level goal, interference config, non-Latin flag, `focus_topics`, custom prompt & color map |
+| `lexical_entries` | Track-scoped entries (`UNIQUE(track_id, canonical)`), nullable `translation`, `pronunciation`, `base_phrasing`, and `L1 → L2` transfer fields |
 | `entry_examples` | Context, reading quotes, and user-produced sentences (`UNIQUE(entry_id, normalized_hash)`) |
-| `state_transitions` | Full audit log (`import`, `llm_promotion`, `manual`, `interference_relapse`) |
-| `fsrs_cards` | Active cloze cards per entry with FSRS `state`, `step`, `stability`, `difficulty`, `due_at` |
+| `state_transitions` | Full audit log (`import`, `fsrs_graduated`, `llm_promotion`, `manual`, `interference_relapse`) |
+| `fsrs_cards` | Active cloze cards per entry with FSRS state, stability, difficulty, and due date |
 | `fsrs_review_logs` | Every rating (`1–4`) driving the 14-day dot-matrix chart & 12-week heatmap |
-| `inbox_items` | Readest highlights and shared captures with `cfi`, color, intent, and archive status |
-| `sessions` | Imported LLM session summaries & counts |
-| `app_settings` | Active language, retention, daily cap, clipboard mode, system prompts, color mappings |
+| `inbox_items` | Captures and Readest highlights scoped to `track_id` with `source_title`, `section`, `cfi`, color, intent, and archive status |
+| `sessions` | Imported LLM session summaries & counts per track |
+| `app_settings` | Global preferences (`active_track_id`, `preferred_llm`, retention, daily cap, clipboard mode, `include_prompt_in_brief`) |
 
 ## Building & Running
 
@@ -180,17 +167,13 @@ flutter test
 
 | Suite | Coverage |
 | :--- | :--- |
-| `test/domain/delta_parser_test.dart` | Prose/markdown fence stripping, partial payloads, state alias normalization, IT `b2_original` suppression, invalid JSON errors |
-| `test/domain/readest_parser_test.dart` | Readest JSON (colors, `cfi`, dedup), Markdown multi-line blockquotes, plain text fallback |
-| `test/domain/fsrs_service_test.dart` | 4-button live interval previews, `desiredRetention` effect, intraday `Again` re-queue, `fsrs_review_logs` persistence |
-| `test/data/database_workflow_test.dart` | Canonical dedup, non-downgrade of `active_used`, `RO → IT` relapse reactivation, inbox archiving, `BriefBuilder`, JSON backup round-trip + `VACUUM INTO` `.db` export |
-| `test/widget/profero_ui_test.dart` | Full navigation (`Today → Inbox → Lexicon`), `EN | IT` switching, `C1 Diffs` & `RO → IT` radar, FSRS cloze review flow, 2-step JSON delta import |
-
-## Roadmap
-
-- **v1 — MVP (Current):** Local-first Drift SQLite backbone, Readest JSON/Markdown ingestion, 3-way Android Share Target, Smart Session clipboard detection, 2-tap LLM handshake, chunk-based FSRS review, Searchable Lexicon, `RO → IT` Interference Radar, and JSON/SQLite local backup.
-- **v2 — Post-Validation:** Direct Readest integration via deep link (`profero://capture?text=...&sentence=...&book=...&lang=...`), lightweight on-device TTS shadowing hooks, longitudinal fossilization & interference trend charts, and optional cross-device sync.
+| `test/domain/prompt_template_engine_test.dart` | Dynamic prompts for `beginner` (non-Latin), `level_up` (`base_phrasing`), and `reactivation` (`RO → IT` / `EN → ES`) |
+| `test/domain/delta_parser_test.dart` | Schema `2.0` parsing, multi-track `track_id`/language resolution, v2 auto-repair, and defensive v1 aliases |
+| `test/domain/readest_parser_test.dart` | Readest JSON, Markdown blockquotes, plain text fallback using dynamic `colorMap` & `defaultIntent` |
+| `test/domain/fsrs_service_test.dart` | Track-scoped queues, 4-button interval previews, `desiredRetention`, and beginner `unknown → passive_recognized` graduation |
+| `test/data/database_workflow_test.dart` | `TracksDao` CRUD & cascade delete, per-track canonical dedup, `EN → ES` interference relapse, Focus Topics brief with 0 captures, JSON backup v2 round-trip + `VACUUM INTO` |
+| `test/widget/profero_ui_test.dart` | First-launch Onboarding, 3-track switching (`EN` Upgrades / `IT` RO→IT Radar / `JA` New + reading), FSRS `Show reading` review, and 2-step Schema `2.0` import |
 
 ## Disclaimer
 
-Profero is a personal, independent local-first project built with **Flutter**, **Drift**, **Riverpod**, and **FSRS**. It is not affiliated with, sponsored by, or endorsed by **Google**, **Gemini**, or **Readest**.
+Profero is a personal, independent local-first project built with **Flutter**, **Drift**, **Riverpod**, and **FSRS**. It is not affiliated with, sponsored by, or endorsed by **Google**, **Gemini**, **OpenAI**, **ChatGPT**, **Anthropic**, **Claude**, or **Readest**.
