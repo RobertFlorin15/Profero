@@ -50,7 +50,7 @@ void main() {
     await tester.tap(find.text('Inbox'));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
-    expect(find.text('Select context'), findsOneWidget);
+    expect(find.bySemanticsLabel('Add highlight'), findsOneWidget);
 
     // Navigate to Lexicon -> RO -> IT radar
     await tester.tap(find.text('Lexicon'));

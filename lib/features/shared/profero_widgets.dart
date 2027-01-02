@@ -129,6 +129,43 @@ class ProferoInlineButton extends StatelessWidget {
   }
 }
 
+class ProferoIconButton extends StatelessWidget {
+  const ProferoIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.active = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onPressed,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            color: active ? ProferoColors.activeChip : ProferoColors.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: ProferoColors.subtleBorder),
+          ),
+          child: Icon(icon, size: 16, color: ProferoColors.textSecondary),
+        ),
+      ),
+    );
+  }
+}
+
 class ProferoDot extends StatelessWidget {
   const ProferoDot({
     super.key,

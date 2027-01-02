@@ -5,7 +5,7 @@ import 'package:profero/data/db/app_database.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
 
-class InboxScreen extends ConsumerWidget {
+class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({
     super.key,
     required this.onOpenReadestImport,
@@ -18,7 +18,46 @@ class InboxScreen extends ConsumerWidget {
   final VoidCallback onCopyBrief;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends ConsumerState<InboxScreen> {
+  /// Highlights shown in full (long-press toggles).
+  final Set<String> _expanded = {};
+
+  void _openAddSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: ProferoColors.sheetScrim,
+      builder: (ctx) => ProferoSheetFrame(
+        title: 'ADD TO INBOX',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ProferoSecondaryButton(
+              label: 'Import Readest (.json / .md)',
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                widget.onOpenReadestImport();
+              },
+            ),
+            const SizedBox(height: 8),
+            ProferoSecondaryButton(
+              label: 'Quick Capture',
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                widget.onOpenQuickCapture();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final itemsAsync = ref.watch(pendingInboxProvider);
     final items = itemsAsync.value ?? const <InboxItem>[];
     final selectedCount = items.where((i) => i.isSelected).length;
@@ -31,37 +70,13 @@ class InboxScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'READEST INBOX · ${items.length}',
-                          style: ProferoText.microLabel,
-                        ),
-                        const SizedBox(height: 3),
-                        const Text(
-                          'Select context',
-                          style: ProferoText.screenTitle,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      ProferoInlineButton(
-                        label: '+ Import .md',
-                        onPressed: onOpenReadestImport,
-                      ),
-                      const SizedBox(width: 6),
-                      ProferoInlineButton(
-                        label: '+ Capture',
-                        onPressed: onOpenQuickCapture,
-                      ),
-                    ],
+                  const Text('Inbox', style: ProferoText.screenTitle),
+                  ProferoIconButton(
+                    icon: Icons.add_rounded,
+                    label: 'Add highlight',
+                    onPressed: _openAddSheet,
                   ),
                 ],
               ),
@@ -101,14 +116,14 @@ class InboxScreen extends ConsumerWidget {
                                     label: 'Import Readest',
                                     compact: true,
                                     fullWidth: false,
-                                    onPressed: onOpenReadestImport,
+                                    onPressed: widget.onOpenReadestImport,
                                   ),
                                   const SizedBox(width: 8),
                                   ProferoSecondaryButton(
                                     label: 'Quick Capture',
                                     compact: true,
                                     fullWidth: false,
-                                    onPressed: onOpenQuickCapture,
+                                    onPressed: widget.onOpenQuickCapture,
                                   ),
                                 ],
                               ),
@@ -126,10 +141,6 @@ class InboxScreen extends ConsumerWidget {
                         ),
                         itemBuilder: (context, idx) {
                           final item = items[idx];
-                          final metaLine = item.chapter != null &&
-                                  item.chapter!.isNotEmpty
-                              ? '${item.bookTitle} · ${item.chapter}'
-                              : item.bookTitle;
                           final intentUpper = item.intent.toUpperCase();
                           final dotColor = intentUpper.contains('RO')
                               ? ProferoColors.accentTerracotta
@@ -161,9 +172,14 @@ class InboxScreen extends ConsumerWidget {
                                   .read(databaseProvider)
                                   .inboxDao
                                   .toggleSelected(item.id, !item.isSelected),
+                              onLongPress: () => setState(() {
+                                if (!_expanded.remove(item.id)) {
+                                  _expanded.add(item.id);
+                                }
+                              }),
                               behavior: HitTestBehavior.opaque,
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 13),
+                                padding: const EdgeInsets.symmetric(vertical: 16),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -185,32 +201,32 @@ class InboxScreen extends ConsumerWidget {
                                         children: [
                                           Text(
                                             item.textContent,
+                                            maxLines: _expanded.contains(item.id)
+                                                ? null
+                                                : 3,
+                                            overflow: _expanded.contains(item.id)
+                                                ? null
+                                                : TextOverflow.ellipsis,
                                             style: const TextStyle(
                                               fontSize: 13.5,
                                               height: 1.5,
                                               color: ProferoColors.textProse,
                                             ),
                                           ),
-                                          const SizedBox(height: 7),
-                                          Text(
-                                            metaLine,
-                                            style: ProferoText.mono(
-                                              size: 10.5,
-                                              color: ProferoColors.textMicro,
-                                              height: 1.3,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
+                                          const SizedBox(height: 8),
                                           Row(
                                             children: [
                                               ProferoDot(color: dotColor),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                intentUpper,
-                                                style: const TextStyle(
-                                                  fontSize: 10,
-                                                  letterSpacing: 1.0,
-                                                  color: ProferoColors.textSecondary,
+                                              const SizedBox(width: 7),
+                                              Expanded(
+                                                child: Text(
+                                                  '${item.intent} · ${item.bookTitle}',
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 11.5,
+                                                    color: ProferoColors.textMicro,
+                                                  ),
                                                 ),
                                               ),
                                             ],
@@ -235,36 +251,11 @@ class InboxScreen extends ConsumerWidget {
           left: 22,
           right: 22,
           bottom: 80,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: ProferoColors.surface,
-              borderRadius: BorderRadius.circular(ProferoRadii.card),
-              border: Border.all(color: ProferoColors.hairline, width: 1),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    '$selectedCount selected for Brief',
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: ProferoColors.textProse,
-                      fontFeatures: ProferoText.tabular,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                ProferoPrimaryButton(
-                  label: 'Copy Brief',
-                  compact: true,
-                  fullWidth: false,
-                  onPressed: onCopyBrief,
-                ),
-              ],
-            ),
+          child: ProferoPrimaryButton(
+            label: selectedCount == 0
+                ? 'Copy Brief'
+                : 'Copy Brief · $selectedCount selected',
+            onPressed: widget.onCopyBrief,
           ),
         ),
       ],
