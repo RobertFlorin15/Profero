@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:profero/core/platform/android_bridge.dart';
 import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/fsrs_dao.dart';
+import 'package:profero/data/db/daos/grammar_dao.dart';
 import 'package:profero/data/db/daos/lexical_dao.dart';
 import 'package:profero/data/db/daos/settings_dao.dart';
 import 'package:profero/domain/models/delta_models.dart';
@@ -86,7 +87,7 @@ class ActiveTabNotifier extends Notifier<int> {
   @override
   int build() => 0;
 
-  void setTab(int index) => state = index.clamp(0, 2);
+  void setTab(int index) => state = index.clamp(0, 3);
 }
 
 final activeTabProvider =
@@ -215,6 +216,62 @@ final filteredLexiconProvider = StreamProvider<List<LexicalEntryListItem>>((ref)
 final entryDetailProvider =
     StreamProvider.family<EntryDetailBundle?, int>((ref, entryId) {
   return ref.watch(databaseProvider).lexicalDao.watchEntryDetail(entryId);
+});
+
+class GrammarFilter {
+  const GrammarFilter({
+    this.segment = 'all',
+    this.searchQuery = '',
+  });
+
+  final String segment; // 'all' | 'studying' | 'applied' | 'queued'
+  final String searchQuery;
+
+  GrammarFilter copyWith({String? segment, String? searchQuery}) =>
+      GrammarFilter(
+        segment: segment ?? this.segment,
+        searchQuery: searchQuery ?? this.searchQuery,
+      );
+}
+
+class GrammarFilterNotifier extends Notifier<GrammarFilter> {
+  @override
+  GrammarFilter build() => const GrammarFilter();
+
+  void setSegment(String segment) => state = state.copyWith(segment: segment);
+
+  void setSearchQuery(String query) =>
+      state = state.copyWith(searchQuery: query);
+
+  void reset() => state = const GrammarFilter();
+}
+
+final grammarFilterProvider =
+    NotifierProvider<GrammarFilterNotifier, GrammarFilter>(
+  GrammarFilterNotifier.new,
+);
+
+final grammarCountsProvider = StreamProvider<GrammarCounts>((ref) {
+  final trackId = ref.watch(activeTrackIdProvider);
+  if (trackId == null) return Stream.value(GrammarCounts.zero);
+  return ref.watch(databaseProvider).grammarDao.watchCounts(trackId);
+});
+
+final filteredGrammarTopicsProvider =
+    StreamProvider<List<GrammarTopicListItem>>((ref) {
+  final trackId = ref.watch(activeTrackIdProvider);
+  if (trackId == null) return Stream.value(const <GrammarTopicListItem>[]);
+  final filter = ref.watch(grammarFilterProvider);
+  return ref.watch(databaseProvider).grammarDao.watchTopics(
+        trackId,
+        stateFilter: filter.segment,
+        searchQuery: filter.searchQuery,
+      );
+});
+
+final grammarDetailProvider =
+    StreamProvider.family<GrammarDetailBundle?, int>((ref, topicId) {
+  return ref.watch(databaseProvider).grammarDao.watchTopicDetail(topicId);
 });
 
 class ClipboardCandidate {
