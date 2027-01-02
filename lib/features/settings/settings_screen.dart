@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:profero/core/constants/system_prompts.dart';
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/settings_dao.dart';
 import 'package:profero/data/seed/demo_seed.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
+import 'package:profero/features/tracks/track_setup_screen.dart';
 import 'package:profero/providers/app_providers.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -30,27 +33,25 @@ class SettingsScreen extends ConsumerWidget {
     if (!context.mounted) return;
     showProferoToast(
       context,
-      title: '$label copied',
-      subtitle: 'Paste into your Gemini Gem instructions.',
+      title: '$label prompt copied',
+      subtitle: 'Paste into your LLM Project / Gem instructions.',
     );
   }
 
   Future<void> _editPrompt(
     BuildContext context,
-    WidgetRef ref, {
-    required String title,
-    required String settingKey,
-    required String current,
-    required String fallback,
-  }) async {
-    final ctrl = TextEditingController(text: current);
+    WidgetRef ref,
+    LanguageTrack track,
+  ) async {
+    final ctrl = TextEditingController(text: track.effectiveSystemPrompt);
+    final generated = track.generatedSystemPrompt;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: ProferoColors.sheetScrim,
       builder: (ctx) => ProferoSheetFrame(
-        title: title,
+        title: 'PROMPT · ${track.targetLangName.toUpperCase()}',
         closeLabel: 'Cancel',
         maxHeightFactor: 0.90,
         footer: Row(
@@ -59,7 +60,7 @@ class SettingsScreen extends ConsumerWidget {
               child: ProferoSecondaryButton(
                 label: 'Reset Default',
                 onPressed: () {
-                  ctrl.text = fallback;
+                  ctrl.text = generated;
                 },
               ),
             ),
@@ -68,10 +69,15 @@ class SettingsScreen extends ConsumerWidget {
               child: ProferoPrimaryButton(
                 label: 'Save Prompt',
                 onPressed: () async {
+                  final edited = ctrl.text.trim();
+                  final toStore =
+                      (edited.isEmpty || edited == generated.trim())
+                          ? null
+                          : edited;
                   await ref
                       .read(databaseProvider)
-                      .settingsDao
-                      .setValue(settingKey, ctrl.text.trim());
+                      .tracksDao
+                      .updateCustomPrompt(track.id, toStore);
                   if (ctx.mounted) Navigator.of(ctx).pop();
                 },
               ),
@@ -95,12 +101,13 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _editColorMap(
     BuildContext context,
     WidgetRef ref,
-    String lang,
-    Map<String, String> currentMap,
+    LanguageTrack track,
   ) async {
-    final working = Map<String, String>.from(currentMap);
-    final options =
-        lang == 'it' ? ProferoDefaults.itIntentOptions : ProferoDefaults.enIntentOptions;
+    final working = Map<String, String>.from(track.colorMap);
+    final options = LanguageCatalog.defaultIntents(
+      track.learningScenario,
+      interferencePairLabel: track.interferencePairLabel,
+    );
 
     await showModalBottomSheet<void>(
       context: context,
@@ -109,22 +116,20 @@ class SettingsScreen extends ConsumerWidget {
       barrierColor: ProferoColors.sheetScrim,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => ProferoSheetFrame(
-          title: 'READEST COLOR MAPPING · ${lang.toUpperCase()}',
+          title: 'CAPTURE COLORS · ${track.targetLangCode.toUpperCase()}',
           footer: ProferoPrimaryButton(
             label: 'Save Mapping',
             onPressed: () async {
-              final key =
-                  lang == 'it' ? SettingKeys.itColorMap : SettingKeys.enColorMap;
               await ref
                   .read(databaseProvider)
-                  .settingsDao
-                  .setValue(key, ProferoDefaults.encodeColorMap(working));
+                  .tracksDao
+                  .updateColorMap(track.id, working);
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: ProferoDefaults.supportedColors.map((color) {
+            children: LanguageCatalog.supportedColors.map((color) {
               final activeIntent = working[color] ?? options.first;
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
@@ -270,7 +275,7 @@ class SettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'SQLite · ${stats?.totalChunks ?? 0} chunks · ${stats?.totalInterferences ?? 0} traps · ${stats?.totalSessions ?? 0} sessions\nLast backup: $lastBackup · Local-first',
+                  'SQLite · ${stats?.totalTracks ?? 0} tracks · ${stats?.totalChunks ?? 0} chunks · ${stats?.totalInterferences ?? 0} traps · ${stats?.totalSessions ?? 0} sessions\nLast backup: $lastBackup · Local-first',
                   style: ProferoText.mono(
                     size: 10.5,
                     height: 1.55,
@@ -285,7 +290,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 ProferoSecondaryButton(
-                  label: 'Load Demo Data',
+                  label: 'Load Demo Data (3 Languages)',
                   onPressed: () async {
                     Navigator.of(sheetContext).pop();
                     await seedDemoData(ref.read(databaseProvider));
@@ -294,7 +299,7 @@ class SettingsScreen extends ConsumerWidget {
                       context,
                       title: 'Demo dataset loaded',
                       subtitle:
-                          'Authentic EN & IT entries added for inspection.',
+                          'EN (Level Up), IT (Reactivate), and JA (Beginner) ready.',
                     );
                   },
                 ),
@@ -305,6 +310,7 @@ class SettingsScreen extends ConsumerWidget {
                     Navigator.of(sheetContext).pop();
                     await clearAllProferoData(ref.read(databaseProvider));
                     if (!context.mounted) return;
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                     showProferoToast(
                       context,
                       title: 'Database cleared',
@@ -324,8 +330,9 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsStreamProvider).value ??
         ProferoSettings.fromRawMap(const {});
-    final lang = ref.watch(activeLanguageProvider);
-    final colorMap = settings.colorMapFor(lang);
+    final tracks =
+        ref.watch(tracksStreamProvider).value ?? const <LanguageTrack>[];
+    final activeTrack = ref.watch(activeTrackProvider);
 
     return Scaffold(
       backgroundColor: ProferoColors.amoled,
@@ -340,79 +347,93 @@ class SettingsScreen extends ConsumerWidget {
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
                     behavior: HitTestBehavior.opaque,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
-                      child: Text(
-                        'Back',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: ProferoColors.textPrimary,
+                    child: const SizedBox(
+                      width: 44,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          'Back',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: ProferoColors.textPrimary,
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const Text('SETTINGS', style: ProferoText.microLabel),
-                  // Balances "Back" so the title stays centred.
-                  const SizedBox(width: 32),
+                  const SizedBox(width: 44),
                 ],
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 4, 22, 28),
+                padding: const EdgeInsets.fromLTRB(22, 2, 22, 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // System Prompts
-                    const _SectionHead(label: 'SYSTEM PROMPTS'),
+                    // Language Tracks
+                    const _SectionHead(label: 'LANGUAGE TRACKS'),
                     _SettingsCard(
                       children: [
-                        _SettingsRow(
-                          title: 'English B2 → C1',
-                          onTap: () => _editPrompt(
-                            context,
-                            ref,
-                            title: 'EDIT EN SYSTEM PROMPT',
-                            settingKey: SettingKeys.enSystemPrompt,
-                            current: settings.enSystemPrompt,
-                            fallback: ProferoDefaults.defaultEnSystemPrompt,
-                          ),
-                          trailing: ProferoInlineButton(
-                            label: 'Copy',
-                            onPressed: () => _copyPrompt(
-                              context,
-                              'EN System Prompt',
-                              settings.enSystemPrompt,
+                        ...tracks.map(
+                          (t) => _SettingsRow(
+                            title: t.targetLangName,
+                            trailing: _RowValue(
+                              t.learningScenario == LearningScenario.reactivation
+                                  ? 'Reactivate'
+                                  : t.levelRangeLabel,
                             ),
+                            onTap: () => TrackSetupScreen.openEdit(context, t),
                           ),
                         ),
                         _SettingsRow(
-                          title: 'Italian RO → IT',
+                          title: '+ Add Language',
                           last: true,
-                          onTap: () => _editPrompt(
-                            context,
-                            ref,
-                            title: 'EDIT IT SYSTEM PROMPT',
-                            settingKey: SettingKeys.itSystemPrompt,
-                            current: settings.itSystemPrompt,
-                            fallback: ProferoDefaults.defaultItSystemPrompt,
-                          ),
-                          trailing: ProferoInlineButton(
-                            label: 'Copy',
-                            onPressed: () => _copyPrompt(
-                              context,
-                              'IT System Prompt',
-                              settings.itSystemPrompt,
-                            ),
-                          ),
+                          trailing: const _RowValue(''),
+                          onTap: () => TrackSetupScreen.openCreate(context),
                         ),
                       ],
                     ),
 
+                    if (tracks.isNotEmpty) ...[
+                      const _SectionHead(label: 'SYSTEM PROMPTS'),
+                      _SettingsCard(
+                        children: List.generate(tracks.length, (idx) {
+                          final t = tracks[idx];
+                          final label =
+                              '${t.targetLangName} · ${t.learningScenario == LearningScenario.reactivation ? 'Reactivate' : t.levelRangeLabel}';
+                          return _SettingsRow(
+                            title: t.hasCustomPrompt ? '$label · Custom' : label,
+                            last: idx == tracks.length - 1,
+                            onTap: () => _editPrompt(context, ref, t),
+                            trailing: ProferoInlineButton(
+                              label: 'Copy',
+                              onPressed: () => _copyPrompt(
+                                context,
+                                t.targetLangName,
+                                t.effectiveSystemPrompt,
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ],
+
                     const _SectionHead(label: 'LEARNING'),
                     _SettingsCard(
                       children: [
+                        _SettingsRow(
+                          title: 'Preferred LLM',
+                          trailing: _RowValue(settings.preferredLlm.displayName),
+                          onTap: () {
+                            ref.read(databaseProvider).settingsDao.setValue(
+                                  SettingKeys.preferredLlm,
+                                  settings.preferredLlm.next.dbValue,
+                                );
+                          },
+                        ),
                         _SettingsRow(
                           title: 'Target retention',
                           trailing: _RowValue(
@@ -447,6 +468,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         _SettingsRow(
                           title: 'Clipboard detect',
+                          last: activeTrack == null,
                           trailing: _RowValue(
                             switch (settings.clipboardMode) {
                               'always' => 'Always',
@@ -466,13 +488,16 @@ class SettingsScreen extends ConsumerWidget {
                                 );
                           },
                         ),
-                        _SettingsRow(
-                          title: 'Readest colors (${lang.toUpperCase()})',
-                          last: true,
-                          trailing: _RowValue('${colorMap.length}'),
-                          onTap: () =>
-                              _editColorMap(context, ref, lang, colorMap),
-                        ),
+                        if (activeTrack != null)
+                          _SettingsRow(
+                            title:
+                                'Capture colors (${activeTrack.targetLangCode.toUpperCase()})',
+                            last: true,
+                            trailing:
+                                _RowValue('${activeTrack.colorMap.length}'),
+                            onTap: () =>
+                                _editColorMap(context, ref, activeTrack),
+                          ),
                       ],
                     ),
 
@@ -493,7 +518,7 @@ class SettingsScreen extends ConsumerWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 18),
                     _SettingsCard(
                       children: [
                         _SettingsRow(
@@ -522,7 +547,7 @@ class _SectionHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 7),
+      padding: const EdgeInsets.only(top: 12, bottom: 6),
       child: Text(label, style: ProferoText.microLabel),
     );
   }
@@ -535,7 +560,7 @@ class _SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 1),
       decoration: BoxDecoration(
         color: ProferoColors.surface,
         borderRadius: BorderRadius.circular(ProferoRadii.card),
@@ -568,7 +593,7 @@ class _SettingsRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 15),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           border: last
               ? null
@@ -581,8 +606,9 @@ class _SettingsRow extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13.5,
                   color: ProferoColors.textPrimary,
                 ),
               ),
@@ -596,7 +622,6 @@ class _SettingsRow extends StatelessWidget {
   }
 }
 
-/// Current value of a tappable row, followed by a chevron.
 class _RowValue extends StatelessWidget {
   const _RowValue(this.value);
   final String value;
@@ -609,7 +634,7 @@ class _RowValue extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: 12.5,
             color: ProferoColors.textSecondary,
             fontFeatures: ProferoText.tabular,
           ),

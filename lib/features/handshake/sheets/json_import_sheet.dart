@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/domain/models/delta_models.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/domain/services/delta_parser.dart';
+import 'package:profero/features/shared/profero_header.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
 
@@ -78,13 +81,22 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
   }
 
   Future<void> _parse() async {
-    final lang = ref.read(activeLanguageProvider);
-    final result = DeltaParser.parse(_rawCtrl.text, fallbackLanguage: lang);
+    final tracks = await ref.read(databaseProvider).tracksDao.getAllTracks();
+    final fallbackTrackId = ref.read(activeTrackIdProvider) ??
+        (tracks.isNotEmpty ? tracks.first.id : null);
+    final result = DeltaParser.parse(
+      _rawCtrl.text,
+      tracks: tracks,
+      fallbackTrackId: fallbackTrackId,
+    );
     if (!result.isOk) {
       setState(() => _error = result.error);
       return;
     }
-    await _annotateAndShow(result.delta!, wasAutoRepaired: result.wasAutoRepaired);
+    await _annotateAndShow(
+      result.delta!,
+      wasAutoRepaired: result.wasAutoRepaired,
+    );
   }
 
   Future<void> _annotateAndShow(
@@ -99,6 +111,13 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
       _wasAutoRepaired = wasAutoRepaired;
       _error = null;
     });
+  }
+
+  Future<void> _switchTargetTrack(LanguageTrack nextTrack) async {
+    final delta = _delta;
+    if (delta == null) return;
+    delta.trackId = nextTrack.id;
+    await _annotateAndShow(delta, wasAutoRepaired: _wasAutoRepaired);
   }
 
   Future<void> _commit() async {
@@ -116,7 +135,7 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
       context,
       title: 'Committed to Profero',
       subtitle:
-          '${summary.totalChanges} change(s) applied · ${summary.inboxArchived} inbox archived.',
+          '${summary.totalChanges} change(s) applied · ${summary.inboxArchived} capture(s) archived.',
     );
   }
 
@@ -141,14 +160,20 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
   }
 
   Future<void> _editNewItem(NewItemDraft n) async {
-    final chunkCtrl = TextEditingController(text: n.canonical);
+    final chunkCtrl = TextEditingController(text: n.displayChunk);
+    final transCtrl = TextEditingController(text: n.translation ?? '');
+    final readingCtrl = TextEditingController(text: n.pronunciation ?? '');
+    final baseCtrl = TextEditingController(text: n.basePhrasing ?? '');
     final clozeCtrl = TextEditingController(text: n.cloze.prompt);
     final ansCtrl = TextEditingController(text: n.cloze.answer);
     final noteCtrl = TextEditingController(text: n.note);
     final ok = await _showMiniEditDialog(
       title: 'EDIT NEW CHUNK',
       fields: [
-        ('CANONICAL', chunkCtrl, 1),
+        ('DISPLAY CHUNK', chunkCtrl, 1),
+        ('TRANSLATION (OPTIONAL)', transCtrl, 1),
+        ('PRONUNCIATION (OPTIONAL)', readingCtrl, 1),
+        ('BASE PHRASING (OPTIONAL)', baseCtrl, 1),
         ('CLOZE PROMPT (WITH _____)', clozeCtrl, 3),
         ('CLOZE ANSWER', ansCtrl, 1),
         ('NOTE', noteCtrl, 2),
@@ -156,14 +181,22 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
     );
     if (ok) {
       setState(() {
-        n.canonical = chunkCtrl.text.trim();
         n.displayChunk = chunkCtrl.text.trim();
+        n.translation =
+            transCtrl.text.trim().isEmpty ? null : transCtrl.text.trim();
+        n.pronunciation =
+            readingCtrl.text.trim().isEmpty ? null : readingCtrl.text.trim();
+        n.basePhrasing =
+            baseCtrl.text.trim().isEmpty ? null : baseCtrl.text.trim();
         n.cloze.prompt = clozeCtrl.text.trim();
         n.cloze.answer = ansCtrl.text.trim();
         n.note = noteCtrl.text.trim();
       });
     }
     chunkCtrl.dispose();
+    transCtrl.dispose();
+    readingCtrl.dispose();
+    baseCtrl.dispose();
     clozeCtrl.dispose();
     ansCtrl.dispose();
     noteCtrl.dispose();
@@ -171,28 +204,28 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
 
   Future<void> _editInterference(InterferenceDraft inf) async {
     final keyCtrl = TextEditingController(text: inf.canonical);
-    final roCtrl = TextEditingController(text: inf.roSource);
-    final natCtrl = TextEditingController(text: inf.naturalIt);
+    final srcCtrl = TextEditingController(text: inf.sourceTransfer);
+    final natCtrl = TextEditingController(text: inf.naturalTarget);
     final noteCtrl = TextEditingController(text: inf.note);
     final ok = await _showMiniEditDialog(
-      title: 'EDIT RO → IT TRAP',
+      title: 'EDIT INTERFERENCE',
       fields: [
         ('CANONICAL KEY', keyCtrl, 1),
-        ('RO SOURCE', roCtrl, 1),
-        ('NATURAL ITALIAN', natCtrl, 2),
+        ('SOURCE TRANSFER', srcCtrl, 1),
+        ('NATURAL TARGET', natCtrl, 2),
         ('EXPLANATION', noteCtrl, 2),
       ],
     );
     if (ok) {
       setState(() {
         inf.canonical = keyCtrl.text.trim();
-        inf.roSource = roCtrl.text.trim();
-        inf.naturalIt = natCtrl.text.trim();
+        inf.sourceTransfer = srcCtrl.text.trim();
+        inf.naturalTarget = natCtrl.text.trim();
         inf.note = noteCtrl.text.trim();
       });
     }
     keyCtrl.dispose();
-    roCtrl.dispose();
+    srcCtrl.dispose();
     natCtrl.dispose();
     noteCtrl.dispose();
   }
@@ -268,6 +301,7 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
   Widget build(BuildContext context) {
     final delta = _delta;
     final isStep2 = delta != null;
+    final tracks = ref.watch(tracksStreamProvider).value ?? const <LanguageTrack>[];
 
     return ProferoSheetFrame(
       title: isStep2
@@ -285,7 +319,7 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
               label: 'Parse Delta',
               onPressed: _parse,
             ),
-      child: isStep2 ? _buildStep2(delta) : _buildStep1(),
+      child: isStep2 ? _buildStep2(delta, tracks) : _buildStep1(),
     );
   }
 
@@ -324,7 +358,8 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
               color: ProferoColors.textProse,
             ),
             decoration: const InputDecoration(
-              hintText: 'Paste Gemini export response (markdown/prose tolerated)...',
+              hintText:
+                  'Paste your LLM export response (Gemini, ChatGPT, Claude)...',
             ),
           ),
           if (_error != null) ...[
@@ -342,11 +377,50 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
     );
   }
 
-  Widget _buildStep2(SessionDelta delta) {
+  Widget _buildStep2(SessionDelta delta, List<LanguageTrack> tracks) {
+    LanguageTrack? targetTrack;
+    for (final t in tracks) {
+      if (t.id == delta.trackId) {
+        targetTrack = t;
+        break;
+      }
+    }
+    final interferenceHeading = targetTrack != null
+        ? '${targetTrack.interferencePairLabel} INTERFERENCES'
+        : 'L1 → L2 INTERFERENCES';
+
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (tracks.isNotEmpty) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: ProferoColors.amoled,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: ProferoColors.hairline),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'TARGET TRACK',
+                    style: ProferoText.mono(
+                      size: 9.5,
+                      color: ProferoColors.textMicro,
+                    ),
+                  ),
+                  TrackPickerPill(
+                    tracks: tracks,
+                    selectedTrackId: delta.trackId,
+                    onChanged: _switchTargetTrack,
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (_wasAutoRepaired) ...[
             Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -401,18 +475,24 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
               (n) => _DeltaRow(
                 checked: n.selected,
                 onChanged: (v) => setState(() => n.selected = v),
-                title: n.canonical,
+                title: n.displayChunk,
                 titleColor: ProferoColors.textPrimary,
-                subtitle: 'Cloze: “${n.cloze.prompt}”',
+                subtitle: [
+                  if (n.pronunciation != null && n.pronunciation!.isNotEmpty)
+                    n.pronunciation!,
+                  if (n.translation != null && n.translation!.isNotEmpty)
+                    n.translation!,
+                  'Cloze: “${n.cloze.prompt}”',
+                ].join(' · '),
                 statusTag: _statusLabel(n.dedupStatus),
                 onEdit: () => _editNewItem(n),
               ),
             ),
           ],
           if (delta.interferences.isNotEmpty) ...[
-            const _GroupLabel(
+            _GroupLabel(
               color: ProferoColors.accentTerracotta,
-              label: 'RO → IT INTERFERENCES',
+              label: interferenceHeading,
             ),
             ...delta.interferences.map(
               (inf) => _DeltaRow(
@@ -420,7 +500,7 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
                 onChanged: (v) => setState(() => inf.selected = v),
                 title: inf.canonical,
                 titleColor: ProferoColors.accentTerracotta,
-                subtitle: '${inf.roSource} → ${inf.naturalIt}',
+                subtitle: '${inf.sourceTransfer} → ${inf.naturalTarget}',
                 statusTag: _statusLabel(inf.dedupStatus),
                 onEdit: () => _editInterference(inf),
               ),
@@ -446,7 +526,7 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${delta.duplicateMergeCount} existing merged/relapsed · ${delta.processedInboxIds.length} Readest highlight(s) archived',
+                  '${delta.duplicateMergeCount} existing merged/relapsed · ${delta.processedInboxIds.length} capture(s) archived',
                   style: ProferoText.mono(
                     size: 10.5,
                     color: ProferoColors.textSecondary,

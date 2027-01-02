@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:profero/core/theme/profero_tokens.dart';
 import 'package:profero/core/utils/canonical_normalizer.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/fsrs_dao.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/domain/services/fsrs_service.dart';
 import 'package:profero/features/fsrs/widgets/cloze_text.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
@@ -13,23 +15,23 @@ class FsrsReviewScreen extends ConsumerStatefulWidget {
   const FsrsReviewScreen({
     super.key,
     required this.initialQueue,
-    required this.language,
+    required this.track,
   });
 
   final List<ReviewQueueItem> initialQueue;
-  final String language;
+  final LanguageTrack track;
 
   static Future<int> open(
     BuildContext context, {
     required List<ReviewQueueItem> queue,
-    required String language,
+    required LanguageTrack track,
   }) async {
     final completed = await Navigator.of(context).push<int>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => FsrsReviewScreen(
           initialQueue: queue,
-          language: language,
+          track: track,
         ),
       ),
     );
@@ -43,6 +45,7 @@ class FsrsReviewScreen extends ConsumerStatefulWidget {
 class _FsrsReviewScreenState extends ConsumerState<FsrsReviewScreen> {
   late final ReviewSessionQueue _session;
   bool _revealed = false;
+  bool _showReading = false;
   bool _busy = false;
   bool _requeuedHint = false;
 
@@ -74,6 +77,7 @@ class _FsrsReviewScreenState extends ConsumerState<FsrsReviewScreen> {
 
     setState(() {
       _revealed = false;
+      _showReading = false;
       _busy = false;
       _requeuedHint = res.requeueIntraday;
     });
@@ -88,6 +92,7 @@ class _FsrsReviewScreenState extends ConsumerState<FsrsReviewScreen> {
 
     final entry = current.entry;
     final card = current.card;
+    final track = widget.track;
     final service = ref.watch(fsrsServiceProvider);
     final previews = service.previewIntervals(card);
 
@@ -98,8 +103,12 @@ class _FsrsReviewScreenState extends ConsumerState<FsrsReviewScreen> {
             ? ProferoColors.accentSage
             : null;
     final categoryLabel = isTerra
-        ? 'RO → IT · ${formatInterferenceType(entry.interferenceType)}'
+        ? '${track.interferencePairLabel} · ${formatInterferenceType(entry.interferenceType, fallback: track.interferencePairLabel)}'
         : '${formatCategoryLabel(entry.category)} · ${entry.register.toUpperCase()}';
+    final hasReading =
+        entry.pronunciation != null && entry.pronunciation!.trim().isNotEmpty;
+    final hasTranslation =
+        entry.translation != null && entry.translation!.trim().isNotEmpty;
 
     return Scaffold(
       backgroundColor: ProferoColors.amoled,
@@ -114,7 +123,8 @@ class _FsrsReviewScreenState extends ConsumerState<FsrsReviewScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: () => Navigator.of(context).pop(_session.completedCount),
+                    onTap: () =>
+                        Navigator.of(context).pop(_session.completedCount),
                     behavior: HitTestBehavior.opaque,
                     child: const Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
@@ -144,11 +154,12 @@ class _FsrsReviewScreenState extends ConsumerState<FsrsReviewScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: ProferoColors.surface,
-                          borderRadius: BorderRadius.circular(ProferoRadii.pill),
+                          borderRadius:
+                              BorderRadius.circular(ProferoRadii.pill),
                           border: Border.all(color: ProferoColors.hairline),
                         ),
                         child: Text(
-                          widget.language.toUpperCase(),
+                          track.targetLangCode.toUpperCase(),
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -216,8 +227,67 @@ class _FsrsReviewScreenState extends ConsumerState<FsrsReviewScreen> {
                           revealed: _revealed,
                           accentKind: isTerra ? 'terra' : card.accentKind,
                         ),
+                        if (!_revealed && hasReading) ...[
+                          const SizedBox(height: 12),
+                          GestureDetector(
+                            onTap: () =>
+                                setState(() => _showReading = !_showReading),
+                            behavior: HitTestBehavior.opaque,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius:
+                                    BorderRadius.circular(ProferoRadii.pill),
+                                border:
+                                    Border.all(color: ProferoColors.hairline),
+                              ),
+                              child: Text(
+                                _showReading ? 'Hide reading' : 'Show reading',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: ProferoColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (_showReading) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              entry.pronunciation!,
+                              style: ProferoText.mono(
+                                size: 11.5,
+                                color: ProferoColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
+                        if (_revealed && hasReading) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            entry.pronunciation!,
+                            style: ProferoText.mono(
+                              size: 11.5,
+                              color: ProferoColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                        if (_revealed && hasTranslation) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            entry.translation!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: ProferoColors.textPrimary,
+                            ),
+                          ),
+                        ],
                         if (card.hint.isNotEmpty) ...[
-                          const SizedBox(height: 16),
+                          SizedBox(height: _revealed && (hasReading || hasTranslation) ? 8 : 14),
                           Text(
                             card.hint,
                             style: const TextStyle(
