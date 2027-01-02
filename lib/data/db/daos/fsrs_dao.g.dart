@@ -4,6 +4,7 @@ part of 'fsrs_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$FsrsDaoMixin on DatabaseAccessor<AppDatabase> {
+  $LanguageTracksTable get languageTracks => attachedDatabase.languageTracks;
   $LexicalEntriesTable get lexicalEntries => attachedDatabase.lexicalEntries;
   $FsrsCardsTable get fsrsCards => attachedDatabase.fsrsCards;
   $FsrsReviewLogsTable get fsrsReviewLogs => attachedDatabase.fsrsReviewLogs;
@@ -16,6 +17,11 @@ mixin _$FsrsDaoMixin on DatabaseAccessor<AppDatabase> {
 class FsrsDaoManager {
   final _$FsrsDaoMixin _db;
   FsrsDaoManager(this._db);
+  $$LanguageTracksTableTableManager get languageTracks =>
+      $$LanguageTracksTableTableManager(
+        _db.attachedDatabase,
+        _db.languageTracks,
+      );
   $$LexicalEntriesTableTableManager get lexicalEntries =>
       $$LexicalEntriesTableTableManager(
         _db.attachedDatabase,

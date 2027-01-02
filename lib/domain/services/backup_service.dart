@@ -10,10 +10,11 @@ import 'package:profero/data/db/daos/settings_dao.dart';
 class BackupService {
   BackupService(this._db);
 
-  static const int backupVersion = 1;
+  static const int backupVersion = 2;
   final AppDatabase _db;
 
   Future<String> buildJsonSnapshot() async {
+    final tracks = await _db.select(_db.languageTracks).get();
     final entries = await _db.select(_db.lexicalEntries).get();
     final examples = await _db.select(_db.entryExamples).get();
     final sessions = await _db.select(_db.sessions).get();
@@ -28,6 +29,7 @@ class BackupService {
       'exported_at': DateTime.now().toUtc().toIso8601String(),
       'app': 'profero',
       'tables': {
+        'language_tracks': tracks.map((e) => e.toJson()).toList(),
         'lexical_entries': entries.map((e) => e.toJson()).toList(),
         'entry_examples': examples.map((e) => e.toJson()).toList(),
         'sessions': sessions.map((e) => e.toJson()).toList(),
@@ -73,7 +75,7 @@ class BackupService {
     return outFile;
   }
 
-  /// Atomically restores a versioned JSON backup inside a single SQLite transaction.
+  /// Atomically restores a versioned JSON backup (v2) inside a single SQLite transaction.
   Future<int> restoreJsonSnapshot(String rawJson) async {
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map) {
@@ -102,15 +104,21 @@ class BackupService {
           .toList();
     }
 
-    final entries = tableRows('lexical_entries').map(LexicalEntry.fromJson).toList();
-    final examples = tableRows('entry_examples').map(EntryExample.fromJson).toList();
+    final tracks =
+        tableRows('language_tracks').map(LanguageTrack.fromJson).toList();
+    final entries =
+        tableRows('lexical_entries').map(LexicalEntry.fromJson).toList();
+    final examples =
+        tableRows('entry_examples').map(EntryExample.fromJson).toList();
     final sessions = tableRows('sessions').map(Session.fromJson).toList();
     final transitions =
         tableRows('state_transitions').map(StateTransition.fromJson).toList();
     final cards = tableRows('fsrs_cards').map(FsrsCard.fromJson).toList();
-    final logs = tableRows('fsrs_review_logs').map(FsrsReviewLog.fromJson).toList();
+    final logs =
+        tableRows('fsrs_review_logs').map(FsrsReviewLog.fromJson).toList();
     final inbox = tableRows('inbox_items').map(InboxItem.fromJson).toList();
-    final settings = tableRows('app_settings').map(AppSetting.fromJson).toList();
+    final settings =
+        tableRows('app_settings').map(AppSetting.fromJson).toList();
 
     await _db.transaction(() async {
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
@@ -121,11 +129,25 @@ class BackupService {
       await _db.delete(_db.lexicalEntries).go();
       await _db.delete(_db.inboxItems).go();
       await _db.delete(_db.sessions).go();
+      await _db.delete(_db.languageTracks).go();
       await _db.delete(_db.appSettings).go();
 
       await _db.batch((b) {
-        b.insertAll(_db.lexicalEntries, entries, mode: InsertMode.insertOrReplace);
-        b.insertAll(_db.entryExamples, examples, mode: InsertMode.insertOrReplace);
+        b.insertAll(
+          _db.languageTracks,
+          tracks,
+          mode: InsertMode.insertOrReplace,
+        );
+        b.insertAll(
+          _db.lexicalEntries,
+          entries,
+          mode: InsertMode.insertOrReplace,
+        );
+        b.insertAll(
+          _db.entryExamples,
+          examples,
+          mode: InsertMode.insertOrReplace,
+        );
         b.insertAll(_db.sessions, sessions, mode: InsertMode.insertOrReplace);
         b.insertAll(
           _db.stateTransitions,
@@ -133,9 +155,17 @@ class BackupService {
           mode: InsertMode.insertOrReplace,
         );
         b.insertAll(_db.fsrsCards, cards, mode: InsertMode.insertOrReplace);
-        b.insertAll(_db.fsrsReviewLogs, logs, mode: InsertMode.insertOrReplace);
+        b.insertAll(
+          _db.fsrsReviewLogs,
+          logs,
+          mode: InsertMode.insertOrReplace,
+        );
         b.insertAll(_db.inboxItems, inbox, mode: InsertMode.insertOrReplace);
-        b.insertAll(_db.appSettings, settings, mode: InsertMode.insertOrReplace);
+        b.insertAll(
+          _db.appSettings,
+          settings,
+          mode: InsertMode.insertOrReplace,
+        );
       });
     });
 

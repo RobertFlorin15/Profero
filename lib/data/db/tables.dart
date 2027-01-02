@@ -1,21 +1,54 @@
 import 'package:drift/drift.dart';
 
+class LanguageTracks extends Table {
+  TextColumn get id => text()();
+  TextColumn get targetLangCode => text()();
+  TextColumn get targetLangName => text()();
+  TextColumn get nativeLangCode => text()();
+  TextColumn get nativeLangName => text()();
+  TextColumn get scenario => text()(); // 'beginner' | 'level_up' | 'reactivation'
+  TextColumn get currentLevel => text()();
+  TextColumn get targetLevel => text()();
+  BoolColumn get trackInterference =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get interferenceLangCode => text().nullable()();
+  TextColumn get interferenceLangName => text().nullable()();
+  BoolColumn get usesNonLatinScript =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get personalContext => text().withDefault(const Constant(''))();
+  TextColumn get focusTopicsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get customSystemPrompt => text().nullable()();
+  TextColumn get colorMapJson => text().withDefault(const Constant('{}'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 class LexicalEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get language => text()(); // 'en' | 'it'
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
   TextColumn get canonical => text()(); // lowercase deduplication key
   TextColumn get displayChunk => text()();
+  TextColumn get translation => text().nullable()();
+  TextColumn get pronunciation => text().nullable()();
   TextColumn get category => text()();
   TextColumn get register => text().withDefault(const Constant('neutral'))();
   TextColumn get state =>
       text().withDefault(const Constant('passive_recognized'))();
   BoolColumn get isInterference =>
       boolean().withDefault(const Constant(false))();
-  TextColumn get b2Original => text().nullable()();
+  TextColumn get basePhrasing => text().nullable()();
   TextColumn get interferenceType => text().nullable()();
-  TextColumn get roSource => text().nullable()();
+  TextColumn get sourceTransfer => text().nullable()();
   TextColumn get userSaid => text().nullable()();
-  TextColumn get naturalIt => text().nullable()();
+  TextColumn get naturalTarget => text().nullable()();
   TextColumn get note => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
@@ -24,7 +57,7 @@ class LexicalEntries extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {language, canonical},
+        {trackId, canonical},
       ];
 }
 
@@ -38,7 +71,7 @@ class EntryExamples extends Table {
   TextColumn get kind => text()(); // 'context' | 'user_produced' | 'reading_quote'
   TextColumn get sentence => text()();
   TextColumn get normalizedHash => text()();
-  TextColumn get sourceBook => text().nullable()();
+  TextColumn get sourceLabel => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
@@ -49,7 +82,11 @@ class EntryExamples extends Table {
 
 class Sessions extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get language => text()(); // 'en' | 'it'
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
   TextColumn get summary => text()();
   DateTimeColumn get importedAt => dateTime()();
   IntColumn get promotionsCount => integer().withDefault(const Constant(0))();
@@ -85,12 +122,16 @@ class FsrsCards extends Table {
         #id,
         onDelete: KeyAction.cascade,
       )();
-  TextColumn get language => text()(); // 'en' | 'it'
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
   TextColumn get prompt => text()(); // full sentence containing _____
   TextColumn get answer => text()();
   TextColumn get hint => text().withDefault(const Constant(''))();
   TextColumn get accentKind =>
-      text().withDefault(const Constant('sage'))(); // 'sage' | 'terra' | 'neutral'
+      text().withDefault(const Constant('neutral'))(); // 'sage' | 'terra' | 'neutral'
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   IntColumn get fsrsState =>
       integer().withDefault(const Constant(1))(); // 1=learning 2=review 3=relearning
@@ -114,7 +155,11 @@ class FsrsReviewLogs extends Table {
         #id,
         onDelete: KeyAction.cascade,
       )();
-  TextColumn get language => text()();
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
   IntColumn get rating => integer()(); // 1=again 2=hard 3=good 4=easy
   DateTimeColumn get reviewAt => dateTime()();
   IntColumn get stateBefore => integer()();
@@ -124,11 +169,16 @@ class FsrsReviewLogs extends Table {
 
 class InboxItems extends Table {
   TextColumn get id => text()();
-  TextColumn get language => text()(); // 'en' | 'it'
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
   TextColumn get textContent => text().named('text')();
   TextColumn get normalizedHash => text()();
-  TextColumn get bookTitle => text().withDefault(const Constant('Shared Capture'))();
-  TextColumn get chapter => text().nullable()();
+  TextColumn get sourceTitle =>
+      text().withDefault(const Constant('Quick Capture'))();
+  TextColumn get section => text().nullable()();
   TextColumn get cfi => text().nullable()();
   TextColumn get rawColor => text().nullable()();
   TextColumn get intent => text()();

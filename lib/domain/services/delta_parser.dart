@@ -1,14 +1,15 @@
 import 'dart:convert';
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/core/utils/canonical_normalizer.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/domain/models/delta_models.dart';
 
-/// Tolerant, self-healing parser for LLM -> App JSON Schema v1.0 payloads.
-/// Extracts JSON ignoring chatter/markdown fences and repairs common LLM glitches
-/// such as missing opening quotes on `schema_version` / `"1.0"`, omitted/empty
-/// `language`, missing outer braces, smart quotes, and trailing commas.
+/// Tolerant, self-healing parser for LLM -> App JSON Schema v2.0 payloads
+/// (with defensive normalization for common v1 aliases such as `b2_original`,
+/// `ro_source`, `natural_it`, and `falso_amico`).
 class DeltaParser {
   static final RegExp _headerKeyPattern = RegExp(
-    r'schema_version|session_summary|processed_inbox_ids',
+    r'schema_version|track_id|session_summary|processed_inbox_ids',
     caseSensitive: false,
   );
   static final RegExp _sectionKeyPattern = RegExp(
@@ -22,7 +23,11 @@ class DeltaParser {
         _sectionKeyPattern.hasMatch(cleaned);
   }
 
-  static DeltaParseResult parse(String raw, {String fallbackLanguage = 'en'}) {
+  static DeltaParseResult parse(
+    String raw, {
+    List<LanguageTrack> tracks = const [],
+    String? fallbackTrackId,
+  }) {
     final candidate = _extractCandidateSlice(raw);
     if (candidate == null) {
       return const DeltaParseResult.err(
@@ -51,8 +56,9 @@ class DeltaParser {
     final map = Map<String, dynamic>.from(decoded);
     final rawVersion = map['schema_version']?.toString().trim();
     final schemaVersion =
-        (rawVersion == null || rawVersion.isEmpty) ? '1.0' : rawVersion;
-    final summary = (map['session_summary'] ?? 'Session delta imported.').toString().trim();
+        (rawVersion == null || rawVersion.isEmpty) ? '2.0' : rawVersion;
+    final summary =
+        (map['session_summary'] ?? 'Session delta imported.').toString().trim();
 
     final processedInboxIds = <String>[];
     final rawInboxIds = map['processed_inbox_ids'];
@@ -67,10 +73,13 @@ class DeltaParser {
     final hasInterferences =
         rawInterferences is List && rawInterferences.isNotEmpty;
 
-    final language = _resolveLanguage(
-      map['language'],
+    final rawLang = (map['language'] ?? map['target_language'])?.toString().trim();
+    final resolvedTrackId = _resolveTrackId(
+      rawTrackId: map['track_id']?.toString().trim(),
+      rawLanguage: rawLang,
       hasInterferences: hasInterferences,
-      fallbackLanguage: fallbackLanguage,
+      tracks: tracks,
+      fallbackTrackId: fallbackTrackId,
     );
 
     final promotions = <PromotionDraft>[];
@@ -99,28 +108,34 @@ class DeltaParser {
         final canonicalRaw = (n['canonical'] ?? '').toString().trim();
         if (canonicalRaw.isEmpty) continue;
         final canonical = normalizeCanonical(canonicalRaw);
-        final displayChunk = (n['display_chunk'] ?? canonicalRaw).toString().trim();
-        final contextSentence = (n['context_sentence'] ?? '').toString().trim();
+        final displayChunk =
+            (n['display_chunk'] ?? canonicalRaw).toString().trim();
+        final contextSentence =
+            (n['context_sentence'] ?? '').toString().trim();
         final note = (n['note'] ?? '').toString().trim();
-        final rawB2 = n['b2_original']?.toString().trim();
-        final b2Original = (rawB2 == null || rawB2.isEmpty) ? null : rawB2;
+        final basePhrasing = _optionalString(n['base_phrasing'] ?? n['b2_original']);
+        final translation = _optionalString(n['translation']);
+        final pronunciation = _optionalString(n['pronunciation']);
         final initialState = normalizeStateAlias(n['initial_state']?.toString());
 
         final cloze = _parseCloze(
           n['cloze_card'],
           fallbackSentence: contextSentence,
           fallbackAnswer: displayChunk,
-          fallbackHint: note,
+          fallbackHint: translation ?? note,
         );
 
         newItems.add(
           NewItemDraft(
             canonical: canonical,
             displayChunk: displayChunk.isEmpty ? canonical : displayChunk,
-            category: _normalizeCategory(n['category']?.toString(), language),
+            translation: translation,
+            pronunciation: pronunciation,
+            category: _normalizeCategory(n['category']?.toString()),
             register: _normalizeRegister(n['register']?.toString()),
-            initialState: initialState == 'unknown' ? 'unknown' : 'passive_recognized',
-            b2Original: language == 'it' ? null : b2Original,
+            initialState:
+                initialState == 'unknown' ? 'unknown' : 'passive_recognized',
+            basePhrasing: basePhrasing,
             contextSentence: contextSentence,
             note: note,
             cloze: cloze,
@@ -134,29 +149,42 @@ class DeltaParser {
       for (final item in rawInterferences) {
         if (item is! Map) continue;
         final inf = Map<String, dynamic>.from(item);
-        final canonicalRaw = (inf['canonical'] ?? inf['natural_it'] ?? '').toString().trim();
+        final canonicalRaw =
+            (inf['canonical'] ?? inf['natural_target'] ?? inf['natural_it'] ?? '')
+                .toString()
+                .trim();
         if (canonicalRaw.isEmpty) continue;
         final canonical = normalizeCanonical(canonicalRaw);
-        final naturalIt = (inf['natural_it'] ?? canonicalRaw).toString().trim();
-        final roSource = (inf['ro_source'] ?? 'RO transfer').toString().trim();
+        final naturalTarget =
+            (inf['natural_target'] ?? inf['natural_it'] ?? canonicalRaw)
+                .toString()
+                .trim();
+        final sourceTransfer =
+            (inf['source_transfer'] ?? inf['ro_source'] ?? 'L1 transfer')
+                .toString()
+                .trim();
         final userSaid = (inf['user_said'] ?? '').toString().trim();
         final note = (inf['note'] ?? '').toString().trim();
+        final translation = _optionalString(inf['translation']);
+        final pronunciation = _optionalString(inf['pronunciation']);
         final type = _normalizeInterferenceType(inf['type']?.toString());
 
         final cloze = _parseCloze(
           inf['cloze_card'],
-          fallbackSentence: naturalIt,
-          fallbackAnswer: naturalIt,
-          fallbackHint: roSource,
+          fallbackSentence: naturalTarget,
+          fallbackAnswer: naturalTarget,
+          fallbackHint: sourceTransfer,
         );
 
         interferences.add(
           InterferenceDraft(
             canonical: canonical,
             type: type,
-            roSource: roSource,
+            sourceTransfer: sourceTransfer,
             userSaid: userSaid,
-            naturalIt: naturalIt,
+            naturalTarget: naturalTarget,
+            translation: translation,
+            pronunciation: pronunciation,
             note: note,
             cloze: cloze,
           ),
@@ -176,7 +204,8 @@ class DeltaParser {
     return DeltaParseResult.ok(
       SessionDelta(
         schemaVersion: schemaVersion,
-        language: language,
+        trackId: resolvedTrackId,
+        languageHint: _optionalString(rawLang),
         sessionSummary: summary,
         processedInboxIds: processedInboxIds,
         promotions: promotions,
@@ -187,20 +216,71 @@ class DeltaParser {
     );
   }
 
-  static String _resolveLanguage(
-    Object? raw, {
+  static String _resolveTrackId({
+    required String? rawTrackId,
+    required String? rawLanguage,
     required bool hasInterferences,
-    required String fallbackLanguage,
+    required List<LanguageTrack> tracks,
+    required String? fallbackTrackId,
   }) {
-    final normalized = (raw?.toString() ?? '').trim().toLowerCase();
-    if (normalized == 'it' || normalized == 'italian' || normalized == 'italiano') {
-      return 'it';
+    if (tracks.isEmpty) {
+      return (rawTrackId?.isNotEmpty ?? false)
+          ? rawTrackId!
+          : (fallbackTrackId?.isNotEmpty ?? false)
+              ? fallbackTrackId!
+              : 'default';
     }
-    if (normalized == 'en' || normalized == 'english') {
-      return 'en';
+
+    // 1) Exact track_id match
+    if (rawTrackId != null && rawTrackId.isNotEmpty) {
+      final normId = rawTrackId.toLowerCase();
+      for (final t in tracks) {
+        if (t.id.toLowerCase() == normId) return t.id;
+      }
     }
-    if (hasInterferences) return 'it';
-    return fallbackLanguage == 'it' ? 'it' : 'en';
+
+    // 2) Match by language code or name
+    if (rawLanguage != null && rawLanguage.isNotEmpty) {
+      final catalogMatch = LanguageCatalog.matchByNameOrCode(rawLanguage);
+      final targetCode = (catalogMatch?.code ?? rawLanguage).toLowerCase();
+      final langMatches = tracks
+          .where((t) =>
+              t.targetLangCode.toLowerCase() == targetCode ||
+              t.targetLangName.toLowerCase() == rawLanguage.toLowerCase())
+          .toList();
+      if (langMatches.length == 1) return langMatches.first.id;
+      if (langMatches.length > 1) {
+        if (hasInterferences) {
+          final infMatches =
+              langMatches.where((t) => t.trackInterference).toList();
+          if (infMatches.length == 1) return infMatches.first.id;
+        }
+        if (fallbackTrackId != null &&
+            langMatches.any((t) => t.id == fallbackTrackId)) {
+          return fallbackTrackId;
+        }
+        return langMatches.first.id;
+      }
+    }
+
+    // 3) Single interference-enabled track fallback when interferences exist
+    if (hasInterferences) {
+      final infTracks = tracks.where((t) => t.trackInterference).toList();
+      if (infTracks.length == 1) return infTracks.first.id;
+    }
+
+    // 4) Fallback active track or first available track
+    if (fallbackTrackId != null &&
+        tracks.any((t) => t.id == fallbackTrackId)) {
+      return fallbackTrackId;
+    }
+    return tracks.first.id;
+  }
+
+  static String? _optionalString(Object? raw) {
+    final s = raw?.toString().trim();
+    if (s == null || s.isEmpty || s.toLowerCase() == 'null') return null;
+    return s;
   }
 
   static String _stripInvisibleAndFences(String raw) {
@@ -217,10 +297,9 @@ class DeltaParser {
     final firstBrace = cleaned.indexOf('{');
     final lastBrace = cleaned.lastIndexOf('}');
     final keyMatch = RegExp(
-      r'"?(?:schema_version|language|session_summary|processed_inbox_ids|promotions|new_items|interferences)"?\s*:',
+      r'"?(?:schema_version|track_id|language|session_summary|processed_inbox_ids|promotions|new_items|interferences)"?\s*:',
     ).firstMatch(cleaned);
 
-    // Handle missing outer '{' when text starts directly with a delta key
     if (keyMatch != null && (firstBrace == -1 || keyMatch.start < firstBrace)) {
       final tail = lastBrace > keyMatch.start
           ? cleaned.substring(keyMatch.start, lastBrace + 1)
@@ -232,40 +311,29 @@ class DeltaParser {
     if (lastBrace > firstBrace) {
       return cleaned.substring(firstBrace, lastBrace + 1);
     }
-    // Truncated trailing brace
     return '${cleaned.substring(firstBrace)}\n}';
   }
 
   static String _repairMalformedJson(String input) {
-    var s = input
-        // Normalize curly/smart double quotes
-        .replaceAll(RegExp(r'[\u201C\u201D\u201E\u00AB\u00BB]'), '"');
-
-    // Remove full-line // comments
+    var s = input.replaceAll(RegExp(r'[\u201C\u201D\u201E\u00AB\u00BB]'), '"');
     s = s.replaceAll(RegExp(r'^\s*//.*$', multiLine: true), '');
 
-    // Fix missing opening quote on keys: {schema_version": "1.0" or ,\n language": "en"
     s = s.replaceAllMapped(
       RegExp(r'([\{\,\n]\s*)([a-zA-Z_][a-zA-Z0-9_]*)"(\s*:)'),
       (m) => '${m[1]}"${m[2]}"${m[3]}',
     );
-
-    // Fix completely unquoted identifier keys: {schema_version: "1.0"
     s = s.replaceAllMapped(
       RegExp(r'([\{\,\n]\s*)([a-zA-Z_][a-zA-Z0-9_]*)(\s*:)'),
       (m) => '${m[1]}"${m[2]}"${m[3]}',
     );
 
-    // Fix empty/missing value immediately after colon: "language": ,  or "language":\n  "session_summary"
     s = s.replaceAllMapped(
       RegExp(
-        r'("(?:language|schema_version|b2_original|note|register|category|initial_state|type)"\s*:\s*)(?=,|\r?\n\s*"|\})',
+        r'("(?:language|track_id|schema_version|base_phrasing|b2_original|translation|pronunciation|source_transfer|natural_target|note|register|category|initial_state|type)"\s*:\s*)(?=,|\r?\n\s*"|\})',
       ),
       (m) => '${m[1]}null',
     );
 
-    // Fix missing opening quote on scalar values with a closing quote: "schema_version": 1.0",
-    // Anchored to a JSON key so colons inside string values (e.g. "RO: a depinde de") are never touched.
     s = s.replaceAllMapped(
       RegExp(
         r'([\{\,\n]\s*"[a-zA-Z_][a-zA-Z0-9_]*"\s*:\s*)([^"\[\{\s][^"\r\n,\}\]]*)"(\s*[,\}\]])',
@@ -273,36 +341,29 @@ class DeltaParser {
       (m) => '${m[1]}"${m[2]}"${m[3]}',
     );
 
-    // Fix missing closing quote on short scalar fields: "schema_version": "1.0,
     s = s.replaceAllMapped(
       RegExp(
-        r'("(?:schema_version|language|category|register|initial_state|type)"\s*:\s*"[^"\r\n,\}\]]+)(?=\s*(?:,|\r?\n|\}))',
+        r'("(?:schema_version|track_id|language|category|register|initial_state|type)"\s*:\s*"[^"\r\n,\}\]]+)(?=\s*(?:,|\r?\n|\}))',
       ),
       (m) => '${m[1]}"',
     );
 
-    // Fix bare unquoted language tokens: "language": en
     s = s.replaceAllMapped(
       RegExp(
-        r'("language"\s*:\s*)(en|it|english|italian|italiano)\b',
+        r'("language"\s*:\s*)([a-z]{2})\b',
         caseSensitive: false,
       ),
       (m) => '${m[1]}"${m[2]!.toLowerCase()}"',
     );
 
-    // Fix missing comma between adjacent properties or items separated by newline
     s = s.replaceAllMapped(
-      RegExp(r'("\s*|null|true|false|\d|\}|\])\r?\n(\s*"[a-zA-Z_][a-zA-Z0-9_]*"\s*:)'),
+      RegExp(
+        r'("\s*|null|true|false|\d|\}|\])\r?\n(\s*"[a-zA-Z_][a-zA-Z0-9_]*"\s*:)'),
       (m) => '${m[1]},\n${m[2]}',
     );
 
-    // Remove trailing commas before } or ]
-    s = s.replaceAllMapped(
-      RegExp(r',(\s*[\}\]])'),
-      (m) => m[1]!,
-    );
+    s = s.replaceAllMapped(RegExp(r',(\s*[\}\]])'), (m) => m[1]!);
 
-    // Balance any missing closing brackets/braces at EOF
     return _balanceClosingDelimiters(s);
   }
 
@@ -384,7 +445,7 @@ class DeltaParser {
     return '$sentence (_____)';
   }
 
-  static String _normalizeCategory(String? raw, String language) {
+  static String _normalizeCategory(String? raw) {
     final cleaned = (raw ?? '')
         .trim()
         .toLowerCase()
@@ -392,42 +453,21 @@ class DeltaParser {
         .first
         .trim()
         .replaceAll(' ', '_');
-    const known = {
-      'collocation',
-      'register_upgrade',
-      'idiom',
-      'discourse_marker',
-      'syntax',
-      'vocab_adult',
-      'grammar_structure',
-      'pronoun_particle',
-    };
-    if (known.contains(cleaned)) return cleaned;
-    return language == 'it' ? 'vocab_adult' : 'collocation';
+    if (cleaned == 'vocab_adult') return 'core_vocab';
+    if (cleaned == 'grammar_structure') return 'grammar_pattern';
+    if (LanguageCatalog.allCategories.contains(cleaned)) return cleaned;
+    return 'collocation';
   }
 
   static String _normalizeRegister(String? raw) {
     final cleaned = (raw ?? '').trim().toLowerCase();
-    const known = {
-      'neutral',
-      'formal',
-      'academic',
-      'colloquial',
-      'concise',
-      'literary',
-    };
-    return known.contains(cleaned) ? cleaned : 'neutral';
+    return LanguageCatalog.registers.contains(cleaned) ? cleaned : 'neutral';
   }
 
   static String _normalizeInterferenceType(String? raw) {
     final cleaned = (raw ?? '').trim().toLowerCase().replaceAll(' ', '_');
-    const known = {
-      'falso_amico',
-      'calque',
-      'preposition',
-      'syntax',
-      'auxiliary',
-    };
-    return known.contains(cleaned) ? cleaned : 'preposition';
+    if (cleaned == 'falso_amico') return 'false_friend';
+    if (LanguageCatalog.interferenceTypes.contains(cleaned)) return cleaned;
+    return 'preposition';
   }
 }

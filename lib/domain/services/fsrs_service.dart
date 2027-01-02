@@ -91,7 +91,7 @@ class FsrsService {
     await dao.recordReview(
       cardId: item.card.id,
       entryId: item.entry.id,
-      language: item.card.language,
+      trackId: item.card.trackId,
       rating: rating.value,
       stateBefore: beforeState,
       fsrsStateAfter: next.state.value,

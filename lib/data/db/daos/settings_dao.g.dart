@@ -5,6 +5,7 @@ part of 'settings_dao.dart';
 // ignore_for_file: type=lint
 mixin _$SettingsDaoMixin on DatabaseAccessor<AppDatabase> {
   $AppSettingsTable get appSettings => attachedDatabase.appSettings;
+  $LanguageTracksTable get languageTracks => attachedDatabase.languageTracks;
   $LexicalEntriesTable get lexicalEntries => attachedDatabase.lexicalEntries;
   $InboxItemsTable get inboxItems => attachedDatabase.inboxItems;
   $SessionsTable get sessions => attachedDatabase.sessions;
@@ -16,6 +17,11 @@ class SettingsDaoManager {
   SettingsDaoManager(this._db);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db.attachedDatabase, _db.appSettings);
+  $$LanguageTracksTableTableManager get languageTracks =>
+      $$LanguageTracksTableTableManager(
+        _db.attachedDatabase,
+        _db.languageTracks,
+      );
   $$LexicalEntriesTableTableManager get lexicalEntries =>
       $$LexicalEntriesTableTableManager(
         _db.attachedDatabase,

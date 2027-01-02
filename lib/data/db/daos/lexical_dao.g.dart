@@ -4,6 +4,7 @@ part of 'lexical_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$LexicalDaoMixin on DatabaseAccessor<AppDatabase> {
+  $LanguageTracksTable get languageTracks => attachedDatabase.languageTracks;
   $LexicalEntriesTable get lexicalEntries => attachedDatabase.lexicalEntries;
   $EntryExamplesTable get entryExamples => attachedDatabase.entryExamples;
   $SessionsTable get sessions => attachedDatabase.sessions;
@@ -16,6 +17,11 @@ mixin _$LexicalDaoMixin on DatabaseAccessor<AppDatabase> {
 class LexicalDaoManager {
   final _$LexicalDaoMixin _db;
   LexicalDaoManager(this._db);
+  $$LanguageTracksTableTableManager get languageTracks =>
+      $$LanguageTracksTableTableManager(
+        _db.attachedDatabase,
+        _db.languageTracks,
+      );
   $$LexicalEntriesTableTableManager get lexicalEntries =>
       $$LexicalEntriesTableTableManager(
         _db.attachedDatabase,

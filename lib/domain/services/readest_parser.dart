@@ -60,7 +60,7 @@ class ReadestParser {
 
   static ReadestParseResult parse(
     String raw, {
-    required String language,
+    required String defaultIntent,
     required Map<String, String> colorMap,
     Set<String> existingKeys = const {},
     String? fileName,
@@ -69,7 +69,7 @@ class ReadestParser {
     if (trimmed.isEmpty) {
       return const ReadestParseResult(
         detectedFormat: 'Plain Text',
-        detectedBookTitle: 'Readest Import',
+        detectedBookTitle: 'Import',
         highlights: [],
         skippedDuplicates: 0,
       );
@@ -79,7 +79,7 @@ class ReadestParser {
     if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
       final jsonResult = _tryParseJson(
         trimmed,
-        language: language,
+        defaultIntent: defaultIntent,
         colorMap: colorMap,
         existingKeys: existingKeys,
         fileName: fileName,
@@ -93,7 +93,7 @@ class ReadestParser {
         trimmed.startsWith('#')) {
       return _parseMarkdown(
         trimmed,
-        language: language,
+        defaultIntent: defaultIntent,
         colorMap: colorMap,
         existingKeys: existingKeys,
         fileName: fileName,
@@ -103,7 +103,7 @@ class ReadestParser {
     // 3) Plain text fallback (split on blank lines)
     return _parsePlainText(
       trimmed,
-      language: language,
+      defaultIntent: defaultIntent,
       colorMap: colorMap,
       existingKeys: existingKeys,
       fileName: fileName,
@@ -112,7 +112,7 @@ class ReadestParser {
 
   static ReadestParseResult? _tryParseJson(
     String raw, {
-    required String language,
+    required String defaultIntent,
     required Map<String, String> colorMap,
     required Set<String> existingKeys,
     String? fileName,
@@ -196,7 +196,7 @@ class ReadestParser {
           cfi: (cfi != null && cfi.isNotEmpty) ? cfi : null,
           rawColor: rawColor,
           note: (note != null && note.isNotEmpty) ? note : null,
-          intent: _mapColorToIntent(rawColor, language, colorMap),
+          intent: _mapColorToIntent(rawColor, defaultIntent, colorMap),
           sourceType: 'readest_json',
         ),
       );
@@ -212,7 +212,7 @@ class ReadestParser {
 
   static ReadestParseResult _parseMarkdown(
     String raw, {
-    required String language,
+    required String defaultIntent,
     required Map<String, String> colorMap,
     required Set<String> existingKeys,
     String? fileName,
@@ -249,7 +249,7 @@ class ReadestParser {
             chapter: currentChapter,
             rawColor: pendingColor,
             note: pendingNote,
-            intent: _mapColorToIntent(pendingColor, language, colorMap),
+            intent: _mapColorToIntent(pendingColor, defaultIntent, colorMap),
             sourceType: 'readest_md',
           ),
         );
@@ -308,7 +308,7 @@ class ReadestParser {
 
   static ReadestParseResult _parsePlainText(
     String raw, {
-    required String language,
+    required String defaultIntent,
     required Map<String, String> colorMap,
     required Set<String> existingKeys,
     String? fileName,
@@ -337,7 +337,7 @@ class ReadestParser {
           text: block,
           bookTitle: bookTitle,
           rawColor: color,
-          intent: _mapColorToIntent(color, language, colorMap),
+          intent: _mapColorToIntent(color, defaultIntent, colorMap),
           sourceType: 'readest_md',
         ),
       );
@@ -391,13 +391,13 @@ class ReadestParser {
 
   static String _mapColorToIntent(
     String? color,
-    String language,
+    String defaultIntent,
     Map<String, String> colorMap,
   ) {
     if (color != null && colorMap.containsKey(color)) {
       return colorMap[color]!;
     }
-    return language == 'it' ? 'Adult Vocab' : 'C1 Collocation';
+    return defaultIntent;
   }
 
   static String? _titleFromFileName(String? fileName) {

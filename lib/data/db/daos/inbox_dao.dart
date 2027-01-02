@@ -7,21 +7,21 @@ part 'inbox_dao.g.dart';
 
 class InboxInsertCandidate {
   const InboxInsertCandidate({
-    required this.language,
+    required this.trackId,
     required this.text,
-    required this.bookTitle,
+    required this.sourceTitle,
     required this.intent,
     required this.sourceType,
-    this.chapter,
+    this.section,
     this.cfi,
     this.rawColor,
     this.isSelected = false,
   });
 
-  final String language;
+  final String trackId;
   final String text;
-  final String bookTitle;
-  final String? chapter;
+  final String sourceTitle;
+  final String? section;
   final String? cfi;
   final String? rawColor;
   final String intent;
@@ -33,28 +33,28 @@ class InboxInsertCandidate {
 class InboxDao extends DatabaseAccessor<AppDatabase> with _$InboxDaoMixin {
   InboxDao(super.db);
 
-  Stream<List<InboxItem>> watchPending(String language) {
+  Stream<List<InboxItem>> watchPending(String trackId) {
     return (select(inboxItems)
           ..where(
-            (t) => t.language.equals(language) & t.isProcessed.equals(false),
+            (t) => t.trackId.equals(trackId) & t.isProcessed.equals(false),
           )
           ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
         .watch();
   }
 
-  Stream<int> watchPendingCount(String language) {
+  Stream<int> watchPendingCount(String trackId) {
     return customSelect(
-      'SELECT COUNT(*) AS cnt FROM inbox_items WHERE language = ? AND is_processed = 0',
-      variables: [Variable.withString(language)],
+      'SELECT COUNT(*) AS cnt FROM inbox_items WHERE track_id = ? AND is_processed = 0',
+      variables: [Variable.withString(trackId)],
       readsFrom: {inboxItems},
     ).watchSingle().map((row) => row.read<int>('cnt'));
   }
 
-  Future<List<InboxItem>> getSelected(String language) {
+  Future<List<InboxItem>> getSelected(String trackId) {
     return (select(inboxItems)
           ..where(
             (t) =>
-                t.language.equals(language) &
+                t.trackId.equals(trackId) &
                 t.isProcessed.equals(false) &
                 t.isSelected.equals(true),
           )
@@ -62,9 +62,9 @@ class InboxDao extends DatabaseAccessor<AppDatabase> with _$InboxDaoMixin {
         .get();
   }
 
-  Future<Set<String>> getExistingHashesAndCfis(String language) async {
+  Future<Set<String>> getExistingHashesAndCfis(String trackId) async {
     final all = await (select(inboxItems)
-          ..where((t) => t.language.equals(language)))
+          ..where((t) => t.trackId.equals(trackId)))
         .get();
     final set = <String>{};
     for (final item in all) {
@@ -78,20 +78,20 @@ class InboxDao extends DatabaseAccessor<AppDatabase> with _$InboxDaoMixin {
 
   Future<String> insertSingle(InboxInsertCandidate candidate) async {
     final now = DateTime.now().toUtc();
-    final id = '${candidate.language}_inb_${now.microsecondsSinceEpoch}';
-    final hash = computeInboxHash(candidate.bookTitle, candidate.text);
+    final id = '${candidate.trackId}_inb_${now.microsecondsSinceEpoch}';
+    final hash = computeInboxHash(candidate.sourceTitle, candidate.text);
     await into(inboxItems).insert(
       InboxItemsCompanion.insert(
         id: id,
-        language: candidate.language,
+        trackId: candidate.trackId,
         textContent: candidate.text.trim(),
         normalizedHash: hash,
-        bookTitle: Value(
-          candidate.bookTitle.trim().isEmpty
-              ? 'Shared Capture'
-              : candidate.bookTitle.trim(),
+        sourceTitle: Value(
+          candidate.sourceTitle.trim().isEmpty
+              ? 'Quick Capture'
+              : candidate.sourceTitle.trim(),
         ),
-        chapter: Value(candidate.chapter?.trim()),
+        section: Value(candidate.section?.trim()),
         cfi: Value(candidate.cfi?.trim()),
         rawColor: Value(candidate.rawColor?.trim().toLowerCase()),
         intent: candidate.intent,
@@ -105,15 +105,15 @@ class InboxDao extends DatabaseAccessor<AppDatabase> with _$InboxDaoMixin {
 
   Future<int> insertBatchDedup(List<InboxInsertCandidate> candidates) async {
     if (candidates.isEmpty) return 0;
-    final lang = candidates.first.language;
-    final existing = await getExistingHashesAndCfis(lang);
+    final trackId = candidates.first.trackId;
+    final existing = await getExistingHashesAndCfis(trackId);
     var inserted = 0;
     final baseMicros = DateTime.now().toUtc().microsecondsSinceEpoch;
 
     await db.transaction(() async {
       for (var i = 0; i < candidates.length; i++) {
         final c = candidates[i];
-        final hash = computeInboxHash(c.bookTitle, c.text);
+        final hash = computeInboxHash(c.sourceTitle, c.text);
         final cfiKey =
             c.cfi != null && c.cfi!.trim().isNotEmpty ? 'cfi:${c.cfi!.trim()}' : null;
         if (existing.contains(hash) ||
@@ -123,17 +123,17 @@ class InboxDao extends DatabaseAccessor<AppDatabase> with _$InboxDaoMixin {
         existing.add(hash);
         if (cfiKey != null) existing.add(cfiKey);
 
-        final id = '${c.language}_rd_${baseMicros + i}';
+        final id = '${c.trackId}_rd_${baseMicros + i}';
         await into(inboxItems).insert(
           InboxItemsCompanion.insert(
             id: id,
-            language: c.language,
+            trackId: c.trackId,
             textContent: c.text.trim(),
             normalizedHash: hash,
-            bookTitle: Value(
-              c.bookTitle.trim().isEmpty ? 'Readest Import' : c.bookTitle.trim(),
+            sourceTitle: Value(
+              c.sourceTitle.trim().isEmpty ? 'Import' : c.sourceTitle.trim(),
             ),
-            chapter: Value(c.chapter?.trim()),
+            section: Value(c.section?.trim()),
             cfi: Value(c.cfi?.trim()),
             rawColor: Value(c.rawColor?.trim().toLowerCase()),
             intent: c.intent,
@@ -170,7 +170,7 @@ class InboxDao extends DatabaseAccessor<AppDatabase> with _$InboxDaoMixin {
     );
   }
 
-  static String computeInboxHash(String bookTitle, String quote) {
-    return sha256Hex('${normalizeQuote(bookTitle)}|${normalizeQuote(quote)}');
+  static String computeInboxHash(String sourceTitle, String quote) {
+    return sha256Hex('${normalizeQuote(sourceTitle)}|${normalizeQuote(quote)}');
   }
 }

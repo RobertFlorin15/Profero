@@ -12,7 +12,7 @@ class DeltaCommitService {
   Future<SessionDelta> annotateDedupStatus(SessionDelta delta) async {
     for (final p in delta.promotions) {
       final existing = await _db.lexicalDao.findByCanonical(
-        delta.language,
+        delta.trackId,
         p.canonical,
       );
       if (existing == null) {
@@ -26,7 +26,7 @@ class DeltaCommitService {
 
     for (final n in delta.newItems) {
       final existing = await _db.lexicalDao.findByCanonical(
-        delta.language,
+        delta.trackId,
         n.canonical,
       );
       if (existing == null) {
@@ -40,7 +40,7 @@ class DeltaCommitService {
 
     for (final inf in delta.interferences) {
       final existing = await _db.lexicalDao.findByCanonical(
-        delta.language,
+        delta.trackId,
         inf.canonical,
       );
       if (existing == null) {
@@ -65,14 +65,15 @@ class DeltaCommitService {
     var inboxArchived = 0;
 
     await _db.transaction(() async {
-      final selectedPromotions = delta.promotions.where((p) => p.selected).toList();
+      final selectedPromotions =
+          delta.promotions.where((p) => p.selected).toList();
       final selectedNewItems = delta.newItems.where((n) => n.selected).toList();
       final selectedInterferences =
           delta.interferences.where((i) => i.selected).toList();
 
       final sessionId = await _db.into(_db.sessions).insert(
             SessionsCompanion.insert(
-              language: delta.language,
+              trackId: delta.trackId,
               summary: delta.sessionSummary,
               importedAt: now,
               promotionsCount: Value(selectedPromotions.length),
@@ -85,15 +86,14 @@ class DeltaCommitService {
       // 1) Promotions: strict passive/unknown -> active_used transition
       for (final p in selectedPromotions) {
         final key = normalizeCanonical(p.canonical);
-        var entry = await _db.lexicalDao.findByCanonical(delta.language, key);
+        final entry = await _db.lexicalDao.findByCanonical(delta.trackId, key);
         if (entry == null) {
-          // If LLM promoted a chunk not yet in SQLite, create it directly as active_used
           final id = await _db.into(_db.lexicalEntries).insert(
                 LexicalEntriesCompanion.insert(
-                  language: delta.language,
+                  trackId: delta.trackId,
                   canonical: key,
                   displayChunk: p.canonical,
-                  category: delta.language == 'it' ? 'vocab_adult' : 'collocation',
+                  category: 'collocation',
                   state: const Value('active_used'),
                   createdAt: now,
                   updatedAt: now,
@@ -162,17 +162,23 @@ class DeltaCommitService {
       // 2) New items: canonical dedup; never downgrade active_used
       for (final n in selectedNewItems) {
         final key = normalizeCanonical(n.canonical);
-        final existing = await _db.lexicalDao.findByCanonical(delta.language, key);
+        final existing =
+            await _db.lexicalDao.findByCanonical(delta.trackId, key);
+        final accent = (n.basePhrasing != null && n.basePhrasing!.isNotEmpty)
+            ? 'sage'
+            : 'neutral';
         if (existing == null) {
           final entryId = await _db.into(_db.lexicalEntries).insert(
                 LexicalEntriesCompanion.insert(
-                  language: delta.language,
+                  trackId: delta.trackId,
                   canonical: key,
                   displayChunk: n.displayChunk,
+                  translation: Value(n.translation),
+                  pronunciation: Value(n.pronunciation),
                   category: n.category,
                   register: Value(n.register),
                   state: Value(n.initialState),
-                  b2Original: Value(n.b2Original),
+                  basePhrasing: Value(n.basePhrasing),
                   note: Value(n.note),
                   createdAt: now,
                   updatedAt: now,
@@ -197,20 +203,21 @@ class DeltaCommitService {
               );
           await _upsertSingleActiveCard(
             entryId: entryId,
-            language: delta.language,
+            trackId: delta.trackId,
             cloze: n.cloze,
-            accentKind: delta.language == 'en' ? 'sage' : 'neutral',
+            accentKind: accent,
             dueAt: now,
             forceReactivate: true,
           );
           newItemsInserted++;
         } else {
-          // Merge without downgrading state
           await (_db.update(_db.lexicalEntries)
                 ..where((t) => t.id.equals(existing.id)))
               .write(
             LexicalEntriesCompanion(
-              b2Original: Value(existing.b2Original ?? n.b2Original),
+              basePhrasing: Value(existing.basePhrasing ?? n.basePhrasing),
+              translation: Value(existing.translation ?? n.translation),
+              pronunciation: Value(existing.pronunciation ?? n.pronunciation),
               note: Value(existing.note.isEmpty ? n.note : existing.note),
               updatedAt: Value(now),
             ),
@@ -221,13 +228,14 @@ class DeltaCommitService {
             sentence: n.contextSentence,
             createdAt: now,
           );
-          final existingCard = await _db.lexicalDao.getActiveCardForEntry(existing.id);
+          final existingCard =
+              await _db.lexicalDao.getActiveCardForEntry(existing.id);
           if (existingCard == null) {
             await _upsertSingleActiveCard(
               entryId: existing.id,
-              language: delta.language,
+              trackId: delta.trackId,
               cloze: n.cloze,
-              accentKind: delta.language == 'en' ? 'sage' : 'neutral',
+              accentKind: accent,
               dueAt: now,
               forceReactivate: true,
             );
@@ -236,24 +244,27 @@ class DeltaCommitService {
         }
       }
 
-      // 3) Interferences (RO -> IT): enrich existing entry & log relapse if recurring
+      // 3) Interferences (L1 -> L2): enrich existing entry & log relapse if recurring
       for (final inf in selectedInterferences) {
         final key = normalizeCanonical(inf.canonical);
-        final existing = await _db.lexicalDao.findByCanonical(delta.language, key);
+        final existing =
+            await _db.lexicalDao.findByCanonical(delta.trackId, key);
         final contextSentence = _resolveInterferenceContextSentence(inf);
         if (existing == null) {
           final entryId = await _db.into(_db.lexicalEntries).insert(
                 LexicalEntriesCompanion.insert(
-                  language: delta.language,
+                  trackId: delta.trackId,
                   canonical: key,
                   displayChunk: inf.canonical,
+                  translation: Value(inf.translation),
+                  pronunciation: Value(inf.pronunciation),
                   category: _categoryForInterferenceType(inf.type),
                   state: const Value('passive_recognized'),
                   isInterference: const Value(true),
                   interferenceType: Value(inf.type),
-                  roSource: Value(inf.roSource),
+                  sourceTransfer: Value(inf.sourceTransfer),
                   userSaid: Value(inf.userSaid),
-                  naturalIt: Value(inf.naturalIt),
+                  naturalTarget: Value(inf.naturalTarget),
                   note: Value(inf.note),
                   createdAt: now,
                   updatedAt: now,
@@ -279,7 +290,7 @@ class DeltaCommitService {
               );
           await _upsertSingleActiveCard(
             entryId: entryId,
-            language: delta.language,
+            trackId: delta.trackId,
             cloze: inf.cloze,
             accentKind: 'terra',
             dueAt: now,
@@ -287,16 +298,17 @@ class DeltaCommitService {
           );
           interferencesApplied++;
         } else {
-          // Relapse: mark as interference, log transition, reactivate card immediately
           await (_db.update(_db.lexicalEntries)
                 ..where((t) => t.id.equals(existing.id)))
               .write(
             LexicalEntriesCompanion(
               isInterference: const Value(true),
               interferenceType: Value(inf.type),
-              roSource: Value(inf.roSource),
+              sourceTransfer: Value(inf.sourceTransfer),
               userSaid: Value(inf.userSaid),
-              naturalIt: Value(inf.naturalIt),
+              naturalTarget: Value(inf.naturalTarget),
+              translation: Value(existing.translation ?? inf.translation),
+              pronunciation: Value(existing.pronunciation ?? inf.pronunciation),
               note: Value(inf.note.isNotEmpty ? inf.note : existing.note),
               updatedAt: Value(now),
               lastRelapseAt: Value(now),
@@ -320,7 +332,7 @@ class DeltaCommitService {
               );
           await _upsertSingleActiveCard(
             entryId: existing.id,
-            language: delta.language,
+            trackId: delta.trackId,
             cloze: inf.cloze,
             accentKind: 'terra',
             dueAt: now,
@@ -348,30 +360,33 @@ class DeltaCommitService {
   }
 
   String _resolveInterferenceContextSentence(InterferenceDraft inf) {
-    final naturalIt = inf.naturalIt.trim();
+    final naturalTarget = inf.naturalTarget.trim();
     final prompt = inf.cloze.prompt.trim();
     final answer = inf.cloze.answer.trim();
     final blankPattern = RegExp(r'_{3,}');
     var reconstructed = '';
     if (blankPattern.hasMatch(prompt) && answer.isNotEmpty) {
       reconstructed = prompt.replaceFirst(blankPattern, answer).trim();
-      if (reconstructed.length > naturalIt.length) {
+      if (reconstructed.length > naturalTarget.length) {
         return reconstructed;
       }
     }
-    return naturalIt.isNotEmpty ? naturalIt : reconstructed;
+    return naturalTarget.isNotEmpty ? naturalTarget : reconstructed;
   }
 
   String _categoryForInterferenceType(String type) {
     switch (type.trim().toLowerCase()) {
+      case 'false_friend':
       case 'falso_amico':
-        return 'vocab_adult';
+        return 'core_vocab';
       case 'auxiliary':
-        return 'grammar_structure';
+      case 'gender_case':
+        return 'grammar_pattern';
       case 'calque':
         return 'collocation';
       case 'preposition':
       case 'syntax':
+      case 'word_order':
       default:
         return 'syntax';
     }
@@ -379,7 +394,7 @@ class DeltaCommitService {
 
   Future<void> _upsertSingleActiveCard({
     required int entryId,
-    required String language,
+    required String trackId,
     required ClozeDraft cloze,
     required String accentKind,
     required DateTime dueAt,
@@ -390,7 +405,7 @@ class DeltaCommitService {
       await _db.into(_db.fsrsCards).insert(
             FsrsCardsCompanion.insert(
               entryId: entryId,
-              language: language,
+              trackId: trackId,
               prompt: cloze.prompt,
               answer: cloze.answer,
               hint: Value(cloze.hint),

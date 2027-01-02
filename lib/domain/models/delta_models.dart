@@ -34,17 +34,21 @@ class NewItemDraft {
     required this.contextSentence,
     required this.note,
     required this.cloze,
-    this.b2Original,
+    this.translation,
+    this.pronunciation,
+    this.basePhrasing,
     this.selected = true,
     this.dedupStatus = DeltaDedupStatus.newEntry,
   });
 
   String canonical;
   String displayChunk;
+  String? translation;
+  String? pronunciation;
   String category;
   String register;
   String initialState; // 'passive_recognized' | 'unknown'
-  String? b2Original;
+  String? basePhrasing;
   String contextSentence;
   String note;
   ClozeDraft cloze;
@@ -56,20 +60,24 @@ class InterferenceDraft {
   InterferenceDraft({
     required this.canonical,
     required this.type,
-    required this.roSource,
+    required this.sourceTransfer,
     required this.userSaid,
-    required this.naturalIt,
+    required this.naturalTarget,
     required this.note,
     required this.cloze,
+    this.translation,
+    this.pronunciation,
     this.selected = true,
     this.dedupStatus = DeltaDedupStatus.newEntry,
   });
 
   String canonical;
-  String type; // falso_amico | calque | preposition | syntax | auxiliary
-  String roSource;
+  String type; // false_friend | calque | preposition | syntax | auxiliary | gender_case | word_order
+  String sourceTransfer;
   String userSaid;
-  String naturalIt;
+  String naturalTarget;
+  String? translation;
+  String? pronunciation;
   String note;
   ClozeDraft cloze;
   bool selected;
@@ -87,16 +95,18 @@ enum DeltaDedupStatus {
 class SessionDelta {
   SessionDelta({
     required this.schemaVersion,
-    required this.language,
+    required this.trackId,
     required this.sessionSummary,
     required this.processedInboxIds,
     required this.promotions,
     required this.newItems,
     required this.interferences,
+    this.languageHint,
   });
 
   final String schemaVersion;
-  final String language; // 'en' | 'it'
+  String trackId;
+  final String? languageHint;
   final String sessionSummary;
   final List<String> processedInboxIds;
   final List<PromotionDraft> promotions;
@@ -109,8 +119,14 @@ class SessionDelta {
       interferences.where((i) => i.selected).length;
 
   int get duplicateMergeCount =>
-      newItems.where((n) => n.dedupStatus == DeltaDedupStatus.mergesExisting || n.dedupStatus == DeltaDedupStatus.alreadyActive).length +
-      interferences.where((i) => i.dedupStatus == DeltaDedupStatus.interferenceRelapse).length;
+      newItems
+          .where((n) =>
+              n.dedupStatus == DeltaDedupStatus.mergesExisting ||
+              n.dedupStatus == DeltaDedupStatus.alreadyActive)
+          .length +
+      interferences
+          .where((i) => i.dedupStatus == DeltaDedupStatus.interferenceRelapse)
+          .length;
 }
 
 class DeltaParseResult {

@@ -11,7 +11,7 @@ class LexiconFilter {
     this.states = const {},
     this.categories = const {},
     this.registers = const {},
-    this.c1DiffsOnly = false,
+    this.upgradesOnly = false,
     this.interferencesOnly = false,
   });
 
@@ -19,7 +19,7 @@ class LexiconFilter {
   final Set<String> states;
   final Set<String> categories;
   final Set<String> registers;
-  final bool c1DiffsOnly;
+  final bool upgradesOnly;
   final bool interferencesOnly;
 
   bool get hasFacetFilters =>
@@ -33,7 +33,7 @@ class LexiconFilter {
     Set<String>? states,
     Set<String>? categories,
     Set<String>? registers,
-    bool? c1DiffsOnly,
+    bool? upgradesOnly,
     bool? interferencesOnly,
   }) {
     return LexiconFilter(
@@ -41,7 +41,7 @@ class LexiconFilter {
       states: states ?? this.states,
       categories: categories ?? this.categories,
       registers: registers ?? this.registers,
-      c1DiffsOnly: c1DiffsOnly ?? this.c1DiffsOnly,
+      upgradesOnly: upgradesOnly ?? this.upgradesOnly,
       interferencesOnly: interferencesOnly ?? this.interferencesOnly,
     );
   }
@@ -78,7 +78,7 @@ class LexiconCounts {
     required this.unknown,
     required this.passive,
     required this.active,
-    required this.c1Diffs,
+    required this.upgrades,
     required this.interferences,
     required this.interferenceByType,
   });
@@ -86,11 +86,20 @@ class LexiconCounts {
   final int unknown;
   final int passive;
   final int active;
-  final int c1Diffs;
+  final int upgrades;
   final int interferences;
   final Map<String, int> interferenceByType;
 
   int get total => unknown + passive + active;
+
+  static const LexiconCounts empty = LexiconCounts(
+    unknown: 0,
+    passive: 0,
+    active: 0,
+    upgrades: 0,
+    interferences: 0,
+    interferenceByType: {},
+  );
 }
 
 @DriftAccessor(
@@ -104,14 +113,14 @@ class LexiconCounts {
 class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
   LexicalDao(super.db);
 
-  Stream<LexiconCounts> watchCounts(String language) {
+  Stream<LexiconCounts> watchCounts(String trackId) {
     final query = select(lexicalEntries)
-      ..where((t) => t.language.equals(language));
+      ..where((t) => t.trackId.equals(trackId));
     return query.watch().map((rows) {
       var unknown = 0;
       var passive = 0;
       var active = 0;
-      var c1Diffs = 0;
+      var upgrades = 0;
       var interferences = 0;
       final byType = <String, int>{};
 
@@ -126,12 +135,13 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
           default:
             passive++;
         }
-        if (row.b2Original != null && row.b2Original!.trim().isNotEmpty) {
-          c1Diffs++;
+        if (row.basePhrasing != null && row.basePhrasing!.trim().isNotEmpty) {
+          upgrades++;
         }
         if (row.isInterference) {
           interferences++;
-          final key = (row.interferenceType ?? 'other').toLowerCase();
+          final rawType = (row.interferenceType ?? 'other').toLowerCase();
+          final key = rawType == 'falso_amico' ? 'false_friend' : rawType;
           byType[key] = (byType[key] ?? 0) + 1;
         }
       }
@@ -140,7 +150,7 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
         unknown: unknown,
         passive: passive,
         active: active,
-        c1Diffs: c1Diffs,
+        upgrades: upgrades,
         interferences: interferences,
         interferenceByType: byType,
       );
@@ -148,11 +158,11 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
   }
 
   Stream<List<LexicalEntryListItem>> watchFilteredEntries(
-    String language,
+    String trackId,
     LexiconFilter filter,
   ) {
     final entryStream = (select(lexicalEntries)
-          ..where((t) => t.language.equals(language))
+          ..where((t) => t.trackId.equals(trackId))
           ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
         .watch();
 
@@ -160,8 +170,8 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
       final q = filter.searchQuery.trim().toLowerCase();
       final filtered = entries.where((e) {
         if (filter.interferencesOnly && !e.isInterference) return false;
-        if (filter.c1DiffsOnly &&
-            (e.b2Original == null || e.b2Original!.trim().isEmpty)) {
+        if (filter.upgradesOnly &&
+            (e.basePhrasing == null || e.basePhrasing!.trim().isEmpty)) {
           return false;
         }
         if (filter.states.isNotEmpty && !filter.states.contains(e.state)) {
@@ -197,7 +207,7 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
           ..write(' ')
           ..write(ex.sentence.toLowerCase())
           ..write(' ')
-          ..write((ex.sourceBook ?? '').toLowerCase());
+          ..write((ex.sourceLabel ?? '').toLowerCase());
       }
       final cardByEntry = {for (final c in cards) c.entryId: c};
 
@@ -207,12 +217,14 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
           final haystack = [
             entry.canonical,
             entry.displayChunk.toLowerCase(),
+            (entry.translation ?? '').toLowerCase(),
+            (entry.pronunciation ?? '').toLowerCase(),
             entry.note.toLowerCase(),
             entry.category.toLowerCase(),
             entry.register.toLowerCase(),
-            (entry.b2Original ?? '').toLowerCase(),
-            (entry.roSource ?? '').toLowerCase(),
-            (entry.naturalIt ?? '').toLowerCase(),
+            (entry.basePhrasing ?? '').toLowerCase(),
+            (entry.sourceTransfer ?? '').toLowerCase(),
+            (entry.naturalTarget ?? '').toLowerCase(),
             allExamplesText[entry.id]?.toString() ?? '',
           ].join(' ');
           if (!haystack.contains(q)) continue;
@@ -272,10 +284,10 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
     });
   }
 
-  Future<LexicalEntry?> findByCanonical(String language, String canonical) {
+  Future<LexicalEntry?> findByCanonical(String trackId, String canonical) {
     final key = normalizeCanonical(canonical);
     return (select(lexicalEntries)
-          ..where((t) => t.language.equals(language) & t.canonical.equals(key))
+          ..where((t) => t.trackId.equals(trackId) & t.canonical.equals(key))
           ..limit(1))
         .getSingleOrNull();
   }
@@ -284,7 +296,7 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
     required int entryId,
     required String kind,
     required String sentence,
-    String? sourceBook,
+    String? sourceLabel,
     DateTime? createdAt,
   }) async {
     final trimmed = sentence.trim();
@@ -296,7 +308,7 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
         kind: kind,
         sentence: trimmed,
         normalizedHash: hash,
-        sourceBook: Value(sourceBook),
+        sourceLabel: Value(sourceLabel),
         createdAt: createdAt ?? DateTime.now().toUtc(),
       ),
       mode: InsertMode.insertOrIgnore,
@@ -309,7 +321,9 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
     required String category,
     required String register,
     required String note,
-    String? b2Original,
+    String? translation,
+    String? pronunciation,
+    String? basePhrasing,
     String? newState,
   }) async {
     await db.transaction(() async {
@@ -323,12 +337,22 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
       await (update(lexicalEntries)..where((t) => t.id.equals(entryId))).write(
         LexicalEntriesCompanion(
           displayChunk: Value(displayChunk.trim()),
+          translation: Value(
+            translation != null && translation.trim().isNotEmpty
+                ? translation.trim()
+                : null,
+          ),
+          pronunciation: Value(
+            pronunciation != null && pronunciation.trim().isNotEmpty
+                ? pronunciation.trim()
+                : null,
+          ),
           category: Value(category),
           register: Value(register),
           note: Value(note.trim()),
-          b2Original: Value(
-            b2Original != null && b2Original.trim().isNotEmpty
-                ? b2Original.trim()
+          basePhrasing: Value(
+            basePhrasing != null && basePhrasing.trim().isNotEmpty
+                ? basePhrasing.trim()
                 : null,
           ),
           state: Value(targetState),
@@ -358,13 +382,13 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
   /// Prioritizes up to [limit] stuck passive targets:
   /// highest FSRS review count without promotion, then oldest stateChangedAt.
   Future<List<LexicalEntry>> getStuckPassiveTargets(
-    String language, {
+    String trackId, {
     int limit = 5,
   }) async {
     final passives = await (select(lexicalEntries)
           ..where(
             (t) =>
-                t.language.equals(language) &
+                t.trackId.equals(trackId) &
                 t.state.equals('passive_recognized'),
           ))
         .get();
@@ -385,13 +409,26 @@ class LexicalDao extends DatabaseAccessor<AppDatabase> with _$LexicalDaoMixin {
     return passives.take(limit).toList();
   }
 
+  /// Returns up to [limit] recent `unknown` items for beginner sessions when
+  /// passive targets are still empty.
+  Future<List<LexicalEntry>> getRecentUnknownTargets(
+    String trackId, {
+    int limit = 3,
+  }) {
+    return (select(lexicalEntries)
+          ..where((t) => t.trackId.equals(trackId) & t.state.equals('unknown'))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(limit))
+        .get();
+  }
+
   Future<List<LexicalEntry>> getRecentInterferences(
-    String language, {
+    String trackId, {
     int limit = 5,
   }) {
     return (select(lexicalEntries)
           ..where(
-            (t) => t.language.equals(language) & t.isInterference.equals(true),
+            (t) => t.trackId.equals(trackId) & t.isInterference.equals(true),
           )
           ..orderBy([
             (t) => OrderingTerm.desc(t.lastRelapseAt),

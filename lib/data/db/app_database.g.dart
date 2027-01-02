@@ -3,6 +3,1132 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $LanguageTracksTable extends LanguageTracks
+    with TableInfo<$LanguageTracksTable, LanguageTrack> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LanguageTracksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetLangCodeMeta = const VerificationMeta(
+    'targetLangCode',
+  );
+  @override
+  late final GeneratedColumn<String> targetLangCode = GeneratedColumn<String>(
+    'target_lang_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetLangNameMeta = const VerificationMeta(
+    'targetLangName',
+  );
+  @override
+  late final GeneratedColumn<String> targetLangName = GeneratedColumn<String>(
+    'target_lang_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nativeLangCodeMeta = const VerificationMeta(
+    'nativeLangCode',
+  );
+  @override
+  late final GeneratedColumn<String> nativeLangCode = GeneratedColumn<String>(
+    'native_lang_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nativeLangNameMeta = const VerificationMeta(
+    'nativeLangName',
+  );
+  @override
+  late final GeneratedColumn<String> nativeLangName = GeneratedColumn<String>(
+    'native_lang_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scenarioMeta = const VerificationMeta(
+    'scenario',
+  );
+  @override
+  late final GeneratedColumn<String> scenario = GeneratedColumn<String>(
+    'scenario',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currentLevelMeta = const VerificationMeta(
+    'currentLevel',
+  );
+  @override
+  late final GeneratedColumn<String> currentLevel = GeneratedColumn<String>(
+    'current_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetLevelMeta = const VerificationMeta(
+    'targetLevel',
+  );
+  @override
+  late final GeneratedColumn<String> targetLevel = GeneratedColumn<String>(
+    'target_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trackInterferenceMeta = const VerificationMeta(
+    'trackInterference',
+  );
+  @override
+  late final GeneratedColumn<bool> trackInterference = GeneratedColumn<bool>(
+    'track_interference',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("track_interference" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _interferenceLangCodeMeta =
+      const VerificationMeta('interferenceLangCode');
+  @override
+  late final GeneratedColumn<String> interferenceLangCode =
+      GeneratedColumn<String>(
+        'interference_lang_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _interferenceLangNameMeta =
+      const VerificationMeta('interferenceLangName');
+  @override
+  late final GeneratedColumn<String> interferenceLangName =
+      GeneratedColumn<String>(
+        'interference_lang_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _usesNonLatinScriptMeta =
+      const VerificationMeta('usesNonLatinScript');
+  @override
+  late final GeneratedColumn<bool> usesNonLatinScript = GeneratedColumn<bool>(
+    'uses_non_latin_script',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("uses_non_latin_script" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _personalContextMeta = const VerificationMeta(
+    'personalContext',
+  );
+  @override
+  late final GeneratedColumn<String> personalContext = GeneratedColumn<String>(
+    'personal_context',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _focusTopicsJsonMeta = const VerificationMeta(
+    'focusTopicsJson',
+  );
+  @override
+  late final GeneratedColumn<String> focusTopicsJson = GeneratedColumn<String>(
+    'focus_topics_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _customSystemPromptMeta =
+      const VerificationMeta('customSystemPrompt');
+  @override
+  late final GeneratedColumn<String> customSystemPrompt =
+      GeneratedColumn<String>(
+        'custom_system_prompt',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _colorMapJsonMeta = const VerificationMeta(
+    'colorMapJson',
+  );
+  @override
+  late final GeneratedColumn<String> colorMapJson = GeneratedColumn<String>(
+    'color_map_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    targetLangCode,
+    targetLangName,
+    nativeLangCode,
+    nativeLangName,
+    scenario,
+    currentLevel,
+    targetLevel,
+    trackInterference,
+    interferenceLangCode,
+    interferenceLangName,
+    usesNonLatinScript,
+    personalContext,
+    focusTopicsJson,
+    customSystemPrompt,
+    colorMapJson,
+    sortOrder,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'language_tracks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LanguageTrack> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('target_lang_code')) {
+      context.handle(
+        _targetLangCodeMeta,
+        targetLangCode.isAcceptableOrUnknown(
+          data['target_lang_code']!,
+          _targetLangCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetLangCodeMeta);
+    }
+    if (data.containsKey('target_lang_name')) {
+      context.handle(
+        _targetLangNameMeta,
+        targetLangName.isAcceptableOrUnknown(
+          data['target_lang_name']!,
+          _targetLangNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetLangNameMeta);
+    }
+    if (data.containsKey('native_lang_code')) {
+      context.handle(
+        _nativeLangCodeMeta,
+        nativeLangCode.isAcceptableOrUnknown(
+          data['native_lang_code']!,
+          _nativeLangCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nativeLangCodeMeta);
+    }
+    if (data.containsKey('native_lang_name')) {
+      context.handle(
+        _nativeLangNameMeta,
+        nativeLangName.isAcceptableOrUnknown(
+          data['native_lang_name']!,
+          _nativeLangNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nativeLangNameMeta);
+    }
+    if (data.containsKey('scenario')) {
+      context.handle(
+        _scenarioMeta,
+        scenario.isAcceptableOrUnknown(data['scenario']!, _scenarioMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scenarioMeta);
+    }
+    if (data.containsKey('current_level')) {
+      context.handle(
+        _currentLevelMeta,
+        currentLevel.isAcceptableOrUnknown(
+          data['current_level']!,
+          _currentLevelMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currentLevelMeta);
+    }
+    if (data.containsKey('target_level')) {
+      context.handle(
+        _targetLevelMeta,
+        targetLevel.isAcceptableOrUnknown(
+          data['target_level']!,
+          _targetLevelMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetLevelMeta);
+    }
+    if (data.containsKey('track_interference')) {
+      context.handle(
+        _trackInterferenceMeta,
+        trackInterference.isAcceptableOrUnknown(
+          data['track_interference']!,
+          _trackInterferenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interference_lang_code')) {
+      context.handle(
+        _interferenceLangCodeMeta,
+        interferenceLangCode.isAcceptableOrUnknown(
+          data['interference_lang_code']!,
+          _interferenceLangCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interference_lang_name')) {
+      context.handle(
+        _interferenceLangNameMeta,
+        interferenceLangName.isAcceptableOrUnknown(
+          data['interference_lang_name']!,
+          _interferenceLangNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('uses_non_latin_script')) {
+      context.handle(
+        _usesNonLatinScriptMeta,
+        usesNonLatinScript.isAcceptableOrUnknown(
+          data['uses_non_latin_script']!,
+          _usesNonLatinScriptMeta,
+        ),
+      );
+    }
+    if (data.containsKey('personal_context')) {
+      context.handle(
+        _personalContextMeta,
+        personalContext.isAcceptableOrUnknown(
+          data['personal_context']!,
+          _personalContextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('focus_topics_json')) {
+      context.handle(
+        _focusTopicsJsonMeta,
+        focusTopicsJson.isAcceptableOrUnknown(
+          data['focus_topics_json']!,
+          _focusTopicsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('custom_system_prompt')) {
+      context.handle(
+        _customSystemPromptMeta,
+        customSystemPrompt.isAcceptableOrUnknown(
+          data['custom_system_prompt']!,
+          _customSystemPromptMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_map_json')) {
+      context.handle(
+        _colorMapJsonMeta,
+        colorMapJson.isAcceptableOrUnknown(
+          data['color_map_json']!,
+          _colorMapJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LanguageTrack map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LanguageTrack(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      targetLangCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_lang_code'],
+      )!,
+      targetLangName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_lang_name'],
+      )!,
+      nativeLangCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}native_lang_code'],
+      )!,
+      nativeLangName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}native_lang_name'],
+      )!,
+      scenario: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scenario'],
+      )!,
+      currentLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}current_level'],
+      )!,
+      targetLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_level'],
+      )!,
+      trackInterference: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}track_interference'],
+      )!,
+      interferenceLangCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interference_lang_code'],
+      ),
+      interferenceLangName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interference_lang_name'],
+      ),
+      usesNonLatinScript: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}uses_non_latin_script'],
+      )!,
+      personalContext: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}personal_context'],
+      )!,
+      focusTopicsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}focus_topics_json'],
+      )!,
+      customSystemPrompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_system_prompt'],
+      ),
+      colorMapJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_map_json'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LanguageTracksTable createAlias(String alias) {
+    return $LanguageTracksTable(attachedDatabase, alias);
+  }
+}
+
+class LanguageTrack extends DataClass implements Insertable<LanguageTrack> {
+  final String id;
+  final String targetLangCode;
+  final String targetLangName;
+  final String nativeLangCode;
+  final String nativeLangName;
+  final String scenario;
+  final String currentLevel;
+  final String targetLevel;
+  final bool trackInterference;
+  final String? interferenceLangCode;
+  final String? interferenceLangName;
+  final bool usesNonLatinScript;
+  final String personalContext;
+  final String focusTopicsJson;
+  final String? customSystemPrompt;
+  final String colorMapJson;
+  final int sortOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const LanguageTrack({
+    required this.id,
+    required this.targetLangCode,
+    required this.targetLangName,
+    required this.nativeLangCode,
+    required this.nativeLangName,
+    required this.scenario,
+    required this.currentLevel,
+    required this.targetLevel,
+    required this.trackInterference,
+    this.interferenceLangCode,
+    this.interferenceLangName,
+    required this.usesNonLatinScript,
+    required this.personalContext,
+    required this.focusTopicsJson,
+    this.customSystemPrompt,
+    required this.colorMapJson,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['target_lang_code'] = Variable<String>(targetLangCode);
+    map['target_lang_name'] = Variable<String>(targetLangName);
+    map['native_lang_code'] = Variable<String>(nativeLangCode);
+    map['native_lang_name'] = Variable<String>(nativeLangName);
+    map['scenario'] = Variable<String>(scenario);
+    map['current_level'] = Variable<String>(currentLevel);
+    map['target_level'] = Variable<String>(targetLevel);
+    map['track_interference'] = Variable<bool>(trackInterference);
+    if (!nullToAbsent || interferenceLangCode != null) {
+      map['interference_lang_code'] = Variable<String>(interferenceLangCode);
+    }
+    if (!nullToAbsent || interferenceLangName != null) {
+      map['interference_lang_name'] = Variable<String>(interferenceLangName);
+    }
+    map['uses_non_latin_script'] = Variable<bool>(usesNonLatinScript);
+    map['personal_context'] = Variable<String>(personalContext);
+    map['focus_topics_json'] = Variable<String>(focusTopicsJson);
+    if (!nullToAbsent || customSystemPrompt != null) {
+      map['custom_system_prompt'] = Variable<String>(customSystemPrompt);
+    }
+    map['color_map_json'] = Variable<String>(colorMapJson);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LanguageTracksCompanion toCompanion(bool nullToAbsent) {
+    return LanguageTracksCompanion(
+      id: Value(id),
+      targetLangCode: Value(targetLangCode),
+      targetLangName: Value(targetLangName),
+      nativeLangCode: Value(nativeLangCode),
+      nativeLangName: Value(nativeLangName),
+      scenario: Value(scenario),
+      currentLevel: Value(currentLevel),
+      targetLevel: Value(targetLevel),
+      trackInterference: Value(trackInterference),
+      interferenceLangCode: interferenceLangCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interferenceLangCode),
+      interferenceLangName: interferenceLangName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interferenceLangName),
+      usesNonLatinScript: Value(usesNonLatinScript),
+      personalContext: Value(personalContext),
+      focusTopicsJson: Value(focusTopicsJson),
+      customSystemPrompt: customSystemPrompt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customSystemPrompt),
+      colorMapJson: Value(colorMapJson),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LanguageTrack.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LanguageTrack(
+      id: serializer.fromJson<String>(json['id']),
+      targetLangCode: serializer.fromJson<String>(json['targetLangCode']),
+      targetLangName: serializer.fromJson<String>(json['targetLangName']),
+      nativeLangCode: serializer.fromJson<String>(json['nativeLangCode']),
+      nativeLangName: serializer.fromJson<String>(json['nativeLangName']),
+      scenario: serializer.fromJson<String>(json['scenario']),
+      currentLevel: serializer.fromJson<String>(json['currentLevel']),
+      targetLevel: serializer.fromJson<String>(json['targetLevel']),
+      trackInterference: serializer.fromJson<bool>(json['trackInterference']),
+      interferenceLangCode: serializer.fromJson<String?>(
+        json['interferenceLangCode'],
+      ),
+      interferenceLangName: serializer.fromJson<String?>(
+        json['interferenceLangName'],
+      ),
+      usesNonLatinScript: serializer.fromJson<bool>(json['usesNonLatinScript']),
+      personalContext: serializer.fromJson<String>(json['personalContext']),
+      focusTopicsJson: serializer.fromJson<String>(json['focusTopicsJson']),
+      customSystemPrompt: serializer.fromJson<String?>(
+        json['customSystemPrompt'],
+      ),
+      colorMapJson: serializer.fromJson<String>(json['colorMapJson']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'targetLangCode': serializer.toJson<String>(targetLangCode),
+      'targetLangName': serializer.toJson<String>(targetLangName),
+      'nativeLangCode': serializer.toJson<String>(nativeLangCode),
+      'nativeLangName': serializer.toJson<String>(nativeLangName),
+      'scenario': serializer.toJson<String>(scenario),
+      'currentLevel': serializer.toJson<String>(currentLevel),
+      'targetLevel': serializer.toJson<String>(targetLevel),
+      'trackInterference': serializer.toJson<bool>(trackInterference),
+      'interferenceLangCode': serializer.toJson<String?>(interferenceLangCode),
+      'interferenceLangName': serializer.toJson<String?>(interferenceLangName),
+      'usesNonLatinScript': serializer.toJson<bool>(usesNonLatinScript),
+      'personalContext': serializer.toJson<String>(personalContext),
+      'focusTopicsJson': serializer.toJson<String>(focusTopicsJson),
+      'customSystemPrompt': serializer.toJson<String?>(customSystemPrompt),
+      'colorMapJson': serializer.toJson<String>(colorMapJson),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  LanguageTrack copyWith({
+    String? id,
+    String? targetLangCode,
+    String? targetLangName,
+    String? nativeLangCode,
+    String? nativeLangName,
+    String? scenario,
+    String? currentLevel,
+    String? targetLevel,
+    bool? trackInterference,
+    Value<String?> interferenceLangCode = const Value.absent(),
+    Value<String?> interferenceLangName = const Value.absent(),
+    bool? usesNonLatinScript,
+    String? personalContext,
+    String? focusTopicsJson,
+    Value<String?> customSystemPrompt = const Value.absent(),
+    String? colorMapJson,
+    int? sortOrder,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => LanguageTrack(
+    id: id ?? this.id,
+    targetLangCode: targetLangCode ?? this.targetLangCode,
+    targetLangName: targetLangName ?? this.targetLangName,
+    nativeLangCode: nativeLangCode ?? this.nativeLangCode,
+    nativeLangName: nativeLangName ?? this.nativeLangName,
+    scenario: scenario ?? this.scenario,
+    currentLevel: currentLevel ?? this.currentLevel,
+    targetLevel: targetLevel ?? this.targetLevel,
+    trackInterference: trackInterference ?? this.trackInterference,
+    interferenceLangCode: interferenceLangCode.present
+        ? interferenceLangCode.value
+        : this.interferenceLangCode,
+    interferenceLangName: interferenceLangName.present
+        ? interferenceLangName.value
+        : this.interferenceLangName,
+    usesNonLatinScript: usesNonLatinScript ?? this.usesNonLatinScript,
+    personalContext: personalContext ?? this.personalContext,
+    focusTopicsJson: focusTopicsJson ?? this.focusTopicsJson,
+    customSystemPrompt: customSystemPrompt.present
+        ? customSystemPrompt.value
+        : this.customSystemPrompt,
+    colorMapJson: colorMapJson ?? this.colorMapJson,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LanguageTrack copyWithCompanion(LanguageTracksCompanion data) {
+    return LanguageTrack(
+      id: data.id.present ? data.id.value : this.id,
+      targetLangCode: data.targetLangCode.present
+          ? data.targetLangCode.value
+          : this.targetLangCode,
+      targetLangName: data.targetLangName.present
+          ? data.targetLangName.value
+          : this.targetLangName,
+      nativeLangCode: data.nativeLangCode.present
+          ? data.nativeLangCode.value
+          : this.nativeLangCode,
+      nativeLangName: data.nativeLangName.present
+          ? data.nativeLangName.value
+          : this.nativeLangName,
+      scenario: data.scenario.present ? data.scenario.value : this.scenario,
+      currentLevel: data.currentLevel.present
+          ? data.currentLevel.value
+          : this.currentLevel,
+      targetLevel: data.targetLevel.present
+          ? data.targetLevel.value
+          : this.targetLevel,
+      trackInterference: data.trackInterference.present
+          ? data.trackInterference.value
+          : this.trackInterference,
+      interferenceLangCode: data.interferenceLangCode.present
+          ? data.interferenceLangCode.value
+          : this.interferenceLangCode,
+      interferenceLangName: data.interferenceLangName.present
+          ? data.interferenceLangName.value
+          : this.interferenceLangName,
+      usesNonLatinScript: data.usesNonLatinScript.present
+          ? data.usesNonLatinScript.value
+          : this.usesNonLatinScript,
+      personalContext: data.personalContext.present
+          ? data.personalContext.value
+          : this.personalContext,
+      focusTopicsJson: data.focusTopicsJson.present
+          ? data.focusTopicsJson.value
+          : this.focusTopicsJson,
+      customSystemPrompt: data.customSystemPrompt.present
+          ? data.customSystemPrompt.value
+          : this.customSystemPrompt,
+      colorMapJson: data.colorMapJson.present
+          ? data.colorMapJson.value
+          : this.colorMapJson,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LanguageTrack(')
+          ..write('id: $id, ')
+          ..write('targetLangCode: $targetLangCode, ')
+          ..write('targetLangName: $targetLangName, ')
+          ..write('nativeLangCode: $nativeLangCode, ')
+          ..write('nativeLangName: $nativeLangName, ')
+          ..write('scenario: $scenario, ')
+          ..write('currentLevel: $currentLevel, ')
+          ..write('targetLevel: $targetLevel, ')
+          ..write('trackInterference: $trackInterference, ')
+          ..write('interferenceLangCode: $interferenceLangCode, ')
+          ..write('interferenceLangName: $interferenceLangName, ')
+          ..write('usesNonLatinScript: $usesNonLatinScript, ')
+          ..write('personalContext: $personalContext, ')
+          ..write('focusTopicsJson: $focusTopicsJson, ')
+          ..write('customSystemPrompt: $customSystemPrompt, ')
+          ..write('colorMapJson: $colorMapJson, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    targetLangCode,
+    targetLangName,
+    nativeLangCode,
+    nativeLangName,
+    scenario,
+    currentLevel,
+    targetLevel,
+    trackInterference,
+    interferenceLangCode,
+    interferenceLangName,
+    usesNonLatinScript,
+    personalContext,
+    focusTopicsJson,
+    customSystemPrompt,
+    colorMapJson,
+    sortOrder,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LanguageTrack &&
+          other.id == this.id &&
+          other.targetLangCode == this.targetLangCode &&
+          other.targetLangName == this.targetLangName &&
+          other.nativeLangCode == this.nativeLangCode &&
+          other.nativeLangName == this.nativeLangName &&
+          other.scenario == this.scenario &&
+          other.currentLevel == this.currentLevel &&
+          other.targetLevel == this.targetLevel &&
+          other.trackInterference == this.trackInterference &&
+          other.interferenceLangCode == this.interferenceLangCode &&
+          other.interferenceLangName == this.interferenceLangName &&
+          other.usesNonLatinScript == this.usesNonLatinScript &&
+          other.personalContext == this.personalContext &&
+          other.focusTopicsJson == this.focusTopicsJson &&
+          other.customSystemPrompt == this.customSystemPrompt &&
+          other.colorMapJson == this.colorMapJson &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LanguageTracksCompanion extends UpdateCompanion<LanguageTrack> {
+  final Value<String> id;
+  final Value<String> targetLangCode;
+  final Value<String> targetLangName;
+  final Value<String> nativeLangCode;
+  final Value<String> nativeLangName;
+  final Value<String> scenario;
+  final Value<String> currentLevel;
+  final Value<String> targetLevel;
+  final Value<bool> trackInterference;
+  final Value<String?> interferenceLangCode;
+  final Value<String?> interferenceLangName;
+  final Value<bool> usesNonLatinScript;
+  final Value<String> personalContext;
+  final Value<String> focusTopicsJson;
+  final Value<String?> customSystemPrompt;
+  final Value<String> colorMapJson;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const LanguageTracksCompanion({
+    this.id = const Value.absent(),
+    this.targetLangCode = const Value.absent(),
+    this.targetLangName = const Value.absent(),
+    this.nativeLangCode = const Value.absent(),
+    this.nativeLangName = const Value.absent(),
+    this.scenario = const Value.absent(),
+    this.currentLevel = const Value.absent(),
+    this.targetLevel = const Value.absent(),
+    this.trackInterference = const Value.absent(),
+    this.interferenceLangCode = const Value.absent(),
+    this.interferenceLangName = const Value.absent(),
+    this.usesNonLatinScript = const Value.absent(),
+    this.personalContext = const Value.absent(),
+    this.focusTopicsJson = const Value.absent(),
+    this.customSystemPrompt = const Value.absent(),
+    this.colorMapJson = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LanguageTracksCompanion.insert({
+    required String id,
+    required String targetLangCode,
+    required String targetLangName,
+    required String nativeLangCode,
+    required String nativeLangName,
+    required String scenario,
+    required String currentLevel,
+    required String targetLevel,
+    this.trackInterference = const Value.absent(),
+    this.interferenceLangCode = const Value.absent(),
+    this.interferenceLangName = const Value.absent(),
+    this.usesNonLatinScript = const Value.absent(),
+    this.personalContext = const Value.absent(),
+    this.focusTopicsJson = const Value.absent(),
+    this.customSystemPrompt = const Value.absent(),
+    this.colorMapJson = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       targetLangCode = Value(targetLangCode),
+       targetLangName = Value(targetLangName),
+       nativeLangCode = Value(nativeLangCode),
+       nativeLangName = Value(nativeLangName),
+       scenario = Value(scenario),
+       currentLevel = Value(currentLevel),
+       targetLevel = Value(targetLevel),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<LanguageTrack> custom({
+    Expression<String>? id,
+    Expression<String>? targetLangCode,
+    Expression<String>? targetLangName,
+    Expression<String>? nativeLangCode,
+    Expression<String>? nativeLangName,
+    Expression<String>? scenario,
+    Expression<String>? currentLevel,
+    Expression<String>? targetLevel,
+    Expression<bool>? trackInterference,
+    Expression<String>? interferenceLangCode,
+    Expression<String>? interferenceLangName,
+    Expression<bool>? usesNonLatinScript,
+    Expression<String>? personalContext,
+    Expression<String>? focusTopicsJson,
+    Expression<String>? customSystemPrompt,
+    Expression<String>? colorMapJson,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (targetLangCode != null) 'target_lang_code': targetLangCode,
+      if (targetLangName != null) 'target_lang_name': targetLangName,
+      if (nativeLangCode != null) 'native_lang_code': nativeLangCode,
+      if (nativeLangName != null) 'native_lang_name': nativeLangName,
+      if (scenario != null) 'scenario': scenario,
+      if (currentLevel != null) 'current_level': currentLevel,
+      if (targetLevel != null) 'target_level': targetLevel,
+      if (trackInterference != null) 'track_interference': trackInterference,
+      if (interferenceLangCode != null)
+        'interference_lang_code': interferenceLangCode,
+      if (interferenceLangName != null)
+        'interference_lang_name': interferenceLangName,
+      if (usesNonLatinScript != null)
+        'uses_non_latin_script': usesNonLatinScript,
+      if (personalContext != null) 'personal_context': personalContext,
+      if (focusTopicsJson != null) 'focus_topics_json': focusTopicsJson,
+      if (customSystemPrompt != null)
+        'custom_system_prompt': customSystemPrompt,
+      if (colorMapJson != null) 'color_map_json': colorMapJson,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LanguageTracksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? targetLangCode,
+    Value<String>? targetLangName,
+    Value<String>? nativeLangCode,
+    Value<String>? nativeLangName,
+    Value<String>? scenario,
+    Value<String>? currentLevel,
+    Value<String>? targetLevel,
+    Value<bool>? trackInterference,
+    Value<String?>? interferenceLangCode,
+    Value<String?>? interferenceLangName,
+    Value<bool>? usesNonLatinScript,
+    Value<String>? personalContext,
+    Value<String>? focusTopicsJson,
+    Value<String?>? customSystemPrompt,
+    Value<String>? colorMapJson,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LanguageTracksCompanion(
+      id: id ?? this.id,
+      targetLangCode: targetLangCode ?? this.targetLangCode,
+      targetLangName: targetLangName ?? this.targetLangName,
+      nativeLangCode: nativeLangCode ?? this.nativeLangCode,
+      nativeLangName: nativeLangName ?? this.nativeLangName,
+      scenario: scenario ?? this.scenario,
+      currentLevel: currentLevel ?? this.currentLevel,
+      targetLevel: targetLevel ?? this.targetLevel,
+      trackInterference: trackInterference ?? this.trackInterference,
+      interferenceLangCode: interferenceLangCode ?? this.interferenceLangCode,
+      interferenceLangName: interferenceLangName ?? this.interferenceLangName,
+      usesNonLatinScript: usesNonLatinScript ?? this.usesNonLatinScript,
+      personalContext: personalContext ?? this.personalContext,
+      focusTopicsJson: focusTopicsJson ?? this.focusTopicsJson,
+      customSystemPrompt: customSystemPrompt ?? this.customSystemPrompt,
+      colorMapJson: colorMapJson ?? this.colorMapJson,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (targetLangCode.present) {
+      map['target_lang_code'] = Variable<String>(targetLangCode.value);
+    }
+    if (targetLangName.present) {
+      map['target_lang_name'] = Variable<String>(targetLangName.value);
+    }
+    if (nativeLangCode.present) {
+      map['native_lang_code'] = Variable<String>(nativeLangCode.value);
+    }
+    if (nativeLangName.present) {
+      map['native_lang_name'] = Variable<String>(nativeLangName.value);
+    }
+    if (scenario.present) {
+      map['scenario'] = Variable<String>(scenario.value);
+    }
+    if (currentLevel.present) {
+      map['current_level'] = Variable<String>(currentLevel.value);
+    }
+    if (targetLevel.present) {
+      map['target_level'] = Variable<String>(targetLevel.value);
+    }
+    if (trackInterference.present) {
+      map['track_interference'] = Variable<bool>(trackInterference.value);
+    }
+    if (interferenceLangCode.present) {
+      map['interference_lang_code'] = Variable<String>(
+        interferenceLangCode.value,
+      );
+    }
+    if (interferenceLangName.present) {
+      map['interference_lang_name'] = Variable<String>(
+        interferenceLangName.value,
+      );
+    }
+    if (usesNonLatinScript.present) {
+      map['uses_non_latin_script'] = Variable<bool>(usesNonLatinScript.value);
+    }
+    if (personalContext.present) {
+      map['personal_context'] = Variable<String>(personalContext.value);
+    }
+    if (focusTopicsJson.present) {
+      map['focus_topics_json'] = Variable<String>(focusTopicsJson.value);
+    }
+    if (customSystemPrompt.present) {
+      map['custom_system_prompt'] = Variable<String>(customSystemPrompt.value);
+    }
+    if (colorMapJson.present) {
+      map['color_map_json'] = Variable<String>(colorMapJson.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LanguageTracksCompanion(')
+          ..write('id: $id, ')
+          ..write('targetLangCode: $targetLangCode, ')
+          ..write('targetLangName: $targetLangName, ')
+          ..write('nativeLangCode: $nativeLangCode, ')
+          ..write('nativeLangName: $nativeLangName, ')
+          ..write('scenario: $scenario, ')
+          ..write('currentLevel: $currentLevel, ')
+          ..write('targetLevel: $targetLevel, ')
+          ..write('trackInterference: $trackInterference, ')
+          ..write('interferenceLangCode: $interferenceLangCode, ')
+          ..write('interferenceLangName: $interferenceLangName, ')
+          ..write('usesNonLatinScript: $usesNonLatinScript, ')
+          ..write('personalContext: $personalContext, ')
+          ..write('focusTopicsJson: $focusTopicsJson, ')
+          ..write('customSystemPrompt: $customSystemPrompt, ')
+          ..write('colorMapJson: $colorMapJson, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LexicalEntriesTable extends LexicalEntries
     with TableInfo<$LexicalEntriesTable, LexicalEntry> {
   @override
@@ -22,16 +1148,19 @@ class $LexicalEntriesTable extends LexicalEntries
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _languageMeta = const VerificationMeta(
-    'language',
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
   );
   @override
-  late final GeneratedColumn<String> language = GeneratedColumn<String>(
-    'language',
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
   );
   static const VerificationMeta _canonicalMeta = const VerificationMeta(
     'canonical',
@@ -54,6 +1183,28 @@ class $LexicalEntriesTable extends LexicalEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _translationMeta = const VerificationMeta(
+    'translation',
+  );
+  @override
+  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
+    'translation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pronunciationMeta = const VerificationMeta(
+    'pronunciation',
+  );
+  @override
+  late final GeneratedColumn<String> pronunciation = GeneratedColumn<String>(
+    'pronunciation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _categoryMeta = const VerificationMeta(
     'category',
@@ -103,12 +1254,12 @@ class $LexicalEntriesTable extends LexicalEntries
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _b2OriginalMeta = const VerificationMeta(
-    'b2Original',
+  static const VerificationMeta _basePhrasingMeta = const VerificationMeta(
+    'basePhrasing',
   );
   @override
-  late final GeneratedColumn<String> b2Original = GeneratedColumn<String>(
-    'b2_original',
+  late final GeneratedColumn<String> basePhrasing = GeneratedColumn<String>(
+    'base_phrasing',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -125,12 +1276,12 @@ class $LexicalEntriesTable extends LexicalEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _roSourceMeta = const VerificationMeta(
-    'roSource',
+  static const VerificationMeta _sourceTransferMeta = const VerificationMeta(
+    'sourceTransfer',
   );
   @override
-  late final GeneratedColumn<String> roSource = GeneratedColumn<String>(
-    'ro_source',
+  late final GeneratedColumn<String> sourceTransfer = GeneratedColumn<String>(
+    'source_transfer',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -147,12 +1298,12 @@ class $LexicalEntriesTable extends LexicalEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _naturalItMeta = const VerificationMeta(
-    'naturalIt',
+  static const VerificationMeta _naturalTargetMeta = const VerificationMeta(
+    'naturalTarget',
   );
   @override
-  late final GeneratedColumn<String> naturalIt = GeneratedColumn<String>(
-    'natural_it',
+  late final GeneratedColumn<String> naturalTarget = GeneratedColumn<String>(
+    'natural_target',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -217,18 +1368,20 @@ class $LexicalEntriesTable extends LexicalEntries
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    language,
+    trackId,
     canonical,
     displayChunk,
+    translation,
+    pronunciation,
     category,
     register,
     state,
     isInterference,
-    b2Original,
+    basePhrasing,
     interferenceType,
-    roSource,
+    sourceTransfer,
     userSaid,
-    naturalIt,
+    naturalTarget,
     note,
     createdAt,
     updatedAt,
@@ -250,13 +1403,13 @@ class $LexicalEntriesTable extends LexicalEntries
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('language')) {
+    if (data.containsKey('track_id')) {
       context.handle(
-        _languageMeta,
-        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_languageMeta);
+      context.missing(_trackIdMeta);
     }
     if (data.containsKey('canonical')) {
       context.handle(
@@ -276,6 +1429,24 @@ class $LexicalEntriesTable extends LexicalEntries
       );
     } else if (isInserting) {
       context.missing(_displayChunkMeta);
+    }
+    if (data.containsKey('translation')) {
+      context.handle(
+        _translationMeta,
+        translation.isAcceptableOrUnknown(
+          data['translation']!,
+          _translationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pronunciation')) {
+      context.handle(
+        _pronunciationMeta,
+        pronunciation.isAcceptableOrUnknown(
+          data['pronunciation']!,
+          _pronunciationMeta,
+        ),
+      );
     }
     if (data.containsKey('category')) {
       context.handle(
@@ -306,10 +1477,13 @@ class $LexicalEntriesTable extends LexicalEntries
         ),
       );
     }
-    if (data.containsKey('b2_original')) {
+    if (data.containsKey('base_phrasing')) {
       context.handle(
-        _b2OriginalMeta,
-        b2Original.isAcceptableOrUnknown(data['b2_original']!, _b2OriginalMeta),
+        _basePhrasingMeta,
+        basePhrasing.isAcceptableOrUnknown(
+          data['base_phrasing']!,
+          _basePhrasingMeta,
+        ),
       );
     }
     if (data.containsKey('interference_type')) {
@@ -321,10 +1495,13 @@ class $LexicalEntriesTable extends LexicalEntries
         ),
       );
     }
-    if (data.containsKey('ro_source')) {
+    if (data.containsKey('source_transfer')) {
       context.handle(
-        _roSourceMeta,
-        roSource.isAcceptableOrUnknown(data['ro_source']!, _roSourceMeta),
+        _sourceTransferMeta,
+        sourceTransfer.isAcceptableOrUnknown(
+          data['source_transfer']!,
+          _sourceTransferMeta,
+        ),
       );
     }
     if (data.containsKey('user_said')) {
@@ -333,10 +1510,13 @@ class $LexicalEntriesTable extends LexicalEntries
         userSaid.isAcceptableOrUnknown(data['user_said']!, _userSaidMeta),
       );
     }
-    if (data.containsKey('natural_it')) {
+    if (data.containsKey('natural_target')) {
       context.handle(
-        _naturalItMeta,
-        naturalIt.isAcceptableOrUnknown(data['natural_it']!, _naturalItMeta),
+        _naturalTargetMeta,
+        naturalTarget.isAcceptableOrUnknown(
+          data['natural_target']!,
+          _naturalTargetMeta,
+        ),
       );
     }
     if (data.containsKey('note')) {
@@ -388,7 +1568,7 @@ class $LexicalEntriesTable extends LexicalEntries
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-    {language, canonical},
+    {trackId, canonical},
   ];
   @override
   LexicalEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
@@ -398,9 +1578,9 @@ class $LexicalEntriesTable extends LexicalEntries
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      language: attachedDatabase.typeMapping.read(
+      trackId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}language'],
+        data['${effectivePrefix}track_id'],
       )!,
       canonical: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -410,6 +1590,14 @@ class $LexicalEntriesTable extends LexicalEntries
         DriftSqlType.string,
         data['${effectivePrefix}display_chunk'],
       )!,
+      translation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation'],
+      ),
+      pronunciation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pronunciation'],
+      ),
       category: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category'],
@@ -426,25 +1614,25 @@ class $LexicalEntriesTable extends LexicalEntries
         DriftSqlType.bool,
         data['${effectivePrefix}is_interference'],
       )!,
-      b2Original: attachedDatabase.typeMapping.read(
+      basePhrasing: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}b2_original'],
+        data['${effectivePrefix}base_phrasing'],
       ),
       interferenceType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}interference_type'],
       ),
-      roSource: attachedDatabase.typeMapping.read(
+      sourceTransfer: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}ro_source'],
+        data['${effectivePrefix}source_transfer'],
       ),
       userSaid: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_said'],
       ),
-      naturalIt: attachedDatabase.typeMapping.read(
+      naturalTarget: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}natural_it'],
+        data['${effectivePrefix}natural_target'],
       ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -477,18 +1665,20 @@ class $LexicalEntriesTable extends LexicalEntries
 
 class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
   final int id;
-  final String language;
+  final String trackId;
   final String canonical;
   final String displayChunk;
+  final String? translation;
+  final String? pronunciation;
   final String category;
   final String register;
   final String state;
   final bool isInterference;
-  final String? b2Original;
+  final String? basePhrasing;
   final String? interferenceType;
-  final String? roSource;
+  final String? sourceTransfer;
   final String? userSaid;
-  final String? naturalIt;
+  final String? naturalTarget;
   final String note;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -496,18 +1686,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
   final DateTime? lastRelapseAt;
   const LexicalEntry({
     required this.id,
-    required this.language,
+    required this.trackId,
     required this.canonical,
     required this.displayChunk,
+    this.translation,
+    this.pronunciation,
     required this.category,
     required this.register,
     required this.state,
     required this.isInterference,
-    this.b2Original,
+    this.basePhrasing,
     this.interferenceType,
-    this.roSource,
+    this.sourceTransfer,
     this.userSaid,
-    this.naturalIt,
+    this.naturalTarget,
     required this.note,
     required this.createdAt,
     required this.updatedAt,
@@ -518,27 +1710,33 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['language'] = Variable<String>(language);
+    map['track_id'] = Variable<String>(trackId);
     map['canonical'] = Variable<String>(canonical);
     map['display_chunk'] = Variable<String>(displayChunk);
+    if (!nullToAbsent || translation != null) {
+      map['translation'] = Variable<String>(translation);
+    }
+    if (!nullToAbsent || pronunciation != null) {
+      map['pronunciation'] = Variable<String>(pronunciation);
+    }
     map['category'] = Variable<String>(category);
     map['register'] = Variable<String>(register);
     map['state'] = Variable<String>(state);
     map['is_interference'] = Variable<bool>(isInterference);
-    if (!nullToAbsent || b2Original != null) {
-      map['b2_original'] = Variable<String>(b2Original);
+    if (!nullToAbsent || basePhrasing != null) {
+      map['base_phrasing'] = Variable<String>(basePhrasing);
     }
     if (!nullToAbsent || interferenceType != null) {
       map['interference_type'] = Variable<String>(interferenceType);
     }
-    if (!nullToAbsent || roSource != null) {
-      map['ro_source'] = Variable<String>(roSource);
+    if (!nullToAbsent || sourceTransfer != null) {
+      map['source_transfer'] = Variable<String>(sourceTransfer);
     }
     if (!nullToAbsent || userSaid != null) {
       map['user_said'] = Variable<String>(userSaid);
     }
-    if (!nullToAbsent || naturalIt != null) {
-      map['natural_it'] = Variable<String>(naturalIt);
+    if (!nullToAbsent || naturalTarget != null) {
+      map['natural_target'] = Variable<String>(naturalTarget);
     }
     map['note'] = Variable<String>(note);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -553,28 +1751,34 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
   LexicalEntriesCompanion toCompanion(bool nullToAbsent) {
     return LexicalEntriesCompanion(
       id: Value(id),
-      language: Value(language),
+      trackId: Value(trackId),
       canonical: Value(canonical),
       displayChunk: Value(displayChunk),
+      translation: translation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(translation),
+      pronunciation: pronunciation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pronunciation),
       category: Value(category),
       register: Value(register),
       state: Value(state),
       isInterference: Value(isInterference),
-      b2Original: b2Original == null && nullToAbsent
+      basePhrasing: basePhrasing == null && nullToAbsent
           ? const Value.absent()
-          : Value(b2Original),
+          : Value(basePhrasing),
       interferenceType: interferenceType == null && nullToAbsent
           ? const Value.absent()
           : Value(interferenceType),
-      roSource: roSource == null && nullToAbsent
+      sourceTransfer: sourceTransfer == null && nullToAbsent
           ? const Value.absent()
-          : Value(roSource),
+          : Value(sourceTransfer),
       userSaid: userSaid == null && nullToAbsent
           ? const Value.absent()
           : Value(userSaid),
-      naturalIt: naturalIt == null && nullToAbsent
+      naturalTarget: naturalTarget == null && nullToAbsent
           ? const Value.absent()
-          : Value(naturalIt),
+          : Value(naturalTarget),
       note: Value(note),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -592,18 +1796,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LexicalEntry(
       id: serializer.fromJson<int>(json['id']),
-      language: serializer.fromJson<String>(json['language']),
+      trackId: serializer.fromJson<String>(json['trackId']),
       canonical: serializer.fromJson<String>(json['canonical']),
       displayChunk: serializer.fromJson<String>(json['displayChunk']),
+      translation: serializer.fromJson<String?>(json['translation']),
+      pronunciation: serializer.fromJson<String?>(json['pronunciation']),
       category: serializer.fromJson<String>(json['category']),
       register: serializer.fromJson<String>(json['register']),
       state: serializer.fromJson<String>(json['state']),
       isInterference: serializer.fromJson<bool>(json['isInterference']),
-      b2Original: serializer.fromJson<String?>(json['b2Original']),
+      basePhrasing: serializer.fromJson<String?>(json['basePhrasing']),
       interferenceType: serializer.fromJson<String?>(json['interferenceType']),
-      roSource: serializer.fromJson<String?>(json['roSource']),
+      sourceTransfer: serializer.fromJson<String?>(json['sourceTransfer']),
       userSaid: serializer.fromJson<String?>(json['userSaid']),
-      naturalIt: serializer.fromJson<String?>(json['naturalIt']),
+      naturalTarget: serializer.fromJson<String?>(json['naturalTarget']),
       note: serializer.fromJson<String>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -616,18 +1822,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'language': serializer.toJson<String>(language),
+      'trackId': serializer.toJson<String>(trackId),
       'canonical': serializer.toJson<String>(canonical),
       'displayChunk': serializer.toJson<String>(displayChunk),
+      'translation': serializer.toJson<String?>(translation),
+      'pronunciation': serializer.toJson<String?>(pronunciation),
       'category': serializer.toJson<String>(category),
       'register': serializer.toJson<String>(register),
       'state': serializer.toJson<String>(state),
       'isInterference': serializer.toJson<bool>(isInterference),
-      'b2Original': serializer.toJson<String?>(b2Original),
+      'basePhrasing': serializer.toJson<String?>(basePhrasing),
       'interferenceType': serializer.toJson<String?>(interferenceType),
-      'roSource': serializer.toJson<String?>(roSource),
+      'sourceTransfer': serializer.toJson<String?>(sourceTransfer),
       'userSaid': serializer.toJson<String?>(userSaid),
-      'naturalIt': serializer.toJson<String?>(naturalIt),
+      'naturalTarget': serializer.toJson<String?>(naturalTarget),
       'note': serializer.toJson<String>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -638,18 +1846,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
 
   LexicalEntry copyWith({
     int? id,
-    String? language,
+    String? trackId,
     String? canonical,
     String? displayChunk,
+    Value<String?> translation = const Value.absent(),
+    Value<String?> pronunciation = const Value.absent(),
     String? category,
     String? register,
     String? state,
     bool? isInterference,
-    Value<String?> b2Original = const Value.absent(),
+    Value<String?> basePhrasing = const Value.absent(),
     Value<String?> interferenceType = const Value.absent(),
-    Value<String?> roSource = const Value.absent(),
+    Value<String?> sourceTransfer = const Value.absent(),
     Value<String?> userSaid = const Value.absent(),
-    Value<String?> naturalIt = const Value.absent(),
+    Value<String?> naturalTarget = const Value.absent(),
     String? note,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -657,20 +1867,28 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
     Value<DateTime?> lastRelapseAt = const Value.absent(),
   }) => LexicalEntry(
     id: id ?? this.id,
-    language: language ?? this.language,
+    trackId: trackId ?? this.trackId,
     canonical: canonical ?? this.canonical,
     displayChunk: displayChunk ?? this.displayChunk,
+    translation: translation.present ? translation.value : this.translation,
+    pronunciation: pronunciation.present
+        ? pronunciation.value
+        : this.pronunciation,
     category: category ?? this.category,
     register: register ?? this.register,
     state: state ?? this.state,
     isInterference: isInterference ?? this.isInterference,
-    b2Original: b2Original.present ? b2Original.value : this.b2Original,
+    basePhrasing: basePhrasing.present ? basePhrasing.value : this.basePhrasing,
     interferenceType: interferenceType.present
         ? interferenceType.value
         : this.interferenceType,
-    roSource: roSource.present ? roSource.value : this.roSource,
+    sourceTransfer: sourceTransfer.present
+        ? sourceTransfer.value
+        : this.sourceTransfer,
     userSaid: userSaid.present ? userSaid.value : this.userSaid,
-    naturalIt: naturalIt.present ? naturalIt.value : this.naturalIt,
+    naturalTarget: naturalTarget.present
+        ? naturalTarget.value
+        : this.naturalTarget,
     note: note ?? this.note,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -682,26 +1900,36 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
   LexicalEntry copyWithCompanion(LexicalEntriesCompanion data) {
     return LexicalEntry(
       id: data.id.present ? data.id.value : this.id,
-      language: data.language.present ? data.language.value : this.language,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
       canonical: data.canonical.present ? data.canonical.value : this.canonical,
       displayChunk: data.displayChunk.present
           ? data.displayChunk.value
           : this.displayChunk,
+      translation: data.translation.present
+          ? data.translation.value
+          : this.translation,
+      pronunciation: data.pronunciation.present
+          ? data.pronunciation.value
+          : this.pronunciation,
       category: data.category.present ? data.category.value : this.category,
       register: data.register.present ? data.register.value : this.register,
       state: data.state.present ? data.state.value : this.state,
       isInterference: data.isInterference.present
           ? data.isInterference.value
           : this.isInterference,
-      b2Original: data.b2Original.present
-          ? data.b2Original.value
-          : this.b2Original,
+      basePhrasing: data.basePhrasing.present
+          ? data.basePhrasing.value
+          : this.basePhrasing,
       interferenceType: data.interferenceType.present
           ? data.interferenceType.value
           : this.interferenceType,
-      roSource: data.roSource.present ? data.roSource.value : this.roSource,
+      sourceTransfer: data.sourceTransfer.present
+          ? data.sourceTransfer.value
+          : this.sourceTransfer,
       userSaid: data.userSaid.present ? data.userSaid.value : this.userSaid,
-      naturalIt: data.naturalIt.present ? data.naturalIt.value : this.naturalIt,
+      naturalTarget: data.naturalTarget.present
+          ? data.naturalTarget.value
+          : this.naturalTarget,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -718,18 +1946,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
   String toString() {
     return (StringBuffer('LexicalEntry(')
           ..write('id: $id, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('canonical: $canonical, ')
           ..write('displayChunk: $displayChunk, ')
+          ..write('translation: $translation, ')
+          ..write('pronunciation: $pronunciation, ')
           ..write('category: $category, ')
           ..write('register: $register, ')
           ..write('state: $state, ')
           ..write('isInterference: $isInterference, ')
-          ..write('b2Original: $b2Original, ')
+          ..write('basePhrasing: $basePhrasing, ')
           ..write('interferenceType: $interferenceType, ')
-          ..write('roSource: $roSource, ')
+          ..write('sourceTransfer: $sourceTransfer, ')
           ..write('userSaid: $userSaid, ')
-          ..write('naturalIt: $naturalIt, ')
+          ..write('naturalTarget: $naturalTarget, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -742,18 +1972,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
   @override
   int get hashCode => Object.hash(
     id,
-    language,
+    trackId,
     canonical,
     displayChunk,
+    translation,
+    pronunciation,
     category,
     register,
     state,
     isInterference,
-    b2Original,
+    basePhrasing,
     interferenceType,
-    roSource,
+    sourceTransfer,
     userSaid,
-    naturalIt,
+    naturalTarget,
     note,
     createdAt,
     updatedAt,
@@ -765,18 +1997,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
       identical(this, other) ||
       (other is LexicalEntry &&
           other.id == this.id &&
-          other.language == this.language &&
+          other.trackId == this.trackId &&
           other.canonical == this.canonical &&
           other.displayChunk == this.displayChunk &&
+          other.translation == this.translation &&
+          other.pronunciation == this.pronunciation &&
           other.category == this.category &&
           other.register == this.register &&
           other.state == this.state &&
           other.isInterference == this.isInterference &&
-          other.b2Original == this.b2Original &&
+          other.basePhrasing == this.basePhrasing &&
           other.interferenceType == this.interferenceType &&
-          other.roSource == this.roSource &&
+          other.sourceTransfer == this.sourceTransfer &&
           other.userSaid == this.userSaid &&
-          other.naturalIt == this.naturalIt &&
+          other.naturalTarget == this.naturalTarget &&
           other.note == this.note &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -786,18 +2020,20 @@ class LexicalEntry extends DataClass implements Insertable<LexicalEntry> {
 
 class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
   final Value<int> id;
-  final Value<String> language;
+  final Value<String> trackId;
   final Value<String> canonical;
   final Value<String> displayChunk;
+  final Value<String?> translation;
+  final Value<String?> pronunciation;
   final Value<String> category;
   final Value<String> register;
   final Value<String> state;
   final Value<bool> isInterference;
-  final Value<String?> b2Original;
+  final Value<String?> basePhrasing;
   final Value<String?> interferenceType;
-  final Value<String?> roSource;
+  final Value<String?> sourceTransfer;
   final Value<String?> userSaid;
-  final Value<String?> naturalIt;
+  final Value<String?> naturalTarget;
   final Value<String> note;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -805,18 +2041,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
   final Value<DateTime?> lastRelapseAt;
   const LexicalEntriesCompanion({
     this.id = const Value.absent(),
-    this.language = const Value.absent(),
+    this.trackId = const Value.absent(),
     this.canonical = const Value.absent(),
     this.displayChunk = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.pronunciation = const Value.absent(),
     this.category = const Value.absent(),
     this.register = const Value.absent(),
     this.state = const Value.absent(),
     this.isInterference = const Value.absent(),
-    this.b2Original = const Value.absent(),
+    this.basePhrasing = const Value.absent(),
     this.interferenceType = const Value.absent(),
-    this.roSource = const Value.absent(),
+    this.sourceTransfer = const Value.absent(),
     this.userSaid = const Value.absent(),
-    this.naturalIt = const Value.absent(),
+    this.naturalTarget = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -825,24 +2063,26 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
   });
   LexicalEntriesCompanion.insert({
     this.id = const Value.absent(),
-    required String language,
+    required String trackId,
     required String canonical,
     required String displayChunk,
+    this.translation = const Value.absent(),
+    this.pronunciation = const Value.absent(),
     required String category,
     this.register = const Value.absent(),
     this.state = const Value.absent(),
     this.isInterference = const Value.absent(),
-    this.b2Original = const Value.absent(),
+    this.basePhrasing = const Value.absent(),
     this.interferenceType = const Value.absent(),
-    this.roSource = const Value.absent(),
+    this.sourceTransfer = const Value.absent(),
     this.userSaid = const Value.absent(),
-    this.naturalIt = const Value.absent(),
+    this.naturalTarget = const Value.absent(),
     this.note = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     required DateTime stateChangedAt,
     this.lastRelapseAt = const Value.absent(),
-  }) : language = Value(language),
+  }) : trackId = Value(trackId),
        canonical = Value(canonical),
        displayChunk = Value(displayChunk),
        category = Value(category),
@@ -851,18 +2091,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
        stateChangedAt = Value(stateChangedAt);
   static Insertable<LexicalEntry> custom({
     Expression<int>? id,
-    Expression<String>? language,
+    Expression<String>? trackId,
     Expression<String>? canonical,
     Expression<String>? displayChunk,
+    Expression<String>? translation,
+    Expression<String>? pronunciation,
     Expression<String>? category,
     Expression<String>? register,
     Expression<String>? state,
     Expression<bool>? isInterference,
-    Expression<String>? b2Original,
+    Expression<String>? basePhrasing,
     Expression<String>? interferenceType,
-    Expression<String>? roSource,
+    Expression<String>? sourceTransfer,
     Expression<String>? userSaid,
-    Expression<String>? naturalIt,
+    Expression<String>? naturalTarget,
     Expression<String>? note,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -871,18 +2113,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (language != null) 'language': language,
+      if (trackId != null) 'track_id': trackId,
       if (canonical != null) 'canonical': canonical,
       if (displayChunk != null) 'display_chunk': displayChunk,
+      if (translation != null) 'translation': translation,
+      if (pronunciation != null) 'pronunciation': pronunciation,
       if (category != null) 'category': category,
       if (register != null) 'register': register,
       if (state != null) 'state': state,
       if (isInterference != null) 'is_interference': isInterference,
-      if (b2Original != null) 'b2_original': b2Original,
+      if (basePhrasing != null) 'base_phrasing': basePhrasing,
       if (interferenceType != null) 'interference_type': interferenceType,
-      if (roSource != null) 'ro_source': roSource,
+      if (sourceTransfer != null) 'source_transfer': sourceTransfer,
       if (userSaid != null) 'user_said': userSaid,
-      if (naturalIt != null) 'natural_it': naturalIt,
+      if (naturalTarget != null) 'natural_target': naturalTarget,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -893,18 +2137,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
 
   LexicalEntriesCompanion copyWith({
     Value<int>? id,
-    Value<String>? language,
+    Value<String>? trackId,
     Value<String>? canonical,
     Value<String>? displayChunk,
+    Value<String?>? translation,
+    Value<String?>? pronunciation,
     Value<String>? category,
     Value<String>? register,
     Value<String>? state,
     Value<bool>? isInterference,
-    Value<String?>? b2Original,
+    Value<String?>? basePhrasing,
     Value<String?>? interferenceType,
-    Value<String?>? roSource,
+    Value<String?>? sourceTransfer,
     Value<String?>? userSaid,
-    Value<String?>? naturalIt,
+    Value<String?>? naturalTarget,
     Value<String>? note,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -913,18 +2159,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
   }) {
     return LexicalEntriesCompanion(
       id: id ?? this.id,
-      language: language ?? this.language,
+      trackId: trackId ?? this.trackId,
       canonical: canonical ?? this.canonical,
       displayChunk: displayChunk ?? this.displayChunk,
+      translation: translation ?? this.translation,
+      pronunciation: pronunciation ?? this.pronunciation,
       category: category ?? this.category,
       register: register ?? this.register,
       state: state ?? this.state,
       isInterference: isInterference ?? this.isInterference,
-      b2Original: b2Original ?? this.b2Original,
+      basePhrasing: basePhrasing ?? this.basePhrasing,
       interferenceType: interferenceType ?? this.interferenceType,
-      roSource: roSource ?? this.roSource,
+      sourceTransfer: sourceTransfer ?? this.sourceTransfer,
       userSaid: userSaid ?? this.userSaid,
-      naturalIt: naturalIt ?? this.naturalIt,
+      naturalTarget: naturalTarget ?? this.naturalTarget,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -939,14 +2187,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (language.present) {
-      map['language'] = Variable<String>(language.value);
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
     }
     if (canonical.present) {
       map['canonical'] = Variable<String>(canonical.value);
     }
     if (displayChunk.present) {
       map['display_chunk'] = Variable<String>(displayChunk.value);
+    }
+    if (translation.present) {
+      map['translation'] = Variable<String>(translation.value);
+    }
+    if (pronunciation.present) {
+      map['pronunciation'] = Variable<String>(pronunciation.value);
     }
     if (category.present) {
       map['category'] = Variable<String>(category.value);
@@ -960,20 +2214,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
     if (isInterference.present) {
       map['is_interference'] = Variable<bool>(isInterference.value);
     }
-    if (b2Original.present) {
-      map['b2_original'] = Variable<String>(b2Original.value);
+    if (basePhrasing.present) {
+      map['base_phrasing'] = Variable<String>(basePhrasing.value);
     }
     if (interferenceType.present) {
       map['interference_type'] = Variable<String>(interferenceType.value);
     }
-    if (roSource.present) {
-      map['ro_source'] = Variable<String>(roSource.value);
+    if (sourceTransfer.present) {
+      map['source_transfer'] = Variable<String>(sourceTransfer.value);
     }
     if (userSaid.present) {
       map['user_said'] = Variable<String>(userSaid.value);
     }
-    if (naturalIt.present) {
-      map['natural_it'] = Variable<String>(naturalIt.value);
+    if (naturalTarget.present) {
+      map['natural_target'] = Variable<String>(naturalTarget.value);
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
@@ -997,18 +2251,20 @@ class LexicalEntriesCompanion extends UpdateCompanion<LexicalEntry> {
   String toString() {
     return (StringBuffer('LexicalEntriesCompanion(')
           ..write('id: $id, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('canonical: $canonical, ')
           ..write('displayChunk: $displayChunk, ')
+          ..write('translation: $translation, ')
+          ..write('pronunciation: $pronunciation, ')
           ..write('category: $category, ')
           ..write('register: $register, ')
           ..write('state: $state, ')
           ..write('isInterference: $isInterference, ')
-          ..write('b2Original: $b2Original, ')
+          ..write('basePhrasing: $basePhrasing, ')
           ..write('interferenceType: $interferenceType, ')
-          ..write('roSource: $roSource, ')
+          ..write('sourceTransfer: $sourceTransfer, ')
           ..write('userSaid: $userSaid, ')
-          ..write('naturalIt: $naturalIt, ')
+          ..write('naturalTarget: $naturalTarget, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1083,12 +2339,12 @@ class $EntryExamplesTable extends EntryExamples
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sourceBookMeta = const VerificationMeta(
-    'sourceBook',
+  static const VerificationMeta _sourceLabelMeta = const VerificationMeta(
+    'sourceLabel',
   );
   @override
-  late final GeneratedColumn<String> sourceBook = GeneratedColumn<String>(
-    'source_book',
+  late final GeneratedColumn<String> sourceLabel = GeneratedColumn<String>(
+    'source_label',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -1112,7 +2368,7 @@ class $EntryExamplesTable extends EntryExamples
     kind,
     sentence,
     normalizedHash,
-    sourceBook,
+    sourceLabel,
     createdAt,
   ];
   @override
@@ -1165,10 +2421,13 @@ class $EntryExamplesTable extends EntryExamples
     } else if (isInserting) {
       context.missing(_normalizedHashMeta);
     }
-    if (data.containsKey('source_book')) {
+    if (data.containsKey('source_label')) {
       context.handle(
-        _sourceBookMeta,
-        sourceBook.isAcceptableOrUnknown(data['source_book']!, _sourceBookMeta),
+        _sourceLabelMeta,
+        sourceLabel.isAcceptableOrUnknown(
+          data['source_label']!,
+          _sourceLabelMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -1212,9 +2471,9 @@ class $EntryExamplesTable extends EntryExamples
         DriftSqlType.string,
         data['${effectivePrefix}normalized_hash'],
       )!,
-      sourceBook: attachedDatabase.typeMapping.read(
+      sourceLabel: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}source_book'],
+        data['${effectivePrefix}source_label'],
       ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -1235,7 +2494,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
   final String kind;
   final String sentence;
   final String normalizedHash;
-  final String? sourceBook;
+  final String? sourceLabel;
   final DateTime createdAt;
   const EntryExample({
     required this.id,
@@ -1243,7 +2502,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
     required this.kind,
     required this.sentence,
     required this.normalizedHash,
-    this.sourceBook,
+    this.sourceLabel,
     required this.createdAt,
   });
   @override
@@ -1254,8 +2513,8 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
     map['kind'] = Variable<String>(kind);
     map['sentence'] = Variable<String>(sentence);
     map['normalized_hash'] = Variable<String>(normalizedHash);
-    if (!nullToAbsent || sourceBook != null) {
-      map['source_book'] = Variable<String>(sourceBook);
+    if (!nullToAbsent || sourceLabel != null) {
+      map['source_label'] = Variable<String>(sourceLabel);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -1268,9 +2527,9 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
       kind: Value(kind),
       sentence: Value(sentence),
       normalizedHash: Value(normalizedHash),
-      sourceBook: sourceBook == null && nullToAbsent
+      sourceLabel: sourceLabel == null && nullToAbsent
           ? const Value.absent()
-          : Value(sourceBook),
+          : Value(sourceLabel),
       createdAt: Value(createdAt),
     );
   }
@@ -1286,7 +2545,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
       kind: serializer.fromJson<String>(json['kind']),
       sentence: serializer.fromJson<String>(json['sentence']),
       normalizedHash: serializer.fromJson<String>(json['normalizedHash']),
-      sourceBook: serializer.fromJson<String?>(json['sourceBook']),
+      sourceLabel: serializer.fromJson<String?>(json['sourceLabel']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1299,7 +2558,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
       'kind': serializer.toJson<String>(kind),
       'sentence': serializer.toJson<String>(sentence),
       'normalizedHash': serializer.toJson<String>(normalizedHash),
-      'sourceBook': serializer.toJson<String?>(sourceBook),
+      'sourceLabel': serializer.toJson<String?>(sourceLabel),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1310,7 +2569,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
     String? kind,
     String? sentence,
     String? normalizedHash,
-    Value<String?> sourceBook = const Value.absent(),
+    Value<String?> sourceLabel = const Value.absent(),
     DateTime? createdAt,
   }) => EntryExample(
     id: id ?? this.id,
@@ -1318,7 +2577,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
     kind: kind ?? this.kind,
     sentence: sentence ?? this.sentence,
     normalizedHash: normalizedHash ?? this.normalizedHash,
-    sourceBook: sourceBook.present ? sourceBook.value : this.sourceBook,
+    sourceLabel: sourceLabel.present ? sourceLabel.value : this.sourceLabel,
     createdAt: createdAt ?? this.createdAt,
   );
   EntryExample copyWithCompanion(EntryExamplesCompanion data) {
@@ -1330,9 +2589,9 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
       normalizedHash: data.normalizedHash.present
           ? data.normalizedHash.value
           : this.normalizedHash,
-      sourceBook: data.sourceBook.present
-          ? data.sourceBook.value
-          : this.sourceBook,
+      sourceLabel: data.sourceLabel.present
+          ? data.sourceLabel.value
+          : this.sourceLabel,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1345,7 +2604,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
           ..write('kind: $kind, ')
           ..write('sentence: $sentence, ')
           ..write('normalizedHash: $normalizedHash, ')
-          ..write('sourceBook: $sourceBook, ')
+          ..write('sourceLabel: $sourceLabel, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1358,7 +2617,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
     kind,
     sentence,
     normalizedHash,
-    sourceBook,
+    sourceLabel,
     createdAt,
   );
   @override
@@ -1370,7 +2629,7 @@ class EntryExample extends DataClass implements Insertable<EntryExample> {
           other.kind == this.kind &&
           other.sentence == this.sentence &&
           other.normalizedHash == this.normalizedHash &&
-          other.sourceBook == this.sourceBook &&
+          other.sourceLabel == this.sourceLabel &&
           other.createdAt == this.createdAt);
 }
 
@@ -1380,7 +2639,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
   final Value<String> kind;
   final Value<String> sentence;
   final Value<String> normalizedHash;
-  final Value<String?> sourceBook;
+  final Value<String?> sourceLabel;
   final Value<DateTime> createdAt;
   const EntryExamplesCompanion({
     this.id = const Value.absent(),
@@ -1388,7 +2647,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
     this.kind = const Value.absent(),
     this.sentence = const Value.absent(),
     this.normalizedHash = const Value.absent(),
-    this.sourceBook = const Value.absent(),
+    this.sourceLabel = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   EntryExamplesCompanion.insert({
@@ -1397,7 +2656,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
     required String kind,
     required String sentence,
     required String normalizedHash,
-    this.sourceBook = const Value.absent(),
+    this.sourceLabel = const Value.absent(),
     required DateTime createdAt,
   }) : entryId = Value(entryId),
        kind = Value(kind),
@@ -1410,7 +2669,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
     Expression<String>? kind,
     Expression<String>? sentence,
     Expression<String>? normalizedHash,
-    Expression<String>? sourceBook,
+    Expression<String>? sourceLabel,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1419,7 +2678,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
       if (kind != null) 'kind': kind,
       if (sentence != null) 'sentence': sentence,
       if (normalizedHash != null) 'normalized_hash': normalizedHash,
-      if (sourceBook != null) 'source_book': sourceBook,
+      if (sourceLabel != null) 'source_label': sourceLabel,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1430,7 +2689,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
     Value<String>? kind,
     Value<String>? sentence,
     Value<String>? normalizedHash,
-    Value<String?>? sourceBook,
+    Value<String?>? sourceLabel,
     Value<DateTime>? createdAt,
   }) {
     return EntryExamplesCompanion(
@@ -1439,7 +2698,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
       kind: kind ?? this.kind,
       sentence: sentence ?? this.sentence,
       normalizedHash: normalizedHash ?? this.normalizedHash,
-      sourceBook: sourceBook ?? this.sourceBook,
+      sourceLabel: sourceLabel ?? this.sourceLabel,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1462,8 +2721,8 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
     if (normalizedHash.present) {
       map['normalized_hash'] = Variable<String>(normalizedHash.value);
     }
-    if (sourceBook.present) {
-      map['source_book'] = Variable<String>(sourceBook.value);
+    if (sourceLabel.present) {
+      map['source_label'] = Variable<String>(sourceLabel.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -1479,7 +2738,7 @@ class EntryExamplesCompanion extends UpdateCompanion<EntryExample> {
           ..write('kind: $kind, ')
           ..write('sentence: $sentence, ')
           ..write('normalizedHash: $normalizedHash, ')
-          ..write('sourceBook: $sourceBook, ')
+          ..write('sourceLabel: $sourceLabel, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1504,16 +2763,19 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _languageMeta = const VerificationMeta(
-    'language',
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
   );
   @override
-  late final GeneratedColumn<String> language = GeneratedColumn<String>(
-    'language',
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
   );
   static const VerificationMeta _summaryMeta = const VerificationMeta(
     'summary',
@@ -1586,7 +2848,7 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    language,
+    trackId,
     summary,
     importedAt,
     promotionsCount,
@@ -1609,13 +2871,13 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('language')) {
+    if (data.containsKey('track_id')) {
       context.handle(
-        _languageMeta,
-        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_languageMeta);
+      context.missing(_trackIdMeta);
     }
     if (data.containsKey('summary')) {
       context.handle(
@@ -1682,9 +2944,9 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      language: attachedDatabase.typeMapping.read(
+      trackId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}language'],
+        data['${effectivePrefix}track_id'],
       )!,
       summary: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1721,7 +2983,7 @@ class $SessionsTable extends Sessions with TableInfo<$SessionsTable, Session> {
 
 class Session extends DataClass implements Insertable<Session> {
   final int id;
-  final String language;
+  final String trackId;
   final String summary;
   final DateTime importedAt;
   final int promotionsCount;
@@ -1730,7 +2992,7 @@ class Session extends DataClass implements Insertable<Session> {
   final int processedInboxCount;
   const Session({
     required this.id,
-    required this.language,
+    required this.trackId,
     required this.summary,
     required this.importedAt,
     required this.promotionsCount,
@@ -1742,7 +3004,7 @@ class Session extends DataClass implements Insertable<Session> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['language'] = Variable<String>(language);
+    map['track_id'] = Variable<String>(trackId);
     map['summary'] = Variable<String>(summary);
     map['imported_at'] = Variable<DateTime>(importedAt);
     map['promotions_count'] = Variable<int>(promotionsCount);
@@ -1755,7 +3017,7 @@ class Session extends DataClass implements Insertable<Session> {
   SessionsCompanion toCompanion(bool nullToAbsent) {
     return SessionsCompanion(
       id: Value(id),
-      language: Value(language),
+      trackId: Value(trackId),
       summary: Value(summary),
       importedAt: Value(importedAt),
       promotionsCount: Value(promotionsCount),
@@ -1772,7 +3034,7 @@ class Session extends DataClass implements Insertable<Session> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Session(
       id: serializer.fromJson<int>(json['id']),
-      language: serializer.fromJson<String>(json['language']),
+      trackId: serializer.fromJson<String>(json['trackId']),
       summary: serializer.fromJson<String>(json['summary']),
       importedAt: serializer.fromJson<DateTime>(json['importedAt']),
       promotionsCount: serializer.fromJson<int>(json['promotionsCount']),
@@ -1788,7 +3050,7 @@ class Session extends DataClass implements Insertable<Session> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'language': serializer.toJson<String>(language),
+      'trackId': serializer.toJson<String>(trackId),
       'summary': serializer.toJson<String>(summary),
       'importedAt': serializer.toJson<DateTime>(importedAt),
       'promotionsCount': serializer.toJson<int>(promotionsCount),
@@ -1800,7 +3062,7 @@ class Session extends DataClass implements Insertable<Session> {
 
   Session copyWith({
     int? id,
-    String? language,
+    String? trackId,
     String? summary,
     DateTime? importedAt,
     int? promotionsCount,
@@ -1809,7 +3071,7 @@ class Session extends DataClass implements Insertable<Session> {
     int? processedInboxCount,
   }) => Session(
     id: id ?? this.id,
-    language: language ?? this.language,
+    trackId: trackId ?? this.trackId,
     summary: summary ?? this.summary,
     importedAt: importedAt ?? this.importedAt,
     promotionsCount: promotionsCount ?? this.promotionsCount,
@@ -1820,7 +3082,7 @@ class Session extends DataClass implements Insertable<Session> {
   Session copyWithCompanion(SessionsCompanion data) {
     return Session(
       id: data.id.present ? data.id.value : this.id,
-      language: data.language.present ? data.language.value : this.language,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
       summary: data.summary.present ? data.summary.value : this.summary,
       importedAt: data.importedAt.present
           ? data.importedAt.value
@@ -1844,7 +3106,7 @@ class Session extends DataClass implements Insertable<Session> {
   String toString() {
     return (StringBuffer('Session(')
           ..write('id: $id, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('summary: $summary, ')
           ..write('importedAt: $importedAt, ')
           ..write('promotionsCount: $promotionsCount, ')
@@ -1858,7 +3120,7 @@ class Session extends DataClass implements Insertable<Session> {
   @override
   int get hashCode => Object.hash(
     id,
-    language,
+    trackId,
     summary,
     importedAt,
     promotionsCount,
@@ -1871,7 +3133,7 @@ class Session extends DataClass implements Insertable<Session> {
       identical(this, other) ||
       (other is Session &&
           other.id == this.id &&
-          other.language == this.language &&
+          other.trackId == this.trackId &&
           other.summary == this.summary &&
           other.importedAt == this.importedAt &&
           other.promotionsCount == this.promotionsCount &&
@@ -1882,7 +3144,7 @@ class Session extends DataClass implements Insertable<Session> {
 
 class SessionsCompanion extends UpdateCompanion<Session> {
   final Value<int> id;
-  final Value<String> language;
+  final Value<String> trackId;
   final Value<String> summary;
   final Value<DateTime> importedAt;
   final Value<int> promotionsCount;
@@ -1891,7 +3153,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   final Value<int> processedInboxCount;
   const SessionsCompanion({
     this.id = const Value.absent(),
-    this.language = const Value.absent(),
+    this.trackId = const Value.absent(),
     this.summary = const Value.absent(),
     this.importedAt = const Value.absent(),
     this.promotionsCount = const Value.absent(),
@@ -1901,19 +3163,19 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   });
   SessionsCompanion.insert({
     this.id = const Value.absent(),
-    required String language,
+    required String trackId,
     required String summary,
     required DateTime importedAt,
     this.promotionsCount = const Value.absent(),
     this.newItemsCount = const Value.absent(),
     this.interferencesCount = const Value.absent(),
     this.processedInboxCount = const Value.absent(),
-  }) : language = Value(language),
+  }) : trackId = Value(trackId),
        summary = Value(summary),
        importedAt = Value(importedAt);
   static Insertable<Session> custom({
     Expression<int>? id,
-    Expression<String>? language,
+    Expression<String>? trackId,
     Expression<String>? summary,
     Expression<DateTime>? importedAt,
     Expression<int>? promotionsCount,
@@ -1923,7 +3185,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (language != null) 'language': language,
+      if (trackId != null) 'track_id': trackId,
       if (summary != null) 'summary': summary,
       if (importedAt != null) 'imported_at': importedAt,
       if (promotionsCount != null) 'promotions_count': promotionsCount,
@@ -1936,7 +3198,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
 
   SessionsCompanion copyWith({
     Value<int>? id,
-    Value<String>? language,
+    Value<String>? trackId,
     Value<String>? summary,
     Value<DateTime>? importedAt,
     Value<int>? promotionsCount,
@@ -1946,7 +3208,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   }) {
     return SessionsCompanion(
       id: id ?? this.id,
-      language: language ?? this.language,
+      trackId: trackId ?? this.trackId,
       summary: summary ?? this.summary,
       importedAt: importedAt ?? this.importedAt,
       promotionsCount: promotionsCount ?? this.promotionsCount,
@@ -1962,8 +3224,8 @@ class SessionsCompanion extends UpdateCompanion<Session> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (language.present) {
-      map['language'] = Variable<String>(language.value);
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
     }
     if (summary.present) {
       map['summary'] = Variable<String>(summary.value);
@@ -1990,7 +3252,7 @@ class SessionsCompanion extends UpdateCompanion<Session> {
   String toString() {
     return (StringBuffer('SessionsCompanion(')
           ..write('id: $id, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('summary: $summary, ')
           ..write('importedAt: $importedAt, ')
           ..write('promotionsCount: $promotionsCount, ')
@@ -2495,16 +3757,19 @@ class $FsrsCardsTable extends FsrsCards
       'REFERENCES lexical_entries (id) ON DELETE CASCADE',
     ),
   );
-  static const VerificationMeta _languageMeta = const VerificationMeta(
-    'language',
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
   );
   @override
-  late final GeneratedColumn<String> language = GeneratedColumn<String>(
-    'language',
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
   );
   static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
   @override
@@ -2544,7 +3809,7 @@ class $FsrsCardsTable extends FsrsCards
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('sage'),
+    defaultValue: const Constant('neutral'),
   );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
@@ -2640,7 +3905,7 @@ class $FsrsCardsTable extends FsrsCards
   List<GeneratedColumn> get $columns => [
     id,
     entryId,
-    language,
+    trackId,
     prompt,
     answer,
     hint,
@@ -2677,13 +3942,13 @@ class $FsrsCardsTable extends FsrsCards
     } else if (isInserting) {
       context.missing(_entryIdMeta);
     }
-    if (data.containsKey('language')) {
+    if (data.containsKey('track_id')) {
       context.handle(
-        _languageMeta,
-        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_languageMeta);
+      context.missing(_trackIdMeta);
     }
     if (data.containsKey('prompt')) {
       context.handle(
@@ -2786,9 +4051,9 @@ class $FsrsCardsTable extends FsrsCards
         DriftSqlType.int,
         data['${effectivePrefix}entry_id'],
       )!,
-      language: attachedDatabase.typeMapping.read(
+      trackId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}language'],
+        data['${effectivePrefix}track_id'],
       )!,
       prompt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2850,7 +4115,7 @@ class $FsrsCardsTable extends FsrsCards
 class FsrsCard extends DataClass implements Insertable<FsrsCard> {
   final int id;
   final int entryId;
-  final String language;
+  final String trackId;
   final String prompt;
   final String answer;
   final String hint;
@@ -2866,7 +4131,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
   const FsrsCard({
     required this.id,
     required this.entryId,
-    required this.language,
+    required this.trackId,
     required this.prompt,
     required this.answer,
     required this.hint,
@@ -2885,7 +4150,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['entry_id'] = Variable<int>(entryId);
-    map['language'] = Variable<String>(language);
+    map['track_id'] = Variable<String>(trackId);
     map['prompt'] = Variable<String>(prompt);
     map['answer'] = Variable<String>(answer);
     map['hint'] = Variable<String>(hint);
@@ -2913,7 +4178,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
     return FsrsCardsCompanion(
       id: Value(id),
       entryId: Value(entryId),
-      language: Value(language),
+      trackId: Value(trackId),
       prompt: Value(prompt),
       answer: Value(answer),
       hint: Value(hint),
@@ -2943,7 +4208,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
     return FsrsCard(
       id: serializer.fromJson<int>(json['id']),
       entryId: serializer.fromJson<int>(json['entryId']),
-      language: serializer.fromJson<String>(json['language']),
+      trackId: serializer.fromJson<String>(json['trackId']),
       prompt: serializer.fromJson<String>(json['prompt']),
       answer: serializer.fromJson<String>(json['answer']),
       hint: serializer.fromJson<String>(json['hint']),
@@ -2964,7 +4229,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'entryId': serializer.toJson<int>(entryId),
-      'language': serializer.toJson<String>(language),
+      'trackId': serializer.toJson<String>(trackId),
       'prompt': serializer.toJson<String>(prompt),
       'answer': serializer.toJson<String>(answer),
       'hint': serializer.toJson<String>(hint),
@@ -2983,7 +4248,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
   FsrsCard copyWith({
     int? id,
     int? entryId,
-    String? language,
+    String? trackId,
     String? prompt,
     String? answer,
     String? hint,
@@ -2999,7 +4264,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
   }) => FsrsCard(
     id: id ?? this.id,
     entryId: entryId ?? this.entryId,
-    language: language ?? this.language,
+    trackId: trackId ?? this.trackId,
     prompt: prompt ?? this.prompt,
     answer: answer ?? this.answer,
     hint: hint ?? this.hint,
@@ -3017,7 +4282,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
     return FsrsCard(
       id: data.id.present ? data.id.value : this.id,
       entryId: data.entryId.present ? data.entryId.value : this.entryId,
-      language: data.language.present ? data.language.value : this.language,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
       prompt: data.prompt.present ? data.prompt.value : this.prompt,
       answer: data.answer.present ? data.answer.value : this.answer,
       hint: data.hint.present ? data.hint.value : this.hint,
@@ -3046,7 +4311,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
     return (StringBuffer('FsrsCard(')
           ..write('id: $id, ')
           ..write('entryId: $entryId, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('prompt: $prompt, ')
           ..write('answer: $answer, ')
           ..write('hint: $hint, ')
@@ -3067,7 +4332,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
   int get hashCode => Object.hash(
     id,
     entryId,
-    language,
+    trackId,
     prompt,
     answer,
     hint,
@@ -3087,7 +4352,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
       (other is FsrsCard &&
           other.id == this.id &&
           other.entryId == this.entryId &&
-          other.language == this.language &&
+          other.trackId == this.trackId &&
           other.prompt == this.prompt &&
           other.answer == this.answer &&
           other.hint == this.hint &&
@@ -3105,7 +4370,7 @@ class FsrsCard extends DataClass implements Insertable<FsrsCard> {
 class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
   final Value<int> id;
   final Value<int> entryId;
-  final Value<String> language;
+  final Value<String> trackId;
   final Value<String> prompt;
   final Value<String> answer;
   final Value<String> hint;
@@ -3121,7 +4386,7 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
   const FsrsCardsCompanion({
     this.id = const Value.absent(),
     this.entryId = const Value.absent(),
-    this.language = const Value.absent(),
+    this.trackId = const Value.absent(),
     this.prompt = const Value.absent(),
     this.answer = const Value.absent(),
     this.hint = const Value.absent(),
@@ -3138,7 +4403,7 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
   FsrsCardsCompanion.insert({
     this.id = const Value.absent(),
     required int entryId,
-    required String language,
+    required String trackId,
     required String prompt,
     required String answer,
     this.hint = const Value.absent(),
@@ -3152,14 +4417,14 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
     this.lastReviewAt = const Value.absent(),
     this.reviewCount = const Value.absent(),
   }) : entryId = Value(entryId),
-       language = Value(language),
+       trackId = Value(trackId),
        prompt = Value(prompt),
        answer = Value(answer),
        dueAt = Value(dueAt);
   static Insertable<FsrsCard> custom({
     Expression<int>? id,
     Expression<int>? entryId,
-    Expression<String>? language,
+    Expression<String>? trackId,
     Expression<String>? prompt,
     Expression<String>? answer,
     Expression<String>? hint,
@@ -3176,7 +4441,7 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (entryId != null) 'entry_id': entryId,
-      if (language != null) 'language': language,
+      if (trackId != null) 'track_id': trackId,
       if (prompt != null) 'prompt': prompt,
       if (answer != null) 'answer': answer,
       if (hint != null) 'hint': hint,
@@ -3195,7 +4460,7 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
   FsrsCardsCompanion copyWith({
     Value<int>? id,
     Value<int>? entryId,
-    Value<String>? language,
+    Value<String>? trackId,
     Value<String>? prompt,
     Value<String>? answer,
     Value<String>? hint,
@@ -3212,7 +4477,7 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
     return FsrsCardsCompanion(
       id: id ?? this.id,
       entryId: entryId ?? this.entryId,
-      language: language ?? this.language,
+      trackId: trackId ?? this.trackId,
       prompt: prompt ?? this.prompt,
       answer: answer ?? this.answer,
       hint: hint ?? this.hint,
@@ -3237,8 +4502,8 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
     if (entryId.present) {
       map['entry_id'] = Variable<int>(entryId.value);
     }
-    if (language.present) {
-      map['language'] = Variable<String>(language.value);
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
     }
     if (prompt.present) {
       map['prompt'] = Variable<String>(prompt.value);
@@ -3284,7 +4549,7 @@ class FsrsCardsCompanion extends UpdateCompanion<FsrsCard> {
     return (StringBuffer('FsrsCardsCompanion(')
           ..write('id: $id, ')
           ..write('entryId: $entryId, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('prompt: $prompt, ')
           ..write('answer: $answer, ')
           ..write('hint: $hint, ')
@@ -3347,16 +4612,19 @@ class $FsrsReviewLogsTable extends FsrsReviewLogs
       'REFERENCES lexical_entries (id) ON DELETE CASCADE',
     ),
   );
-  static const VerificationMeta _languageMeta = const VerificationMeta(
-    'language',
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
   );
   @override
-  late final GeneratedColumn<String> language = GeneratedColumn<String>(
-    'language',
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
   );
   static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
   @override
@@ -3416,7 +4684,7 @@ class $FsrsReviewLogsTable extends FsrsReviewLogs
     id,
     cardId,
     entryId,
-    language,
+    trackId,
     rating,
     reviewAt,
     stateBefore,
@@ -3454,13 +4722,13 @@ class $FsrsReviewLogsTable extends FsrsReviewLogs
     } else if (isInserting) {
       context.missing(_entryIdMeta);
     }
-    if (data.containsKey('language')) {
+    if (data.containsKey('track_id')) {
       context.handle(
-        _languageMeta,
-        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_languageMeta);
+      context.missing(_trackIdMeta);
     }
     if (data.containsKey('rating')) {
       context.handle(
@@ -3528,9 +4796,9 @@ class $FsrsReviewLogsTable extends FsrsReviewLogs
         DriftSqlType.int,
         data['${effectivePrefix}entry_id'],
       )!,
-      language: attachedDatabase.typeMapping.read(
+      trackId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}language'],
+        data['${effectivePrefix}track_id'],
       )!,
       rating: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -3565,7 +4833,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
   final int id;
   final int cardId;
   final int entryId;
-  final String language;
+  final String trackId;
   final int rating;
   final DateTime reviewAt;
   final int stateBefore;
@@ -3575,7 +4843,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
     required this.id,
     required this.cardId,
     required this.entryId,
-    required this.language,
+    required this.trackId,
     required this.rating,
     required this.reviewAt,
     required this.stateBefore,
@@ -3588,7 +4856,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
     map['id'] = Variable<int>(id);
     map['card_id'] = Variable<int>(cardId);
     map['entry_id'] = Variable<int>(entryId);
-    map['language'] = Variable<String>(language);
+    map['track_id'] = Variable<String>(trackId);
     map['rating'] = Variable<int>(rating);
     map['review_at'] = Variable<DateTime>(reviewAt);
     map['state_before'] = Variable<int>(stateBefore);
@@ -3606,7 +4874,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
       id: Value(id),
       cardId: Value(cardId),
       entryId: Value(entryId),
-      language: Value(language),
+      trackId: Value(trackId),
       rating: Value(rating),
       reviewAt: Value(reviewAt),
       stateBefore: Value(stateBefore),
@@ -3628,7 +4896,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
       id: serializer.fromJson<int>(json['id']),
       cardId: serializer.fromJson<int>(json['cardId']),
       entryId: serializer.fromJson<int>(json['entryId']),
-      language: serializer.fromJson<String>(json['language']),
+      trackId: serializer.fromJson<String>(json['trackId']),
       rating: serializer.fromJson<int>(json['rating']),
       reviewAt: serializer.fromJson<DateTime>(json['reviewAt']),
       stateBefore: serializer.fromJson<int>(json['stateBefore']),
@@ -3643,7 +4911,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
       'id': serializer.toJson<int>(id),
       'cardId': serializer.toJson<int>(cardId),
       'entryId': serializer.toJson<int>(entryId),
-      'language': serializer.toJson<String>(language),
+      'trackId': serializer.toJson<String>(trackId),
       'rating': serializer.toJson<int>(rating),
       'reviewAt': serializer.toJson<DateTime>(reviewAt),
       'stateBefore': serializer.toJson<int>(stateBefore),
@@ -3656,7 +4924,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
     int? id,
     int? cardId,
     int? entryId,
-    String? language,
+    String? trackId,
     int? rating,
     DateTime? reviewAt,
     int? stateBefore,
@@ -3666,7 +4934,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
     id: id ?? this.id,
     cardId: cardId ?? this.cardId,
     entryId: entryId ?? this.entryId,
-    language: language ?? this.language,
+    trackId: trackId ?? this.trackId,
     rating: rating ?? this.rating,
     reviewAt: reviewAt ?? this.reviewAt,
     stateBefore: stateBefore ?? this.stateBefore,
@@ -3682,7 +4950,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
       id: data.id.present ? data.id.value : this.id,
       cardId: data.cardId.present ? data.cardId.value : this.cardId,
       entryId: data.entryId.present ? data.entryId.value : this.entryId,
-      language: data.language.present ? data.language.value : this.language,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
       rating: data.rating.present ? data.rating.value : this.rating,
       reviewAt: data.reviewAt.present ? data.reviewAt.value : this.reviewAt,
       stateBefore: data.stateBefore.present
@@ -3703,7 +4971,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
           ..write('id: $id, ')
           ..write('cardId: $cardId, ')
           ..write('entryId: $entryId, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('rating: $rating, ')
           ..write('reviewAt: $reviewAt, ')
           ..write('stateBefore: $stateBefore, ')
@@ -3718,7 +4986,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
     id,
     cardId,
     entryId,
-    language,
+    trackId,
     rating,
     reviewAt,
     stateBefore,
@@ -3732,7 +5000,7 @@ class FsrsReviewLog extends DataClass implements Insertable<FsrsReviewLog> {
           other.id == this.id &&
           other.cardId == this.cardId &&
           other.entryId == this.entryId &&
-          other.language == this.language &&
+          other.trackId == this.trackId &&
           other.rating == this.rating &&
           other.reviewAt == this.reviewAt &&
           other.stateBefore == this.stateBefore &&
@@ -3744,7 +5012,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
   final Value<int> id;
   final Value<int> cardId;
   final Value<int> entryId;
-  final Value<String> language;
+  final Value<String> trackId;
   final Value<int> rating;
   final Value<DateTime> reviewAt;
   final Value<int> stateBefore;
@@ -3754,7 +5022,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
     this.id = const Value.absent(),
     this.cardId = const Value.absent(),
     this.entryId = const Value.absent(),
-    this.language = const Value.absent(),
+    this.trackId = const Value.absent(),
     this.rating = const Value.absent(),
     this.reviewAt = const Value.absent(),
     this.stateBefore = const Value.absent(),
@@ -3765,7 +5033,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
     this.id = const Value.absent(),
     required int cardId,
     required int entryId,
-    required String language,
+    required String trackId,
     required int rating,
     required DateTime reviewAt,
     required int stateBefore,
@@ -3773,7 +5041,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
     this.difficultyAfter = const Value.absent(),
   }) : cardId = Value(cardId),
        entryId = Value(entryId),
-       language = Value(language),
+       trackId = Value(trackId),
        rating = Value(rating),
        reviewAt = Value(reviewAt),
        stateBefore = Value(stateBefore);
@@ -3781,7 +5049,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
     Expression<int>? id,
     Expression<int>? cardId,
     Expression<int>? entryId,
-    Expression<String>? language,
+    Expression<String>? trackId,
     Expression<int>? rating,
     Expression<DateTime>? reviewAt,
     Expression<int>? stateBefore,
@@ -3792,7 +5060,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
       if (id != null) 'id': id,
       if (cardId != null) 'card_id': cardId,
       if (entryId != null) 'entry_id': entryId,
-      if (language != null) 'language': language,
+      if (trackId != null) 'track_id': trackId,
       if (rating != null) 'rating': rating,
       if (reviewAt != null) 'review_at': reviewAt,
       if (stateBefore != null) 'state_before': stateBefore,
@@ -3805,7 +5073,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
     Value<int>? id,
     Value<int>? cardId,
     Value<int>? entryId,
-    Value<String>? language,
+    Value<String>? trackId,
     Value<int>? rating,
     Value<DateTime>? reviewAt,
     Value<int>? stateBefore,
@@ -3816,7 +5084,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
       id: id ?? this.id,
       cardId: cardId ?? this.cardId,
       entryId: entryId ?? this.entryId,
-      language: language ?? this.language,
+      trackId: trackId ?? this.trackId,
       rating: rating ?? this.rating,
       reviewAt: reviewAt ?? this.reviewAt,
       stateBefore: stateBefore ?? this.stateBefore,
@@ -3837,8 +5105,8 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
     if (entryId.present) {
       map['entry_id'] = Variable<int>(entryId.value);
     }
-    if (language.present) {
-      map['language'] = Variable<String>(language.value);
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
     }
     if (rating.present) {
       map['rating'] = Variable<int>(rating.value);
@@ -3864,7 +5132,7 @@ class FsrsReviewLogsCompanion extends UpdateCompanion<FsrsReviewLog> {
           ..write('id: $id, ')
           ..write('cardId: $cardId, ')
           ..write('entryId: $entryId, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('rating: $rating, ')
           ..write('reviewAt: $reviewAt, ')
           ..write('stateBefore: $stateBefore, ')
@@ -3890,16 +5158,19 @@ class $InboxItemsTable extends InboxItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _languageMeta = const VerificationMeta(
-    'language',
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
   );
   @override
-  late final GeneratedColumn<String> language = GeneratedColumn<String>(
-    'language',
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
   );
   static const VerificationMeta _textContentMeta = const VerificationMeta(
     'textContent',
@@ -3923,24 +5194,24 @@ class $InboxItemsTable extends InboxItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _bookTitleMeta = const VerificationMeta(
-    'bookTitle',
+  static const VerificationMeta _sourceTitleMeta = const VerificationMeta(
+    'sourceTitle',
   );
   @override
-  late final GeneratedColumn<String> bookTitle = GeneratedColumn<String>(
-    'book_title',
+  late final GeneratedColumn<String> sourceTitle = GeneratedColumn<String>(
+    'source_title',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('Shared Capture'),
+    defaultValue: const Constant('Quick Capture'),
   );
-  static const VerificationMeta _chapterMeta = const VerificationMeta(
-    'chapter',
+  static const VerificationMeta _sectionMeta = const VerificationMeta(
+    'section',
   );
   @override
-  late final GeneratedColumn<String> chapter = GeneratedColumn<String>(
-    'chapter',
+  late final GeneratedColumn<String> section = GeneratedColumn<String>(
+    'section',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -4041,11 +5312,11 @@ class $InboxItemsTable extends InboxItems
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    language,
+    trackId,
     textContent,
     normalizedHash,
-    bookTitle,
-    chapter,
+    sourceTitle,
+    section,
     cfi,
     rawColor,
     intent,
@@ -4072,13 +5343,13 @@ class $InboxItemsTable extends InboxItems
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('language')) {
+    if (data.containsKey('track_id')) {
       context.handle(
-        _languageMeta,
-        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_languageMeta);
+      context.missing(_trackIdMeta);
     }
     if (data.containsKey('text')) {
       context.handle(
@@ -4099,16 +5370,19 @@ class $InboxItemsTable extends InboxItems
     } else if (isInserting) {
       context.missing(_normalizedHashMeta);
     }
-    if (data.containsKey('book_title')) {
+    if (data.containsKey('source_title')) {
       context.handle(
-        _bookTitleMeta,
-        bookTitle.isAcceptableOrUnknown(data['book_title']!, _bookTitleMeta),
+        _sourceTitleMeta,
+        sourceTitle.isAcceptableOrUnknown(
+          data['source_title']!,
+          _sourceTitleMeta,
+        ),
       );
     }
-    if (data.containsKey('chapter')) {
+    if (data.containsKey('section')) {
       context.handle(
-        _chapterMeta,
-        chapter.isAcceptableOrUnknown(data['chapter']!, _chapterMeta),
+        _sectionMeta,
+        section.isAcceptableOrUnknown(data['section']!, _sectionMeta),
       );
     }
     if (data.containsKey('cfi')) {
@@ -4184,9 +5458,9 @@ class $InboxItemsTable extends InboxItems
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      language: attachedDatabase.typeMapping.read(
+      trackId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}language'],
+        data['${effectivePrefix}track_id'],
       )!,
       textContent: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -4196,13 +5470,13 @@ class $InboxItemsTable extends InboxItems
         DriftSqlType.string,
         data['${effectivePrefix}normalized_hash'],
       )!,
-      bookTitle: attachedDatabase.typeMapping.read(
+      sourceTitle: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}book_title'],
+        data['${effectivePrefix}source_title'],
       )!,
-      chapter: attachedDatabase.typeMapping.read(
+      section: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}chapter'],
+        data['${effectivePrefix}section'],
       ),
       cfi: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -4247,11 +5521,11 @@ class $InboxItemsTable extends InboxItems
 
 class InboxItem extends DataClass implements Insertable<InboxItem> {
   final String id;
-  final String language;
+  final String trackId;
   final String textContent;
   final String normalizedHash;
-  final String bookTitle;
-  final String? chapter;
+  final String sourceTitle;
+  final String? section;
   final String? cfi;
   final String? rawColor;
   final String intent;
@@ -4262,11 +5536,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
   final DateTime createdAt;
   const InboxItem({
     required this.id,
-    required this.language,
+    required this.trackId,
     required this.textContent,
     required this.normalizedHash,
-    required this.bookTitle,
-    this.chapter,
+    required this.sourceTitle,
+    this.section,
     this.cfi,
     this.rawColor,
     required this.intent,
@@ -4280,12 +5554,12 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['language'] = Variable<String>(language);
+    map['track_id'] = Variable<String>(trackId);
     map['text'] = Variable<String>(textContent);
     map['normalized_hash'] = Variable<String>(normalizedHash);
-    map['book_title'] = Variable<String>(bookTitle);
-    if (!nullToAbsent || chapter != null) {
-      map['chapter'] = Variable<String>(chapter);
+    map['source_title'] = Variable<String>(sourceTitle);
+    if (!nullToAbsent || section != null) {
+      map['section'] = Variable<String>(section);
     }
     if (!nullToAbsent || cfi != null) {
       map['cfi'] = Variable<String>(cfi);
@@ -4307,13 +5581,13 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
   InboxItemsCompanion toCompanion(bool nullToAbsent) {
     return InboxItemsCompanion(
       id: Value(id),
-      language: Value(language),
+      trackId: Value(trackId),
       textContent: Value(textContent),
       normalizedHash: Value(normalizedHash),
-      bookTitle: Value(bookTitle),
-      chapter: chapter == null && nullToAbsent
+      sourceTitle: Value(sourceTitle),
+      section: section == null && nullToAbsent
           ? const Value.absent()
-          : Value(chapter),
+          : Value(section),
       cfi: cfi == null && nullToAbsent ? const Value.absent() : Value(cfi),
       rawColor: rawColor == null && nullToAbsent
           ? const Value.absent()
@@ -4336,11 +5610,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return InboxItem(
       id: serializer.fromJson<String>(json['id']),
-      language: serializer.fromJson<String>(json['language']),
+      trackId: serializer.fromJson<String>(json['trackId']),
       textContent: serializer.fromJson<String>(json['textContent']),
       normalizedHash: serializer.fromJson<String>(json['normalizedHash']),
-      bookTitle: serializer.fromJson<String>(json['bookTitle']),
-      chapter: serializer.fromJson<String?>(json['chapter']),
+      sourceTitle: serializer.fromJson<String>(json['sourceTitle']),
+      section: serializer.fromJson<String?>(json['section']),
       cfi: serializer.fromJson<String?>(json['cfi']),
       rawColor: serializer.fromJson<String?>(json['rawColor']),
       intent: serializer.fromJson<String>(json['intent']),
@@ -4356,11 +5630,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'language': serializer.toJson<String>(language),
+      'trackId': serializer.toJson<String>(trackId),
       'textContent': serializer.toJson<String>(textContent),
       'normalizedHash': serializer.toJson<String>(normalizedHash),
-      'bookTitle': serializer.toJson<String>(bookTitle),
-      'chapter': serializer.toJson<String?>(chapter),
+      'sourceTitle': serializer.toJson<String>(sourceTitle),
+      'section': serializer.toJson<String?>(section),
       'cfi': serializer.toJson<String?>(cfi),
       'rawColor': serializer.toJson<String?>(rawColor),
       'intent': serializer.toJson<String>(intent),
@@ -4374,11 +5648,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
 
   InboxItem copyWith({
     String? id,
-    String? language,
+    String? trackId,
     String? textContent,
     String? normalizedHash,
-    String? bookTitle,
-    Value<String?> chapter = const Value.absent(),
+    String? sourceTitle,
+    Value<String?> section = const Value.absent(),
     Value<String?> cfi = const Value.absent(),
     Value<String?> rawColor = const Value.absent(),
     String? intent,
@@ -4389,11 +5663,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
     DateTime? createdAt,
   }) => InboxItem(
     id: id ?? this.id,
-    language: language ?? this.language,
+    trackId: trackId ?? this.trackId,
     textContent: textContent ?? this.textContent,
     normalizedHash: normalizedHash ?? this.normalizedHash,
-    bookTitle: bookTitle ?? this.bookTitle,
-    chapter: chapter.present ? chapter.value : this.chapter,
+    sourceTitle: sourceTitle ?? this.sourceTitle,
+    section: section.present ? section.value : this.section,
     cfi: cfi.present ? cfi.value : this.cfi,
     rawColor: rawColor.present ? rawColor.value : this.rawColor,
     intent: intent ?? this.intent,
@@ -4406,15 +5680,17 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
   InboxItem copyWithCompanion(InboxItemsCompanion data) {
     return InboxItem(
       id: data.id.present ? data.id.value : this.id,
-      language: data.language.present ? data.language.value : this.language,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
       textContent: data.textContent.present
           ? data.textContent.value
           : this.textContent,
       normalizedHash: data.normalizedHash.present
           ? data.normalizedHash.value
           : this.normalizedHash,
-      bookTitle: data.bookTitle.present ? data.bookTitle.value : this.bookTitle,
-      chapter: data.chapter.present ? data.chapter.value : this.chapter,
+      sourceTitle: data.sourceTitle.present
+          ? data.sourceTitle.value
+          : this.sourceTitle,
+      section: data.section.present ? data.section.value : this.section,
       cfi: data.cfi.present ? data.cfi.value : this.cfi,
       rawColor: data.rawColor.present ? data.rawColor.value : this.rawColor,
       intent: data.intent.present ? data.intent.value : this.intent,
@@ -4438,11 +5714,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
   String toString() {
     return (StringBuffer('InboxItem(')
           ..write('id: $id, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('textContent: $textContent, ')
           ..write('normalizedHash: $normalizedHash, ')
-          ..write('bookTitle: $bookTitle, ')
-          ..write('chapter: $chapter, ')
+          ..write('sourceTitle: $sourceTitle, ')
+          ..write('section: $section, ')
           ..write('cfi: $cfi, ')
           ..write('rawColor: $rawColor, ')
           ..write('intent: $intent, ')
@@ -4458,11 +5734,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
   @override
   int get hashCode => Object.hash(
     id,
-    language,
+    trackId,
     textContent,
     normalizedHash,
-    bookTitle,
-    chapter,
+    sourceTitle,
+    section,
     cfi,
     rawColor,
     intent,
@@ -4477,11 +5753,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
       identical(this, other) ||
       (other is InboxItem &&
           other.id == this.id &&
-          other.language == this.language &&
+          other.trackId == this.trackId &&
           other.textContent == this.textContent &&
           other.normalizedHash == this.normalizedHash &&
-          other.bookTitle == this.bookTitle &&
-          other.chapter == this.chapter &&
+          other.sourceTitle == this.sourceTitle &&
+          other.section == this.section &&
           other.cfi == this.cfi &&
           other.rawColor == this.rawColor &&
           other.intent == this.intent &&
@@ -4494,11 +5770,11 @@ class InboxItem extends DataClass implements Insertable<InboxItem> {
 
 class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
   final Value<String> id;
-  final Value<String> language;
+  final Value<String> trackId;
   final Value<String> textContent;
   final Value<String> normalizedHash;
-  final Value<String> bookTitle;
-  final Value<String?> chapter;
+  final Value<String> sourceTitle;
+  final Value<String?> section;
   final Value<String?> cfi;
   final Value<String?> rawColor;
   final Value<String> intent;
@@ -4510,11 +5786,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
   final Value<int> rowid;
   const InboxItemsCompanion({
     this.id = const Value.absent(),
-    this.language = const Value.absent(),
+    this.trackId = const Value.absent(),
     this.textContent = const Value.absent(),
     this.normalizedHash = const Value.absent(),
-    this.bookTitle = const Value.absent(),
-    this.chapter = const Value.absent(),
+    this.sourceTitle = const Value.absent(),
+    this.section = const Value.absent(),
     this.cfi = const Value.absent(),
     this.rawColor = const Value.absent(),
     this.intent = const Value.absent(),
@@ -4527,11 +5803,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
   });
   InboxItemsCompanion.insert({
     required String id,
-    required String language,
+    required String trackId,
     required String textContent,
     required String normalizedHash,
-    this.bookTitle = const Value.absent(),
-    this.chapter = const Value.absent(),
+    this.sourceTitle = const Value.absent(),
+    this.section = const Value.absent(),
     this.cfi = const Value.absent(),
     this.rawColor = const Value.absent(),
     required String intent,
@@ -4542,7 +5818,7 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       language = Value(language),
+       trackId = Value(trackId),
        textContent = Value(textContent),
        normalizedHash = Value(normalizedHash),
        intent = Value(intent),
@@ -4550,11 +5826,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
        createdAt = Value(createdAt);
   static Insertable<InboxItem> custom({
     Expression<String>? id,
-    Expression<String>? language,
+    Expression<String>? trackId,
     Expression<String>? textContent,
     Expression<String>? normalizedHash,
-    Expression<String>? bookTitle,
-    Expression<String>? chapter,
+    Expression<String>? sourceTitle,
+    Expression<String>? section,
     Expression<String>? cfi,
     Expression<String>? rawColor,
     Expression<String>? intent,
@@ -4567,11 +5843,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (language != null) 'language': language,
+      if (trackId != null) 'track_id': trackId,
       if (textContent != null) 'text': textContent,
       if (normalizedHash != null) 'normalized_hash': normalizedHash,
-      if (bookTitle != null) 'book_title': bookTitle,
-      if (chapter != null) 'chapter': chapter,
+      if (sourceTitle != null) 'source_title': sourceTitle,
+      if (section != null) 'section': section,
       if (cfi != null) 'cfi': cfi,
       if (rawColor != null) 'raw_color': rawColor,
       if (intent != null) 'intent': intent,
@@ -4586,11 +5862,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
 
   InboxItemsCompanion copyWith({
     Value<String>? id,
-    Value<String>? language,
+    Value<String>? trackId,
     Value<String>? textContent,
     Value<String>? normalizedHash,
-    Value<String>? bookTitle,
-    Value<String?>? chapter,
+    Value<String>? sourceTitle,
+    Value<String?>? section,
     Value<String?>? cfi,
     Value<String?>? rawColor,
     Value<String>? intent,
@@ -4603,11 +5879,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
   }) {
     return InboxItemsCompanion(
       id: id ?? this.id,
-      language: language ?? this.language,
+      trackId: trackId ?? this.trackId,
       textContent: textContent ?? this.textContent,
       normalizedHash: normalizedHash ?? this.normalizedHash,
-      bookTitle: bookTitle ?? this.bookTitle,
-      chapter: chapter ?? this.chapter,
+      sourceTitle: sourceTitle ?? this.sourceTitle,
+      section: section ?? this.section,
       cfi: cfi ?? this.cfi,
       rawColor: rawColor ?? this.rawColor,
       intent: intent ?? this.intent,
@@ -4626,8 +5902,8 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (language.present) {
-      map['language'] = Variable<String>(language.value);
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
     }
     if (textContent.present) {
       map['text'] = Variable<String>(textContent.value);
@@ -4635,11 +5911,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
     if (normalizedHash.present) {
       map['normalized_hash'] = Variable<String>(normalizedHash.value);
     }
-    if (bookTitle.present) {
-      map['book_title'] = Variable<String>(bookTitle.value);
+    if (sourceTitle.present) {
+      map['source_title'] = Variable<String>(sourceTitle.value);
     }
-    if (chapter.present) {
-      map['chapter'] = Variable<String>(chapter.value);
+    if (section.present) {
+      map['section'] = Variable<String>(section.value);
     }
     if (cfi.present) {
       map['cfi'] = Variable<String>(cfi.value);
@@ -4675,11 +5951,11 @@ class InboxItemsCompanion extends UpdateCompanion<InboxItem> {
   String toString() {
     return (StringBuffer('InboxItemsCompanion(')
           ..write('id: $id, ')
-          ..write('language: $language, ')
+          ..write('trackId: $trackId, ')
           ..write('textContent: $textContent, ')
           ..write('normalizedHash: $normalizedHash, ')
-          ..write('bookTitle: $bookTitle, ')
-          ..write('chapter: $chapter, ')
+          ..write('sourceTitle: $sourceTitle, ')
+          ..write('section: $section, ')
           ..write('cfi: $cfi, ')
           ..write('rawColor: $rawColor, ')
           ..write('intent: $intent, ')
@@ -4905,6 +6181,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $LanguageTracksTable languageTracks = $LanguageTracksTable(this);
   late final $LexicalEntriesTable lexicalEntries = $LexicalEntriesTable(this);
   late final $EntryExamplesTable entryExamples = $EntryExamplesTable(this);
   late final $SessionsTable sessions = $SessionsTable(this);
@@ -4915,6 +6192,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FsrsReviewLogsTable fsrsReviewLogs = $FsrsReviewLogsTable(this);
   late final $InboxItemsTable inboxItems = $InboxItemsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final TracksDao tracksDao = TracksDao(this as AppDatabase);
   late final LexicalDao lexicalDao = LexicalDao(this as AppDatabase);
   late final FsrsDao fsrsDao = FsrsDao(this as AppDatabase);
   late final InboxDao inboxDao = InboxDao(this as AppDatabase);
@@ -4924,6 +6202,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    languageTracks,
     lexicalEntries,
     entryExamples,
     sessions,
@@ -4937,10 +6216,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('lexical_entries', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'lexical_entries',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('entry_examples', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('sessions', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -4965,6 +6258,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fsrs_cards', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'fsrs_cards',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -4977,24 +6277,1020 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('fsrs_review_logs', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fsrs_review_logs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('inbox_items', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
+typedef $$LanguageTracksTableCreateCompanionBuilder =
+    LanguageTracksCompanion Function({
+      required String id,
+      required String targetLangCode,
+      required String targetLangName,
+      required String nativeLangCode,
+      required String nativeLangName,
+      required String scenario,
+      required String currentLevel,
+      required String targetLevel,
+      Value<bool> trackInterference,
+      Value<String?> interferenceLangCode,
+      Value<String?> interferenceLangName,
+      Value<bool> usesNonLatinScript,
+      Value<String> personalContext,
+      Value<String> focusTopicsJson,
+      Value<String?> customSystemPrompt,
+      Value<String> colorMapJson,
+      Value<int> sortOrder,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LanguageTracksTableUpdateCompanionBuilder =
+    LanguageTracksCompanion Function({
+      Value<String> id,
+      Value<String> targetLangCode,
+      Value<String> targetLangName,
+      Value<String> nativeLangCode,
+      Value<String> nativeLangName,
+      Value<String> scenario,
+      Value<String> currentLevel,
+      Value<String> targetLevel,
+      Value<bool> trackInterference,
+      Value<String?> interferenceLangCode,
+      Value<String?> interferenceLangName,
+      Value<bool> usesNonLatinScript,
+      Value<String> personalContext,
+      Value<String> focusTopicsJson,
+      Value<String?> customSystemPrompt,
+      Value<String> colorMapJson,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$LanguageTracksTableReferences
+    extends BaseReferences<_$AppDatabase, $LanguageTracksTable, LanguageTrack> {
+  $$LanguageTracksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$LexicalEntriesTable, List<LexicalEntry>>
+  _lexicalEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.lexicalEntries,
+    aliasName: 'language_tracks__id__lexical_entries__track_id',
+  );
+
+  $$LexicalEntriesTableProcessedTableManager get lexicalEntriesRefs {
+    final manager = $$LexicalEntriesTableTableManager(
+      $_db,
+      $_db.lexicalEntries,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_lexicalEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SessionsTable, List<Session>> _sessionsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.sessions,
+    aliasName: 'language_tracks__id__sessions__track_id',
+  );
+
+  $$SessionsTableProcessedTableManager get sessionsRefs {
+    final manager = $$SessionsTableTableManager(
+      $_db,
+      $_db.sessions,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$FsrsCardsTable, List<FsrsCard>>
+  _fsrsCardsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.fsrsCards,
+    aliasName: 'language_tracks__id__fsrs_cards__track_id',
+  );
+
+  $$FsrsCardsTableProcessedTableManager get fsrsCardsRefs {
+    final manager = $$FsrsCardsTableTableManager(
+      $_db,
+      $_db.fsrsCards,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_fsrsCardsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$FsrsReviewLogsTable, List<FsrsReviewLog>>
+  _fsrsReviewLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.fsrsReviewLogs,
+    aliasName: 'language_tracks__id__fsrs_review_logs__track_id',
+  );
+
+  $$FsrsReviewLogsTableProcessedTableManager get fsrsReviewLogsRefs {
+    final manager = $$FsrsReviewLogsTableTableManager(
+      $_db,
+      $_db.fsrsReviewLogs,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_fsrsReviewLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InboxItemsTable, List<InboxItem>>
+  _inboxItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.inboxItems,
+    aliasName: 'language_tracks__id__inbox_items__track_id',
+  );
+
+  $$InboxItemsTableProcessedTableManager get inboxItemsRefs {
+    final manager = $$InboxItemsTableTableManager(
+      $_db,
+      $_db.inboxItems,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_inboxItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$LanguageTracksTableFilterComposer
+    extends Composer<_$AppDatabase, $LanguageTracksTable> {
+  $$LanguageTracksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetLangCode => $composableBuilder(
+    column: $table.targetLangCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetLangName => $composableBuilder(
+    column: $table.targetLangName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nativeLangCode => $composableBuilder(
+    column: $table.nativeLangCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nativeLangName => $composableBuilder(
+    column: $table.nativeLangName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scenario => $composableBuilder(
+    column: $table.scenario,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currentLevel => $composableBuilder(
+    column: $table.currentLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetLevel => $composableBuilder(
+    column: $table.targetLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get trackInterference => $composableBuilder(
+    column: $table.trackInterference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get interferenceLangCode => $composableBuilder(
+    column: $table.interferenceLangCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get interferenceLangName => $composableBuilder(
+    column: $table.interferenceLangName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get usesNonLatinScript => $composableBuilder(
+    column: $table.usesNonLatinScript,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get personalContext => $composableBuilder(
+    column: $table.personalContext,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get focusTopicsJson => $composableBuilder(
+    column: $table.focusTopicsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customSystemPrompt => $composableBuilder(
+    column: $table.customSystemPrompt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorMapJson => $composableBuilder(
+    column: $table.colorMapJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> lexicalEntriesRefs(
+    Expression<bool> Function($$LexicalEntriesTableFilterComposer f) f,
+  ) {
+    final $$LexicalEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lexicalEntries,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LexicalEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.lexicalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> sessionsRefs(
+    Expression<bool> Function($$SessionsTableFilterComposer f) f,
+  ) {
+    final $$SessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessions,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.sessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> fsrsCardsRefs(
+    Expression<bool> Function($$FsrsCardsTableFilterComposer f) f,
+  ) {
+    final $$FsrsCardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fsrsCards,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FsrsCardsTableFilterComposer(
+            $db: $db,
+            $table: $db.fsrsCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> fsrsReviewLogsRefs(
+    Expression<bool> Function($$FsrsReviewLogsTableFilterComposer f) f,
+  ) {
+    final $$FsrsReviewLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fsrsReviewLogs,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FsrsReviewLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.fsrsReviewLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> inboxItemsRefs(
+    Expression<bool> Function($$InboxItemsTableFilterComposer f) f,
+  ) {
+    final $$InboxItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inboxItems,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InboxItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.inboxItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LanguageTracksTableOrderingComposer
+    extends Composer<_$AppDatabase, $LanguageTracksTable> {
+  $$LanguageTracksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetLangCode => $composableBuilder(
+    column: $table.targetLangCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetLangName => $composableBuilder(
+    column: $table.targetLangName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nativeLangCode => $composableBuilder(
+    column: $table.nativeLangCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nativeLangName => $composableBuilder(
+    column: $table.nativeLangName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scenario => $composableBuilder(
+    column: $table.scenario,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currentLevel => $composableBuilder(
+    column: $table.currentLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetLevel => $composableBuilder(
+    column: $table.targetLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get trackInterference => $composableBuilder(
+    column: $table.trackInterference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get interferenceLangCode => $composableBuilder(
+    column: $table.interferenceLangCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get interferenceLangName => $composableBuilder(
+    column: $table.interferenceLangName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get usesNonLatinScript => $composableBuilder(
+    column: $table.usesNonLatinScript,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get personalContext => $composableBuilder(
+    column: $table.personalContext,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get focusTopicsJson => $composableBuilder(
+    column: $table.focusTopicsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customSystemPrompt => $composableBuilder(
+    column: $table.customSystemPrompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorMapJson => $composableBuilder(
+    column: $table.colorMapJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LanguageTracksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LanguageTracksTable> {
+  $$LanguageTracksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get targetLangCode => $composableBuilder(
+    column: $table.targetLangCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetLangName => $composableBuilder(
+    column: $table.targetLangName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nativeLangCode => $composableBuilder(
+    column: $table.nativeLangCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nativeLangName => $composableBuilder(
+    column: $table.nativeLangName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scenario =>
+      $composableBuilder(column: $table.scenario, builder: (column) => column);
+
+  GeneratedColumn<String> get currentLevel => $composableBuilder(
+    column: $table.currentLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetLevel => $composableBuilder(
+    column: $table.targetLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get trackInterference => $composableBuilder(
+    column: $table.trackInterference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get interferenceLangCode => $composableBuilder(
+    column: $table.interferenceLangCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get interferenceLangName => $composableBuilder(
+    column: $table.interferenceLangName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get usesNonLatinScript => $composableBuilder(
+    column: $table.usesNonLatinScript,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get personalContext => $composableBuilder(
+    column: $table.personalContext,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get focusTopicsJson => $composableBuilder(
+    column: $table.focusTopicsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customSystemPrompt => $composableBuilder(
+    column: $table.customSystemPrompt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get colorMapJson => $composableBuilder(
+    column: $table.colorMapJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> lexicalEntriesRefs<T extends Object>(
+    Expression<T> Function($$LexicalEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$LexicalEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.lexicalEntries,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LexicalEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.lexicalEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> sessionsRefs<T extends Object>(
+    Expression<T> Function($$SessionsTableAnnotationComposer a) f,
+  ) {
+    final $$SessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessions,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> fsrsCardsRefs<T extends Object>(
+    Expression<T> Function($$FsrsCardsTableAnnotationComposer a) f,
+  ) {
+    final $$FsrsCardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fsrsCards,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FsrsCardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fsrsCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> fsrsReviewLogsRefs<T extends Object>(
+    Expression<T> Function($$FsrsReviewLogsTableAnnotationComposer a) f,
+  ) {
+    final $$FsrsReviewLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fsrsReviewLogs,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FsrsReviewLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fsrsReviewLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> inboxItemsRefs<T extends Object>(
+    Expression<T> Function($$InboxItemsTableAnnotationComposer a) f,
+  ) {
+    final $$InboxItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inboxItems,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InboxItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.inboxItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$LanguageTracksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LanguageTracksTable,
+          LanguageTrack,
+          $$LanguageTracksTableFilterComposer,
+          $$LanguageTracksTableOrderingComposer,
+          $$LanguageTracksTableAnnotationComposer,
+          $$LanguageTracksTableCreateCompanionBuilder,
+          $$LanguageTracksTableUpdateCompanionBuilder,
+          (LanguageTrack, $$LanguageTracksTableReferences),
+          LanguageTrack,
+          PrefetchHooks Function({
+            bool lexicalEntriesRefs,
+            bool sessionsRefs,
+            bool fsrsCardsRefs,
+            bool fsrsReviewLogsRefs,
+            bool inboxItemsRefs,
+          })
+        > {
+  $$LanguageTracksTableTableManager(
+    _$AppDatabase db,
+    $LanguageTracksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LanguageTracksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LanguageTracksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LanguageTracksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> targetLangCode = const Value.absent(),
+                Value<String> targetLangName = const Value.absent(),
+                Value<String> nativeLangCode = const Value.absent(),
+                Value<String> nativeLangName = const Value.absent(),
+                Value<String> scenario = const Value.absent(),
+                Value<String> currentLevel = const Value.absent(),
+                Value<String> targetLevel = const Value.absent(),
+                Value<bool> trackInterference = const Value.absent(),
+                Value<String?> interferenceLangCode = const Value.absent(),
+                Value<String?> interferenceLangName = const Value.absent(),
+                Value<bool> usesNonLatinScript = const Value.absent(),
+                Value<String> personalContext = const Value.absent(),
+                Value<String> focusTopicsJson = const Value.absent(),
+                Value<String?> customSystemPrompt = const Value.absent(),
+                Value<String> colorMapJson = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LanguageTracksCompanion(
+                id: id,
+                targetLangCode: targetLangCode,
+                targetLangName: targetLangName,
+                nativeLangCode: nativeLangCode,
+                nativeLangName: nativeLangName,
+                scenario: scenario,
+                currentLevel: currentLevel,
+                targetLevel: targetLevel,
+                trackInterference: trackInterference,
+                interferenceLangCode: interferenceLangCode,
+                interferenceLangName: interferenceLangName,
+                usesNonLatinScript: usesNonLatinScript,
+                personalContext: personalContext,
+                focusTopicsJson: focusTopicsJson,
+                customSystemPrompt: customSystemPrompt,
+                colorMapJson: colorMapJson,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String targetLangCode,
+                required String targetLangName,
+                required String nativeLangCode,
+                required String nativeLangName,
+                required String scenario,
+                required String currentLevel,
+                required String targetLevel,
+                Value<bool> trackInterference = const Value.absent(),
+                Value<String?> interferenceLangCode = const Value.absent(),
+                Value<String?> interferenceLangName = const Value.absent(),
+                Value<bool> usesNonLatinScript = const Value.absent(),
+                Value<String> personalContext = const Value.absent(),
+                Value<String> focusTopicsJson = const Value.absent(),
+                Value<String?> customSystemPrompt = const Value.absent(),
+                Value<String> colorMapJson = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LanguageTracksCompanion.insert(
+                id: id,
+                targetLangCode: targetLangCode,
+                targetLangName: targetLangName,
+                nativeLangCode: nativeLangCode,
+                nativeLangName: nativeLangName,
+                scenario: scenario,
+                currentLevel: currentLevel,
+                targetLevel: targetLevel,
+                trackInterference: trackInterference,
+                interferenceLangCode: interferenceLangCode,
+                interferenceLangName: interferenceLangName,
+                usesNonLatinScript: usesNonLatinScript,
+                personalContext: personalContext,
+                focusTopicsJson: focusTopicsJson,
+                customSystemPrompt: customSystemPrompt,
+                colorMapJson: colorMapJson,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LanguageTracksTable, LanguageTrack>(table),
+                  $$LanguageTracksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                lexicalEntriesRefs = false,
+                sessionsRefs = false,
+                fsrsCardsRefs = false,
+                fsrsReviewLogsRefs = false,
+                inboxItemsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (lexicalEntriesRefs) db.lexicalEntries,
+                    if (sessionsRefs) db.sessions,
+                    if (fsrsCardsRefs) db.fsrsCards,
+                    if (fsrsReviewLogsRefs) db.fsrsReviewLogs,
+                    if (inboxItemsRefs) db.inboxItems,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (lexicalEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          LexicalEntry,
+                          $LexicalEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._lexicalEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lexicalEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
+                      if (sessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          Session,
+                          $SessionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._sessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).sessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
+                      if (fsrsCardsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          FsrsCard,
+                          $FsrsCardsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._fsrsCardsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fsrsCardsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
+                      if (fsrsReviewLogsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          FsrsReviewLog,
+                          $FsrsReviewLogsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._fsrsReviewLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fsrsReviewLogsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
+                      if (inboxItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          InboxItem,
+                          $InboxItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._inboxItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inboxItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$LanguageTracksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LanguageTracksTable,
+      LanguageTrack,
+      $$LanguageTracksTableFilterComposer,
+      $$LanguageTracksTableOrderingComposer,
+      $$LanguageTracksTableAnnotationComposer,
+      $$LanguageTracksTableCreateCompanionBuilder,
+      $$LanguageTracksTableUpdateCompanionBuilder,
+      (LanguageTrack, $$LanguageTracksTableReferences),
+      LanguageTrack,
+      PrefetchHooks Function({
+        bool lexicalEntriesRefs,
+        bool sessionsRefs,
+        bool fsrsCardsRefs,
+        bool fsrsReviewLogsRefs,
+        bool inboxItemsRefs,
+      })
+    >;
 typedef $$LexicalEntriesTableCreateCompanionBuilder =
     LexicalEntriesCompanion Function({
       Value<int> id,
-      required String language,
+      required String trackId,
       required String canonical,
       required String displayChunk,
+      Value<String?> translation,
+      Value<String?> pronunciation,
       required String category,
       Value<String> register,
       Value<String> state,
       Value<bool> isInterference,
-      Value<String?> b2Original,
+      Value<String?> basePhrasing,
       Value<String?> interferenceType,
-      Value<String?> roSource,
+      Value<String?> sourceTransfer,
       Value<String?> userSaid,
-      Value<String?> naturalIt,
+      Value<String?> naturalTarget,
       Value<String> note,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -5004,18 +7300,20 @@ typedef $$LexicalEntriesTableCreateCompanionBuilder =
 typedef $$LexicalEntriesTableUpdateCompanionBuilder =
     LexicalEntriesCompanion Function({
       Value<int> id,
-      Value<String> language,
+      Value<String> trackId,
       Value<String> canonical,
       Value<String> displayChunk,
+      Value<String?> translation,
+      Value<String?> pronunciation,
       Value<String> category,
       Value<String> register,
       Value<String> state,
       Value<bool> isInterference,
-      Value<String?> b2Original,
+      Value<String?> basePhrasing,
       Value<String?> interferenceType,
-      Value<String?> roSource,
+      Value<String?> sourceTransfer,
       Value<String?> userSaid,
-      Value<String?> naturalIt,
+      Value<String?> naturalTarget,
       Value<String> note,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -5030,6 +7328,24 @@ final class $$LexicalEntriesTableReferences
     super.$_table,
     super.$_typedResult,
   );
+
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) => db
+      .languageTracks
+      .createAlias('lexical_entries__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$EntryExamplesTable, List<EntryExample>>
   _entryExamplesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -5120,11 +7436,6 @@ class $$LexicalEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get language => $composableBuilder(
-    column: $table.language,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get canonical => $composableBuilder(
     column: $table.canonical,
     builder: (column) => ColumnFilters(column),
@@ -5132,6 +7443,16 @@ class $$LexicalEntriesTableFilterComposer
 
   ColumnFilters<String> get displayChunk => $composableBuilder(
     column: $table.displayChunk,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5155,8 +7476,8 @@ class $$LexicalEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get b2Original => $composableBuilder(
-    column: $table.b2Original,
+  ColumnFilters<String> get basePhrasing => $composableBuilder(
+    column: $table.basePhrasing,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5165,8 +7486,8 @@ class $$LexicalEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get roSource => $composableBuilder(
-    column: $table.roSource,
+  ColumnFilters<String> get sourceTransfer => $composableBuilder(
+    column: $table.sourceTransfer,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5175,8 +7496,8 @@ class $$LexicalEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get naturalIt => $composableBuilder(
-    column: $table.naturalIt,
+  ColumnFilters<String> get naturalTarget => $composableBuilder(
+    column: $table.naturalTarget,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5204,6 +7525,29 @@ class $$LexicalEntriesTableFilterComposer
     column: $table.lastRelapseAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> entryExamplesRefs(
     Expression<bool> Function($$EntryExamplesTableFilterComposer f) f,
@@ -5320,11 +7664,6 @@ class $$LexicalEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get language => $composableBuilder(
-    column: $table.language,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get canonical => $composableBuilder(
     column: $table.canonical,
     builder: (column) => ColumnOrderings(column),
@@ -5332,6 +7671,16 @@ class $$LexicalEntriesTableOrderingComposer
 
   ColumnOrderings<String> get displayChunk => $composableBuilder(
     column: $table.displayChunk,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5355,8 +7704,8 @@ class $$LexicalEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get b2Original => $composableBuilder(
-    column: $table.b2Original,
+  ColumnOrderings<String> get basePhrasing => $composableBuilder(
+    column: $table.basePhrasing,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5365,8 +7714,8 @@ class $$LexicalEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get roSource => $composableBuilder(
-    column: $table.roSource,
+  ColumnOrderings<String> get sourceTransfer => $composableBuilder(
+    column: $table.sourceTransfer,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5375,8 +7724,8 @@ class $$LexicalEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get naturalIt => $composableBuilder(
-    column: $table.naturalIt,
+  ColumnOrderings<String> get naturalTarget => $composableBuilder(
+    column: $table.naturalTarget,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5404,6 +7753,29 @@ class $$LexicalEntriesTableOrderingComposer
     column: $table.lastRelapseAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$LexicalEntriesTableAnnotationComposer
@@ -5418,14 +7790,21 @@ class $$LexicalEntriesTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => column);
-
   GeneratedColumn<String> get canonical =>
       $composableBuilder(column: $table.canonical, builder: (column) => column);
 
   GeneratedColumn<String> get displayChunk => $composableBuilder(
     column: $table.displayChunk,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
     builder: (column) => column,
   );
 
@@ -5443,8 +7822,8 @@ class $$LexicalEntriesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get b2Original => $composableBuilder(
-    column: $table.b2Original,
+  GeneratedColumn<String> get basePhrasing => $composableBuilder(
+    column: $table.basePhrasing,
     builder: (column) => column,
   );
 
@@ -5453,14 +7832,18 @@ class $$LexicalEntriesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get roSource =>
-      $composableBuilder(column: $table.roSource, builder: (column) => column);
+  GeneratedColumn<String> get sourceTransfer => $composableBuilder(
+    column: $table.sourceTransfer,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get userSaid =>
       $composableBuilder(column: $table.userSaid, builder: (column) => column);
 
-  GeneratedColumn<String> get naturalIt =>
-      $composableBuilder(column: $table.naturalIt, builder: (column) => column);
+  GeneratedColumn<String> get naturalTarget => $composableBuilder(
+    column: $table.naturalTarget,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
@@ -5480,6 +7863,29 @@ class $$LexicalEntriesTableAnnotationComposer
     column: $table.lastRelapseAt,
     builder: (column) => column,
   );
+
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> entryExamplesRefs<T extends Object>(
     Expression<T> Function($$EntryExamplesTableAnnotationComposer a) f,
@@ -5596,6 +8002,7 @@ class $$LexicalEntriesTableTableManager
           (LexicalEntry, $$LexicalEntriesTableReferences),
           LexicalEntry,
           PrefetchHooks Function({
+            bool trackId,
             bool entryExamplesRefs,
             bool stateTransitionsRefs,
             bool fsrsCardsRefs,
@@ -5618,18 +8025,20 @@ class $$LexicalEntriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String> language = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
                 Value<String> canonical = const Value.absent(),
                 Value<String> displayChunk = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                Value<String?> pronunciation = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String> register = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<bool> isInterference = const Value.absent(),
-                Value<String?> b2Original = const Value.absent(),
+                Value<String?> basePhrasing = const Value.absent(),
                 Value<String?> interferenceType = const Value.absent(),
-                Value<String?> roSource = const Value.absent(),
+                Value<String?> sourceTransfer = const Value.absent(),
                 Value<String?> userSaid = const Value.absent(),
-                Value<String?> naturalIt = const Value.absent(),
+                Value<String?> naturalTarget = const Value.absent(),
                 Value<String> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -5637,18 +8046,20 @@ class $$LexicalEntriesTableTableManager
                 Value<DateTime?> lastRelapseAt = const Value.absent(),
               }) => LexicalEntriesCompanion(
                 id: id,
-                language: language,
+                trackId: trackId,
                 canonical: canonical,
                 displayChunk: displayChunk,
+                translation: translation,
+                pronunciation: pronunciation,
                 category: category,
                 register: register,
                 state: state,
                 isInterference: isInterference,
-                b2Original: b2Original,
+                basePhrasing: basePhrasing,
                 interferenceType: interferenceType,
-                roSource: roSource,
+                sourceTransfer: sourceTransfer,
                 userSaid: userSaid,
-                naturalIt: naturalIt,
+                naturalTarget: naturalTarget,
                 note: note,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -5658,18 +8069,20 @@ class $$LexicalEntriesTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required String language,
+                required String trackId,
                 required String canonical,
                 required String displayChunk,
+                Value<String?> translation = const Value.absent(),
+                Value<String?> pronunciation = const Value.absent(),
                 required String category,
                 Value<String> register = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<bool> isInterference = const Value.absent(),
-                Value<String?> b2Original = const Value.absent(),
+                Value<String?> basePhrasing = const Value.absent(),
                 Value<String?> interferenceType = const Value.absent(),
-                Value<String?> roSource = const Value.absent(),
+                Value<String?> sourceTransfer = const Value.absent(),
                 Value<String?> userSaid = const Value.absent(),
-                Value<String?> naturalIt = const Value.absent(),
+                Value<String?> naturalTarget = const Value.absent(),
                 Value<String> note = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -5677,18 +8090,20 @@ class $$LexicalEntriesTableTableManager
                 Value<DateTime?> lastRelapseAt = const Value.absent(),
               }) => LexicalEntriesCompanion.insert(
                 id: id,
-                language: language,
+                trackId: trackId,
                 canonical: canonical,
                 displayChunk: displayChunk,
+                translation: translation,
+                pronunciation: pronunciation,
                 category: category,
                 register: register,
                 state: state,
                 isInterference: isInterference,
-                b2Original: b2Original,
+                basePhrasing: basePhrasing,
                 interferenceType: interferenceType,
-                roSource: roSource,
+                sourceTransfer: sourceTransfer,
                 userSaid: userSaid,
-                naturalIt: naturalIt,
+                naturalTarget: naturalTarget,
                 note: note,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -5705,6 +8120,7 @@ class $$LexicalEntriesTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                trackId = false,
                 entryExamplesRefs = false,
                 stateTransitionsRefs = false,
                 fsrsCardsRefs = false,
@@ -5718,7 +8134,40 @@ class $$LexicalEntriesTableTableManager
                     if (fsrsCardsRefs) db.fsrsCards,
                     if (fsrsReviewLogsRefs) db.fsrsReviewLogs,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (trackId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.trackId,
+                                    referencedTable:
+                                        $$LexicalEntriesTableReferences
+                                            ._trackIdTable(db),
+                                    referencedColumn:
+                                        $$LexicalEntriesTableReferences
+                                            ._trackIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (entryExamplesRefs)
@@ -5822,6 +8271,7 @@ typedef $$LexicalEntriesTableProcessedTableManager =
       (LexicalEntry, $$LexicalEntriesTableReferences),
       LexicalEntry,
       PrefetchHooks Function({
+        bool trackId,
         bool entryExamplesRefs,
         bool stateTransitionsRefs,
         bool fsrsCardsRefs,
@@ -5835,7 +8285,7 @@ typedef $$EntryExamplesTableCreateCompanionBuilder =
       required String kind,
       required String sentence,
       required String normalizedHash,
-      Value<String?> sourceBook,
+      Value<String?> sourceLabel,
       required DateTime createdAt,
     });
 typedef $$EntryExamplesTableUpdateCompanionBuilder =
@@ -5845,7 +8295,7 @@ typedef $$EntryExamplesTableUpdateCompanionBuilder =
       Value<String> kind,
       Value<String> sentence,
       Value<String> normalizedHash,
-      Value<String?> sourceBook,
+      Value<String?> sourceLabel,
       Value<DateTime> createdAt,
     });
 
@@ -5905,8 +8355,8 @@ class $$EntryExamplesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get sourceBook => $composableBuilder(
-    column: $table.sourceBook,
+  ColumnFilters<String> get sourceLabel => $composableBuilder(
+    column: $table.sourceLabel,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5968,8 +8418,8 @@ class $$EntryExamplesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get sourceBook => $composableBuilder(
-    column: $table.sourceBook,
+  ColumnOrderings<String> get sourceLabel => $composableBuilder(
+    column: $table.sourceLabel,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6025,8 +8475,8 @@ class $$EntryExamplesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get sourceBook => $composableBuilder(
-    column: $table.sourceBook,
+  GeneratedColumn<String> get sourceLabel => $composableBuilder(
+    column: $table.sourceLabel,
     builder: (column) => column,
   );
 
@@ -6090,7 +8540,7 @@ class $$EntryExamplesTableTableManager
                 Value<String> kind = const Value.absent(),
                 Value<String> sentence = const Value.absent(),
                 Value<String> normalizedHash = const Value.absent(),
-                Value<String?> sourceBook = const Value.absent(),
+                Value<String?> sourceLabel = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => EntryExamplesCompanion(
                 id: id,
@@ -6098,7 +8548,7 @@ class $$EntryExamplesTableTableManager
                 kind: kind,
                 sentence: sentence,
                 normalizedHash: normalizedHash,
-                sourceBook: sourceBook,
+                sourceLabel: sourceLabel,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -6108,7 +8558,7 @@ class $$EntryExamplesTableTableManager
                 required String kind,
                 required String sentence,
                 required String normalizedHash,
-                Value<String?> sourceBook = const Value.absent(),
+                Value<String?> sourceLabel = const Value.absent(),
                 required DateTime createdAt,
               }) => EntryExamplesCompanion.insert(
                 id: id,
@@ -6116,7 +8566,7 @@ class $$EntryExamplesTableTableManager
                 kind: kind,
                 sentence: sentence,
                 normalizedHash: normalizedHash,
-                sourceBook: sourceBook,
+                sourceLabel: sourceLabel,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -6189,7 +8639,7 @@ typedef $$EntryExamplesTableProcessedTableManager =
 typedef $$SessionsTableCreateCompanionBuilder =
     SessionsCompanion Function({
       Value<int> id,
-      required String language,
+      required String trackId,
       required String summary,
       required DateTime importedAt,
       Value<int> promotionsCount,
@@ -6200,7 +8650,7 @@ typedef $$SessionsTableCreateCompanionBuilder =
 typedef $$SessionsTableUpdateCompanionBuilder =
     SessionsCompanion Function({
       Value<int> id,
-      Value<String> language,
+      Value<String> trackId,
       Value<String> summary,
       Value<DateTime> importedAt,
       Value<int> promotionsCount,
@@ -6212,6 +8662,23 @@ typedef $$SessionsTableUpdateCompanionBuilder =
 final class $$SessionsTableReferences
     extends BaseReferences<_$AppDatabase, $SessionsTable, Session> {
   $$SessionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) =>
+      db.languageTracks.createAlias('sessions__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$StateTransitionsTable, List<StateTransition>>
   _stateTransitionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -6248,11 +8715,6 @@ class $$SessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get language => $composableBuilder(
-    column: $table.language,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get summary => $composableBuilder(
     column: $table.summary,
     builder: (column) => ColumnFilters(column),
@@ -6282,6 +8744,29 @@ class $$SessionsTableFilterComposer
     column: $table.processedInboxCount,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> stateTransitionsRefs(
     Expression<bool> Function($$StateTransitionsTableFilterComposer f) f,
@@ -6323,11 +8808,6 @@ class $$SessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get language => $composableBuilder(
-    column: $table.language,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get summary => $composableBuilder(
     column: $table.summary,
     builder: (column) => ColumnOrderings(column),
@@ -6357,6 +8837,29 @@ class $$SessionsTableOrderingComposer
     column: $table.processedInboxCount,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$SessionsTableAnnotationComposer
@@ -6370,9 +8873,6 @@ class $$SessionsTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => column);
 
   GeneratedColumn<String> get summary =>
       $composableBuilder(column: $table.summary, builder: (column) => column);
@@ -6401,6 +8901,29 @@ class $$SessionsTableAnnotationComposer
     column: $table.processedInboxCount,
     builder: (column) => column,
   );
+
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> stateTransitionsRefs<T extends Object>(
     Expression<T> Function($$StateTransitionsTableAnnotationComposer a) f,
@@ -6441,7 +8964,7 @@ class $$SessionsTableTableManager
           $$SessionsTableUpdateCompanionBuilder,
           (Session, $$SessionsTableReferences),
           Session,
-          PrefetchHooks Function({bool stateTransitionsRefs})
+          PrefetchHooks Function({bool trackId, bool stateTransitionsRefs})
         > {
   $$SessionsTableTableManager(_$AppDatabase db, $SessionsTable table)
     : super(
@@ -6457,7 +8980,7 @@ class $$SessionsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String> language = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
                 Value<String> summary = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
                 Value<int> promotionsCount = const Value.absent(),
@@ -6466,7 +8989,7 @@ class $$SessionsTableTableManager
                 Value<int> processedInboxCount = const Value.absent(),
               }) => SessionsCompanion(
                 id: id,
-                language: language,
+                trackId: trackId,
                 summary: summary,
                 importedAt: importedAt,
                 promotionsCount: promotionsCount,
@@ -6477,7 +9000,7 @@ class $$SessionsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required String language,
+                required String trackId,
                 required String summary,
                 required DateTime importedAt,
                 Value<int> promotionsCount = const Value.absent(),
@@ -6486,7 +9009,7 @@ class $$SessionsTableTableManager
                 Value<int> processedInboxCount = const Value.absent(),
               }) => SessionsCompanion.insert(
                 id: id,
-                language: language,
+                trackId: trackId,
                 summary: summary,
                 importedAt: importedAt,
                 promotionsCount: promotionsCount,
@@ -6502,38 +9025,71 @@ class $$SessionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({stateTransitionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (stateTransitionsRefs) db.stateTransitions,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (stateTransitionsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Session,
-                      $SessionsTable,
-                      StateTransition,
-                      $StateTransitionsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SessionsTableReferences
-                          ._stateTransitionsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$SessionsTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).stateTransitionsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'session_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({trackId = false, stateTransitionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (stateTransitionsRefs) db.stateTransitions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (trackId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.trackId,
+                                    referencedTable: $$SessionsTableReferences
+                                        ._trackIdTable(db),
+                                    referencedColumn: $$SessionsTableReferences
+                                        ._trackIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (stateTransitionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Session,
+                          $SessionsTable,
+                          StateTransition,
+                          $StateTransitionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SessionsTableReferences
+                              ._stateTransitionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stateTransitionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -6550,7 +9106,7 @@ typedef $$SessionsTableProcessedTableManager =
       $$SessionsTableUpdateCompanionBuilder,
       (Session, $$SessionsTableReferences),
       Session,
-      PrefetchHooks Function({bool stateTransitionsRefs})
+      PrefetchHooks Function({bool trackId, bool stateTransitionsRefs})
     >;
 typedef $$StateTransitionsTableCreateCompanionBuilder =
     StateTransitionsCompanion Function({
@@ -7003,7 +9559,7 @@ typedef $$FsrsCardsTableCreateCompanionBuilder =
     FsrsCardsCompanion Function({
       Value<int> id,
       required int entryId,
-      required String language,
+      required String trackId,
       required String prompt,
       required String answer,
       Value<String> hint,
@@ -7021,7 +9577,7 @@ typedef $$FsrsCardsTableUpdateCompanionBuilder =
     FsrsCardsCompanion Function({
       Value<int> id,
       Value<int> entryId,
-      Value<String> language,
+      Value<String> trackId,
       Value<String> prompt,
       Value<String> answer,
       Value<String> hint,
@@ -7058,6 +9614,24 @@ final class $$FsrsCardsTableReferences
     );
   }
 
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) => db
+      .languageTracks
+      .createAlias('fsrs_cards__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
   static MultiTypedResultKey<$FsrsReviewLogsTable, List<FsrsReviewLog>>
   _fsrsReviewLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.fsrsReviewLogs,
@@ -7088,11 +9662,6 @@ class $$FsrsCardsTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get language => $composableBuilder(
-    column: $table.language,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7179,6 +9748,29 @@ class $$FsrsCardsTableFilterComposer
     return composer;
   }
 
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<bool> fsrsReviewLogsRefs(
     Expression<bool> Function($$FsrsReviewLogsTableFilterComposer f) f,
   ) {
@@ -7216,11 +9808,6 @@ class $$FsrsCardsTableOrderingComposer
   });
   ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get language => $composableBuilder(
-    column: $table.language,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7306,6 +9893,29 @@ class $$FsrsCardsTableOrderingComposer
     );
     return composer;
   }
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FsrsCardsTableAnnotationComposer
@@ -7319,9 +9929,6 @@ class $$FsrsCardsTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => column);
 
   GeneratedColumn<String> get prompt =>
       $composableBuilder(column: $table.prompt, builder: (column) => column);
@@ -7390,6 +9997,29 @@ class $$FsrsCardsTableAnnotationComposer
     return composer;
   }
 
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> fsrsReviewLogsRefs<T extends Object>(
     Expression<T> Function($$FsrsReviewLogsTableAnnotationComposer a) f,
   ) {
@@ -7429,7 +10059,11 @@ class $$FsrsCardsTableTableManager
           $$FsrsCardsTableUpdateCompanionBuilder,
           (FsrsCard, $$FsrsCardsTableReferences),
           FsrsCard,
-          PrefetchHooks Function({bool entryId, bool fsrsReviewLogsRefs})
+          PrefetchHooks Function({
+            bool entryId,
+            bool trackId,
+            bool fsrsReviewLogsRefs,
+          })
         > {
   $$FsrsCardsTableTableManager(_$AppDatabase db, $FsrsCardsTable table)
     : super(
@@ -7446,7 +10080,7 @@ class $$FsrsCardsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> entryId = const Value.absent(),
-                Value<String> language = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
                 Value<String> prompt = const Value.absent(),
                 Value<String> answer = const Value.absent(),
                 Value<String> hint = const Value.absent(),
@@ -7462,7 +10096,7 @@ class $$FsrsCardsTableTableManager
               }) => FsrsCardsCompanion(
                 id: id,
                 entryId: entryId,
-                language: language,
+                trackId: trackId,
                 prompt: prompt,
                 answer: answer,
                 hint: hint,
@@ -7480,7 +10114,7 @@ class $$FsrsCardsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int entryId,
-                required String language,
+                required String trackId,
                 required String prompt,
                 required String answer,
                 Value<String> hint = const Value.absent(),
@@ -7496,7 +10130,7 @@ class $$FsrsCardsTableTableManager
               }) => FsrsCardsCompanion.insert(
                 id: id,
                 entryId: entryId,
-                language: language,
+                trackId: trackId,
                 prompt: prompt,
                 answer: answer,
                 hint: hint,
@@ -7519,7 +10153,7 @@ class $$FsrsCardsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({entryId = false, fsrsReviewLogsRefs = false}) {
+              ({entryId = false, trackId = false, fsrsReviewLogsRefs = false}) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
@@ -7550,6 +10184,19 @@ class $$FsrsCardsTableTableManager
                                         ._entryIdTable(db),
                                     referencedColumn: $$FsrsCardsTableReferences
                                         ._entryIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (trackId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.trackId,
+                                    referencedTable: $$FsrsCardsTableReferences
+                                        ._trackIdTable(db),
+                                    referencedColumn: $$FsrsCardsTableReferences
+                                        ._trackIdTable(db)
                                         .id,
                                   )
                                   as T;
@@ -7599,14 +10246,18 @@ typedef $$FsrsCardsTableProcessedTableManager =
       $$FsrsCardsTableUpdateCompanionBuilder,
       (FsrsCard, $$FsrsCardsTableReferences),
       FsrsCard,
-      PrefetchHooks Function({bool entryId, bool fsrsReviewLogsRefs})
+      PrefetchHooks Function({
+        bool entryId,
+        bool trackId,
+        bool fsrsReviewLogsRefs,
+      })
     >;
 typedef $$FsrsReviewLogsTableCreateCompanionBuilder =
     FsrsReviewLogsCompanion Function({
       Value<int> id,
       required int cardId,
       required int entryId,
-      required String language,
+      required String trackId,
       required int rating,
       required DateTime reviewAt,
       required int stateBefore,
@@ -7618,7 +10269,7 @@ typedef $$FsrsReviewLogsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> cardId,
       Value<int> entryId,
-      Value<String> language,
+      Value<String> trackId,
       Value<int> rating,
       Value<DateTime> reviewAt,
       Value<int> stateBefore,
@@ -7668,6 +10319,24 @@ final class $$FsrsReviewLogsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) => db
+      .languageTracks
+      .createAlias('fsrs_review_logs__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$FsrsReviewLogsTableFilterComposer
@@ -7681,11 +10350,6 @@ class $$FsrsReviewLogsTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get language => $composableBuilder(
-    column: $table.language,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7759,6 +10423,29 @@ class $$FsrsReviewLogsTableFilterComposer
     );
     return composer;
   }
+
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FsrsReviewLogsTableOrderingComposer
@@ -7772,11 +10459,6 @@ class $$FsrsReviewLogsTableOrderingComposer
   });
   ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get language => $composableBuilder(
-    column: $table.language,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7850,6 +10532,29 @@ class $$FsrsReviewLogsTableOrderingComposer
     );
     return composer;
   }
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FsrsReviewLogsTableAnnotationComposer
@@ -7863,9 +10568,6 @@ class $$FsrsReviewLogsTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => column);
 
   GeneratedColumn<int> get rating =>
       $composableBuilder(column: $table.rating, builder: (column) => column);
@@ -7933,6 +10635,29 @@ class $$FsrsReviewLogsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$FsrsReviewLogsTableTableManager
@@ -7948,7 +10673,7 @@ class $$FsrsReviewLogsTableTableManager
           $$FsrsReviewLogsTableUpdateCompanionBuilder,
           (FsrsReviewLog, $$FsrsReviewLogsTableReferences),
           FsrsReviewLog,
-          PrefetchHooks Function({bool cardId, bool entryId})
+          PrefetchHooks Function({bool cardId, bool entryId, bool trackId})
         > {
   $$FsrsReviewLogsTableTableManager(
     _$AppDatabase db,
@@ -7968,7 +10693,7 @@ class $$FsrsReviewLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> cardId = const Value.absent(),
                 Value<int> entryId = const Value.absent(),
-                Value<String> language = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
                 Value<int> rating = const Value.absent(),
                 Value<DateTime> reviewAt = const Value.absent(),
                 Value<int> stateBefore = const Value.absent(),
@@ -7978,7 +10703,7 @@ class $$FsrsReviewLogsTableTableManager
                 id: id,
                 cardId: cardId,
                 entryId: entryId,
-                language: language,
+                trackId: trackId,
                 rating: rating,
                 reviewAt: reviewAt,
                 stateBefore: stateBefore,
@@ -7990,7 +10715,7 @@ class $$FsrsReviewLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int cardId,
                 required int entryId,
-                required String language,
+                required String trackId,
                 required int rating,
                 required DateTime reviewAt,
                 required int stateBefore,
@@ -8000,7 +10725,7 @@ class $$FsrsReviewLogsTableTableManager
                 id: id,
                 cardId: cardId,
                 entryId: entryId,
-                language: language,
+                trackId: trackId,
                 rating: rating,
                 reviewAt: reviewAt,
                 stateBefore: stateBefore,
@@ -8015,62 +10740,80 @@ class $$FsrsReviewLogsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({cardId = false, entryId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (cardId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.cardId,
-                                referencedTable: $$FsrsReviewLogsTableReferences
-                                    ._cardIdTable(db),
-                                referencedColumn:
-                                    $$FsrsReviewLogsTableReferences
-                                        ._cardIdTable(db)
-                                        .id,
-                              )
-                              as T;
-                    }
-                    if (entryId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.entryId,
-                                referencedTable: $$FsrsReviewLogsTableReferences
-                                    ._entryIdTable(db),
-                                referencedColumn:
-                                    $$FsrsReviewLogsTableReferences
-                                        ._entryIdTable(db)
-                                        .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({cardId = false, entryId = false, trackId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (cardId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.cardId,
+                                    referencedTable:
+                                        $$FsrsReviewLogsTableReferences
+                                            ._cardIdTable(db),
+                                    referencedColumn:
+                                        $$FsrsReviewLogsTableReferences
+                                            ._cardIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (entryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.entryId,
+                                    referencedTable:
+                                        $$FsrsReviewLogsTableReferences
+                                            ._entryIdTable(db),
+                                    referencedColumn:
+                                        $$FsrsReviewLogsTableReferences
+                                            ._entryIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (trackId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.trackId,
+                                    referencedTable:
+                                        $$FsrsReviewLogsTableReferences
+                                            ._trackIdTable(db),
+                                    referencedColumn:
+                                        $$FsrsReviewLogsTableReferences
+                                            ._trackIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -8087,16 +10830,16 @@ typedef $$FsrsReviewLogsTableProcessedTableManager =
       $$FsrsReviewLogsTableUpdateCompanionBuilder,
       (FsrsReviewLog, $$FsrsReviewLogsTableReferences),
       FsrsReviewLog,
-      PrefetchHooks Function({bool cardId, bool entryId})
+      PrefetchHooks Function({bool cardId, bool entryId, bool trackId})
     >;
 typedef $$InboxItemsTableCreateCompanionBuilder =
     InboxItemsCompanion Function({
       required String id,
-      required String language,
+      required String trackId,
       required String textContent,
       required String normalizedHash,
-      Value<String> bookTitle,
-      Value<String?> chapter,
+      Value<String> sourceTitle,
+      Value<String?> section,
       Value<String?> cfi,
       Value<String?> rawColor,
       required String intent,
@@ -8110,11 +10853,11 @@ typedef $$InboxItemsTableCreateCompanionBuilder =
 typedef $$InboxItemsTableUpdateCompanionBuilder =
     InboxItemsCompanion Function({
       Value<String> id,
-      Value<String> language,
+      Value<String> trackId,
       Value<String> textContent,
       Value<String> normalizedHash,
-      Value<String> bookTitle,
-      Value<String?> chapter,
+      Value<String> sourceTitle,
+      Value<String?> section,
       Value<String?> cfi,
       Value<String?> rawColor,
       Value<String> intent,
@@ -8125,6 +10868,29 @@ typedef $$InboxItemsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
+
+final class $$InboxItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $InboxItemsTable, InboxItem> {
+  $$InboxItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) => db
+      .languageTracks
+      .createAlias('inbox_items__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
 
 class $$InboxItemsTableFilterComposer
     extends Composer<_$AppDatabase, $InboxItemsTable> {
@@ -8140,11 +10906,6 @@ class $$InboxItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get language => $composableBuilder(
-    column: $table.language,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get textContent => $composableBuilder(
     column: $table.textContent,
     builder: (column) => ColumnFilters(column),
@@ -8155,13 +10916,13 @@ class $$InboxItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get bookTitle => $composableBuilder(
-    column: $table.bookTitle,
+  ColumnFilters<String> get sourceTitle => $composableBuilder(
+    column: $table.sourceTitle,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get chapter => $composableBuilder(
-    column: $table.chapter,
+  ColumnFilters<String> get section => $composableBuilder(
+    column: $table.section,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8204,6 +10965,29 @@ class $$InboxItemsTableFilterComposer
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$InboxItemsTableOrderingComposer
@@ -8220,11 +11004,6 @@ class $$InboxItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get language => $composableBuilder(
-    column: $table.language,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get textContent => $composableBuilder(
     column: $table.textContent,
     builder: (column) => ColumnOrderings(column),
@@ -8235,13 +11014,13 @@ class $$InboxItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get bookTitle => $composableBuilder(
-    column: $table.bookTitle,
+  ColumnOrderings<String> get sourceTitle => $composableBuilder(
+    column: $table.sourceTitle,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get chapter => $composableBuilder(
-    column: $table.chapter,
+  ColumnOrderings<String> get section => $composableBuilder(
+    column: $table.section,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8284,6 +11063,29 @@ class $$InboxItemsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$InboxItemsTableAnnotationComposer
@@ -8298,9 +11100,6 @@ class $$InboxItemsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => column);
-
   GeneratedColumn<String> get textContent => $composableBuilder(
     column: $table.textContent,
     builder: (column) => column,
@@ -8311,11 +11110,13 @@ class $$InboxItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get bookTitle =>
-      $composableBuilder(column: $table.bookTitle, builder: (column) => column);
+  GeneratedColumn<String> get sourceTitle => $composableBuilder(
+    column: $table.sourceTitle,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get chapter =>
-      $composableBuilder(column: $table.chapter, builder: (column) => column);
+  GeneratedColumn<String> get section =>
+      $composableBuilder(column: $table.section, builder: (column) => column);
 
   GeneratedColumn<String> get cfi =>
       $composableBuilder(column: $table.cfi, builder: (column) => column);
@@ -8348,6 +11149,29 @@ class $$InboxItemsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$InboxItemsTableTableManager
@@ -8361,12 +11185,9 @@ class $$InboxItemsTableTableManager
           $$InboxItemsTableAnnotationComposer,
           $$InboxItemsTableCreateCompanionBuilder,
           $$InboxItemsTableUpdateCompanionBuilder,
-          (
-            InboxItem,
-            BaseReferences<_$AppDatabase, $InboxItemsTable, InboxItem>,
-          ),
+          (InboxItem, $$InboxItemsTableReferences),
           InboxItem,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool trackId})
         > {
   $$InboxItemsTableTableManager(_$AppDatabase db, $InboxItemsTable table)
     : super(
@@ -8382,11 +11203,11 @@ class $$InboxItemsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> language = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
                 Value<String> textContent = const Value.absent(),
                 Value<String> normalizedHash = const Value.absent(),
-                Value<String> bookTitle = const Value.absent(),
-                Value<String?> chapter = const Value.absent(),
+                Value<String> sourceTitle = const Value.absent(),
+                Value<String?> section = const Value.absent(),
                 Value<String?> cfi = const Value.absent(),
                 Value<String?> rawColor = const Value.absent(),
                 Value<String> intent = const Value.absent(),
@@ -8398,11 +11219,11 @@ class $$InboxItemsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => InboxItemsCompanion(
                 id: id,
-                language: language,
+                trackId: trackId,
                 textContent: textContent,
                 normalizedHash: normalizedHash,
-                bookTitle: bookTitle,
-                chapter: chapter,
+                sourceTitle: sourceTitle,
+                section: section,
                 cfi: cfi,
                 rawColor: rawColor,
                 intent: intent,
@@ -8416,11 +11237,11 @@ class $$InboxItemsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String language,
+                required String trackId,
                 required String textContent,
                 required String normalizedHash,
-                Value<String> bookTitle = const Value.absent(),
-                Value<String?> chapter = const Value.absent(),
+                Value<String> sourceTitle = const Value.absent(),
+                Value<String?> section = const Value.absent(),
                 Value<String?> cfi = const Value.absent(),
                 Value<String?> rawColor = const Value.absent(),
                 required String intent,
@@ -8432,11 +11253,11 @@ class $$InboxItemsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => InboxItemsCompanion.insert(
                 id: id,
-                language: language,
+                trackId: trackId,
                 textContent: textContent,
                 normalizedHash: normalizedHash,
-                bookTitle: bookTitle,
-                chapter: chapter,
+                sourceTitle: sourceTitle,
+                section: section,
                 cfi: cfi,
                 rawColor: rawColor,
                 intent: intent,
@@ -8451,15 +11272,51 @@ class $$InboxItemsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$InboxItemsTable, InboxItem>(table),
-                  BaseReferences<_$AppDatabase, $InboxItemsTable, InboxItem>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$InboxItemsTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({trackId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.trackId,
+                                referencedTable: $$InboxItemsTableReferences
+                                    ._trackIdTable(db),
+                                referencedColumn: $$InboxItemsTableReferences
+                                    ._trackIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
         ),
       );
 }
@@ -8474,9 +11331,9 @@ typedef $$InboxItemsTableProcessedTableManager =
       $$InboxItemsTableAnnotationComposer,
       $$InboxItemsTableCreateCompanionBuilder,
       $$InboxItemsTableUpdateCompanionBuilder,
-      (InboxItem, BaseReferences<_$AppDatabase, $InboxItemsTable, InboxItem>),
+      (InboxItem, $$InboxItemsTableReferences),
       InboxItem,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool trackId})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -8630,6 +11487,8 @@ typedef $$AppSettingsTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$LanguageTracksTableTableManager get languageTracks =>
+      $$LanguageTracksTableTableManager(_db, _db.languageTracks);
   $$LexicalEntriesTableTableManager get lexicalEntries =>
       $$LexicalEntriesTableTableManager(_db, _db.lexicalEntries);
   $$EntryExamplesTableTableManager get entryExamples =>

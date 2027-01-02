@@ -45,6 +45,15 @@ class TodayTelemetry {
   final int dueFsrsCount;
   final List<DayActivityPoint> last14Days;
   final List<int> heatmap84Days; // 84 values 0..4, oldest -> newest
+
+  static TodayTelemetry empty() => TodayTelemetry(
+        activated30d: 0,
+        conversionPct: 0,
+        activeTrapsCount: 0,
+        dueFsrsCount: 0,
+        last14Days: const [],
+        heatmap84Days: List<int>.filled(84, 0),
+      );
 }
 
 @DriftAccessor(
@@ -60,7 +69,7 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
   FsrsDao(super.db);
 
   Future<List<ReviewQueueItem>> getDueQueue(
-    String language, {
+    String trackId, {
     int dailyNewCap = 10,
     DateTime? now,
   }) async {
@@ -75,7 +84,7 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
       innerJoin(lexicalEntries, lexicalEntries.id.equalsExp(fsrsCards.entryId)),
     ])
           ..where(
-            fsrsCards.language.equals(language) &
+            fsrsCards.trackId.equals(trackId) &
                 fsrsCards.isActive.equals(true) &
                 fsrsCards.dueAt.isSmallerOrEqualValue(current),
           )
@@ -85,19 +94,19 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
     final reviewedTodayIds = (await (select(fsrsReviewLogs)
               ..where(
                 (t) =>
-                    t.language.equals(language) &
+                    t.trackId.equals(trackId) &
                     t.reviewAt.isBiggerOrEqualValue(startOfLocalDay),
               ))
             .get())
         .map((l) => l.cardId)
         .toSet();
 
-    // Count cards that had their very first review today.
     final newCardsReviewedToday = await _countNewCardsReviewedSince(
-      language,
+      trackId,
       startOfLocalDay,
     );
-    var remainingNewBudget = (dailyNewCap - newCardsReviewedToday).clamp(0, dailyNewCap);
+    var remainingNewBudget =
+        (dailyNewCap - newCardsReviewedToday).clamp(0, dailyNewCap);
 
     final dueReview = <ReviewQueueItem>[];
     final dueNew = <ReviewQueueItem>[];
@@ -118,14 +127,14 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
     return [...dueReview, ...dueNew];
   }
 
-  Future<int> _countNewCardsReviewedSince(String language, DateTime since) async {
+  Future<int> _countNewCardsReviewedSince(String trackId, DateTime since) async {
     final res = await customSelect(
       '''
       SELECT COUNT(*) AS cnt FROM fsrs_cards
-      WHERE language = ? AND review_count = 1 AND last_review_at >= ?
+      WHERE track_id = ? AND review_count = 1 AND last_review_at >= ?
       ''',
       variables: [
-        Variable.withString(language),
+        Variable.withString(trackId),
         Variable.withDateTime(since),
       ],
       readsFrom: {fsrsCards},
@@ -136,7 +145,7 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
   Future<void> recordReview({
     required int cardId,
     required int entryId,
-    required String language,
+    required String trackId,
     required int rating,
     required int stateBefore,
     required int fsrsStateAfter,
@@ -147,8 +156,8 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
     required DateTime reviewedAt,
   }) async {
     await db.transaction(() async {
-      final existing = await (select(fsrsCards)..where((t) => t.id.equals(cardId)))
-          .getSingle();
+      final existing =
+          await (select(fsrsCards)..where((t) => t.id.equals(cardId))).getSingle();
 
       await (update(fsrsCards)..where((t) => t.id.equals(cardId))).write(
         FsrsCardsCompanion(
@@ -166,7 +175,7 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
         FsrsReviewLogsCompanion.insert(
           cardId: cardId,
           entryId: entryId,
-          language: language,
+          trackId: trackId,
           rating: rating,
           reviewAt: reviewedAt.toUtc(),
           stateBefore: stateBefore,
@@ -206,23 +215,23 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
   }
 
   Stream<TodayTelemetry> watchTelemetry(
-    String language, {
+    String trackId, {
     int dailyNewCap = 10,
   }) {
     final triggerStream = customSelect(
       '''
       SELECT
-        (SELECT COUNT(*) FROM lexical_entries WHERE language = ?) +
-        (SELECT COUNT(*) FROM fsrs_review_logs WHERE language = ?) +
-        (SELECT COUNT(*) FROM fsrs_cards WHERE language = ?) +
+        (SELECT COUNT(*) FROM lexical_entries WHERE track_id = ?) +
+        (SELECT COUNT(*) FROM fsrs_review_logs WHERE track_id = ?) +
+        (SELECT COUNT(*) FROM fsrs_cards WHERE track_id = ?) +
         (SELECT COUNT(*) FROM state_transitions) +
-        (SELECT COUNT(*) FROM sessions WHERE language = ?) AS tick
+        (SELECT COUNT(*) FROM sessions WHERE track_id = ?) AS tick
       ''',
       variables: [
-        Variable.withString(language),
-        Variable.withString(language),
-        Variable.withString(language),
-        Variable.withString(language),
+        Variable.withString(trackId),
+        Variable.withString(trackId),
+        Variable.withString(trackId),
+        Variable.withString(trackId),
       ],
       readsFrom: {
         lexicalEntries,
@@ -233,21 +242,24 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
       },
     ).watch();
 
-    return triggerStream.asyncMap((_) => computeTelemetry(language, dailyNewCap: dailyNewCap));
+    return triggerStream.asyncMap(
+      (_) => computeTelemetry(trackId, dailyNewCap: dailyNewCap),
+    );
   }
 
   Future<TodayTelemetry> computeTelemetry(
-    String language, {
+    String trackId, {
     int dailyNewCap = 10,
     DateTime? now,
   }) async {
     final current = (now ?? DateTime.now()).toLocal();
     final todayStart = DateTime(current.year, current.month, current.day);
     final thirtyDaysAgo = todayStart.subtract(const Duration(days: 29)).toUtc();
-    final eightyFourDaysAgo = todayStart.subtract(const Duration(days: 83)).toUtc();
+    final eightyFourDaysAgo =
+        todayStart.subtract(const Duration(days: 83)).toUtc();
 
     final entries = await (select(lexicalEntries)
-          ..where((t) => t.language.equals(language)))
+          ..where((t) => t.trackId.equals(trackId)))
         .get();
     final totalActive = entries.where((e) => e.state == 'active_used').length;
     final totalPassive =
@@ -266,9 +278,9 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
           ))
         .get();
 
-    final langPromotions =
+    final trackPromotions =
         transitions.where((tr) => entryIds.contains(tr.entryId)).toList();
-    final activated30d = langPromotions
+    final activated30d = trackPromotions
         .where((tr) => !tr.createdAt.isBefore(thirtyDaysAgo))
         .map((tr) => tr.entryId)
         .toSet()
@@ -277,15 +289,15 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
     final logs = await (select(fsrsReviewLogs)
           ..where(
             (t) =>
-                t.language.equals(language) &
+                t.trackId.equals(trackId) &
                 t.reviewAt.isBiggerOrEqualValue(eightyFourDaysAgo),
           ))
         .get();
 
-    final langSessions = await (select(sessions)
+    final trackSessions = await (select(sessions)
           ..where(
             (t) =>
-                t.language.equals(language) &
+                t.trackId.equals(trackId) &
                 t.importedAt.isBiggerOrEqualValue(eightyFourDaysAgo),
           ))
         .get();
@@ -297,13 +309,13 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
     }
 
     final sessionsByDay = <String, int>{};
-    for (final s in langSessions) {
+    for (final s in trackSessions) {
       final k = dayKey(s.importedAt);
       sessionsByDay[k] = (sessionsByDay[k] ?? 0) + 1;
     }
 
     final promoByDay = <String, int>{};
-    for (final p in langPromotions) {
+    for (final p in trackPromotions) {
       final k = dayKey(p.createdAt);
       promoByDay[k] = (promoByDay[k] ?? 0) + 1;
     }
@@ -346,7 +358,8 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
       heatmap84Days.add(level);
     }
 
-    final dueQueue = await getDueQueue(language, dailyNewCap: dailyNewCap, now: now);
+    final dueQueue =
+        await getDueQueue(trackId, dailyNewCap: dailyNewCap, now: now);
 
     return TodayTelemetry(
       activated30d: activated30d,

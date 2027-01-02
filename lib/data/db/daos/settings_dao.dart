@@ -1,60 +1,50 @@
 import 'package:drift/drift.dart';
-import 'package:profero/core/constants/system_prompts.dart';
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/tables.dart';
 
 part 'settings_dao.g.dart';
 
 abstract final class SettingKeys {
-  static const String activeLang = 'active_lang';
+  static const String activeTrackId = 'active_track_id';
+  static const String preferredLlm = 'preferred_llm'; // 'gemini' | 'chatgpt' | 'claude'
   static const String desiredRetention = 'desired_retention';
   static const String dailyNewCap = 'daily_new_cap';
   static const String clipboardMode = 'clipboard_mode'; // 'smart' | 'always' | 'off'
+  static const String includePromptInBrief = 'include_prompt_in_brief'; // 'true' | 'false'
   static const String lastBriefCopiedAt = 'last_brief_copied_at';
   static const String lastClipboardHash = 'last_clipboard_hash';
   static const String lastBackupAt = 'last_backup_at';
-  static const String enSystemPrompt = 'en_system_prompt';
-  static const String itSystemPrompt = 'it_system_prompt';
-  static const String enColorMap = 'en_color_map';
-  static const String itColorMap = 'it_color_map';
 }
 
 class ProferoSettings {
   const ProferoSettings({
-    required this.activeLang,
+    this.activeTrackId,
+    required this.preferredLlm,
     required this.desiredRetention,
     required this.dailyNewCap,
     required this.clipboardMode,
-    required this.enSystemPrompt,
-    required this.itSystemPrompt,
-    required this.enColorMap,
-    required this.itColorMap,
+    required this.includePromptInBrief,
     this.lastBriefCopiedAt,
     this.lastClipboardHash,
     this.lastBackupAt,
   });
 
-  final String activeLang;
+  final String? activeTrackId;
+  final PreferredLlm preferredLlm;
   final double desiredRetention;
   final int dailyNewCap;
   final String clipboardMode; // 'smart' | 'always' | 'off'
-  final String enSystemPrompt;
-  final String itSystemPrompt;
-  final Map<String, String> enColorMap;
-  final Map<String, String> itColorMap;
+  final bool includePromptInBrief;
   final DateTime? lastBriefCopiedAt;
   final String? lastClipboardHash;
   final DateTime? lastBackupAt;
 
-  Map<String, String> colorMapFor(String lang) =>
-      lang == 'it' ? itColorMap : enColorMap;
-
-  String promptFor(String lang) =>
-      lang == 'it' ? itSystemPrompt : enSystemPrompt;
-
   static ProferoSettings fromRawMap(Map<String, String> map) {
+    final activeId = map[SettingKeys.activeTrackId]?.trim();
     return ProferoSettings(
-      activeLang: map[SettingKeys.activeLang] == 'it' ? 'it' : 'en',
+      activeTrackId: (activeId != null && activeId.isNotEmpty) ? activeId : null,
+      preferredLlm: PreferredLlm.fromDb(map[SettingKeys.preferredLlm]),
       desiredRetention:
           double.tryParse(map[SettingKeys.desiredRetention] ?? '')?.clamp(0.80, 0.97) ??
               0.90,
@@ -65,20 +55,7 @@ class ProferoSettings {
         'off' => 'off',
         _ => 'smart',
       },
-      enSystemPrompt: (map[SettingKeys.enSystemPrompt]?.trim().isNotEmpty ?? false)
-          ? map[SettingKeys.enSystemPrompt]!
-          : ProferoDefaults.defaultEnSystemPrompt,
-      itSystemPrompt: (map[SettingKeys.itSystemPrompt]?.trim().isNotEmpty ?? false)
-          ? map[SettingKeys.itSystemPrompt]!
-          : ProferoDefaults.defaultItSystemPrompt,
-      enColorMap: ProferoDefaults.decodeColorMap(
-        map[SettingKeys.enColorMap],
-        ProferoDefaults.defaultEnColorMap,
-      ),
-      itColorMap: ProferoDefaults.decodeColorMap(
-        map[SettingKeys.itColorMap],
-        ProferoDefaults.defaultItColorMap,
-      ),
+      includePromptInBrief: map[SettingKeys.includePromptInBrief] == 'true',
       lastBriefCopiedAt: DateTime.tryParse(map[SettingKeys.lastBriefCopiedAt] ?? ''),
       lastClipboardHash: map[SettingKeys.lastClipboardHash],
       lastBackupAt: DateTime.tryParse(map[SettingKeys.lastBackupAt] ?? ''),
@@ -88,19 +65,29 @@ class ProferoSettings {
 
 class DbSummaryStats {
   const DbSummaryStats({
+    required this.totalTracks,
     required this.totalChunks,
     required this.totalInterferences,
     required this.totalInboxPending,
     required this.totalSessions,
   });
 
+  final int totalTracks;
   final int totalChunks;
   final int totalInterferences;
   final int totalInboxPending;
   final int totalSessions;
 }
 
-@DriftAccessor(tables: [AppSettings, LexicalEntries, InboxItems, Sessions])
+@DriftAccessor(
+  tables: [
+    AppSettings,
+    LanguageTracks,
+    LexicalEntries,
+    InboxItems,
+    Sessions,
+  ],
+)
 class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin {
   SettingsDao(super.db);
 
@@ -123,18 +110,24 @@ class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin 
     );
   }
 
+  Future<void> deleteKey(String key) {
+    return (delete(appSettings)..where((t) => t.key.equals(key))).go();
+  }
+
   Stream<DbSummaryStats> watchDbStats() {
     return customSelect(
       '''
       SELECT
+        (SELECT COUNT(*) FROM language_tracks) AS tracks,
         (SELECT COUNT(*) FROM lexical_entries) AS chunks,
         (SELECT COUNT(*) FROM lexical_entries WHERE is_interference = 1) AS traps,
         (SELECT COUNT(*) FROM inbox_items WHERE is_processed = 0) AS inbox_pending,
         (SELECT COUNT(*) FROM sessions) AS sess_count
       ''',
-      readsFrom: {lexicalEntries, inboxItems, sessions},
+      readsFrom: {languageTracks, lexicalEntries, inboxItems, sessions},
     ).watchSingle().map(
           (row) => DbSummaryStats(
+            totalTracks: row.read<int>('tracks'),
             totalChunks: row.read<int>('chunks'),
             totalInterferences: row.read<int>('traps'),
             totalInboxPending: row.read<int>('inbox_pending'),

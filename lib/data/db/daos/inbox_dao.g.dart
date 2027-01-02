@@ -4,6 +4,7 @@ part of 'inbox_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$InboxDaoMixin on DatabaseAccessor<AppDatabase> {
+  $LanguageTracksTable get languageTracks => attachedDatabase.languageTracks;
   $InboxItemsTable get inboxItems => attachedDatabase.inboxItems;
   InboxDaoManager get managers => InboxDaoManager(this);
 }
@@ -11,6 +12,11 @@ mixin _$InboxDaoMixin on DatabaseAccessor<AppDatabase> {
 class InboxDaoManager {
   final _$InboxDaoMixin _db;
   InboxDaoManager(this._db);
+  $$LanguageTracksTableTableManager get languageTracks =>
+      $$LanguageTracksTableTableManager(
+        _db.attachedDatabase,
+        _db.languageTracks,
+      );
   $$InboxItemsTableTableManager get inboxItems =>
       $$InboxItemsTableTableManager(_db.attachedDatabase, _db.inboxItems);
 }
