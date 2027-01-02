@@ -42,25 +42,45 @@ final dbSummaryStatsProvider = StreamProvider<DbSummaryStats>(
   (ref) => ref.watch(databaseProvider).settingsDao.watchDbStats(),
 );
 
-class ActiveLanguageNotifier extends Notifier<String> {
+final tracksStreamProvider = StreamProvider<List<LanguageTrack>>(
+  (ref) => ref.watch(databaseProvider).tracksDao.watchAllTracks(),
+);
+
+class ActiveTrackIdNotifier extends Notifier<String?> {
   @override
-  String build() {
-    final loaded = ref.watch(settingsStreamProvider).value;
-    return loaded?.activeLang ?? 'en';
+  String? build() {
+    final tracks = ref.watch(tracksStreamProvider).value;
+    final savedId = ref.watch(settingsStreamProvider).value?.activeTrackId;
+    if (tracks == null) return savedId;
+    if (tracks.isEmpty) return null;
+    if (savedId != null && tracks.any((t) => t.id == savedId)) {
+      return savedId;
+    }
+    return tracks.first.id;
   }
 
-  Future<void> setLanguage(String lang) async {
-    final normalized = lang == 'it' ? 'it' : 'en';
-    state = normalized;
+  Future<void> setTrack(String trackId) async {
+    state = trackId;
     await ref
         .read(databaseProvider)
         .settingsDao
-        .setValue(SettingKeys.activeLang, normalized);
+        .setValue(SettingKeys.activeTrackId, trackId);
   }
 }
 
-final activeLanguageProvider =
-    NotifierProvider<ActiveLanguageNotifier, String>(ActiveLanguageNotifier.new);
+final activeTrackIdProvider =
+    NotifierProvider<ActiveTrackIdNotifier, String?>(ActiveTrackIdNotifier.new);
+
+final activeTrackProvider = Provider<LanguageTrack?>((ref) {
+  final tracks = ref.watch(tracksStreamProvider).value;
+  final activeId = ref.watch(activeTrackIdProvider);
+  if (tracks == null || tracks.isEmpty) return null;
+  if (activeId == null) return tracks.first;
+  for (final t in tracks) {
+    if (t.id == activeId) return t;
+  }
+  return tracks.first;
+});
 
 class ActiveTabNotifier extends Notifier<int> {
   @override
@@ -73,32 +93,37 @@ final activeTabProvider =
     NotifierProvider<ActiveTabNotifier, int>(ActiveTabNotifier.new);
 
 final fsrsServiceProvider = Provider<FsrsService>((ref) {
-  final retention = ref.watch(settingsStreamProvider).value?.desiredRetention ?? 0.90;
+  final retention =
+      ref.watch(settingsStreamProvider).value?.desiredRetention ?? 0.90;
   return FsrsService(desiredRetention: retention);
 });
 
 final todayTelemetryProvider = StreamProvider<TodayTelemetry>((ref) {
-  final lang = ref.watch(activeLanguageProvider);
+  final trackId = ref.watch(activeTrackIdProvider);
+  if (trackId == null) return Stream.value(TodayTelemetry.empty());
   final dailyCap = ref.watch(settingsStreamProvider).value?.dailyNewCap ?? 10;
   return ref
       .watch(databaseProvider)
       .fsrsDao
-      .watchTelemetry(lang, dailyNewCap: dailyCap);
+      .watchTelemetry(trackId, dailyNewCap: dailyCap);
 });
 
 final pendingInboxProvider = StreamProvider<List<InboxItem>>((ref) {
-  final lang = ref.watch(activeLanguageProvider);
-  return ref.watch(databaseProvider).inboxDao.watchPending(lang);
+  final trackId = ref.watch(activeTrackIdProvider);
+  if (trackId == null) return Stream.value(const <InboxItem>[]);
+  return ref.watch(databaseProvider).inboxDao.watchPending(trackId);
 });
 
 final pendingInboxCountProvider = StreamProvider<int>((ref) {
-  final lang = ref.watch(activeLanguageProvider);
-  return ref.watch(databaseProvider).inboxDao.watchPendingCount(lang);
+  final trackId = ref.watch(activeTrackIdProvider);
+  if (trackId == null) return Stream.value(0);
+  return ref.watch(databaseProvider).inboxDao.watchPendingCount(trackId);
 });
 
 final lexiconCountsProvider = StreamProvider<LexiconCounts>((ref) {
-  final lang = ref.watch(activeLanguageProvider);
-  return ref.watch(databaseProvider).lexicalDao.watchCounts(lang);
+  final trackId = ref.watch(activeTrackIdProvider);
+  if (trackId == null) return Stream.value(LexiconCounts.empty);
+  return ref.watch(databaseProvider).lexicalDao.watchCounts(trackId);
 });
 
 class LexiconFilterNotifier extends Notifier<LexiconFilter> {
@@ -108,16 +133,22 @@ class LexiconFilterNotifier extends Notifier<LexiconFilter> {
   void setSegment(String segment) {
     final currentSearch = state.searchQuery;
     switch (segment) {
+      case 'new':
+        state = LexiconFilter(
+          searchQuery: currentSearch,
+          states: const {'unknown'},
+        );
+        break;
       case 'active':
         state = LexiconFilter(
           searchQuery: currentSearch,
           states: const {'active_used'},
         );
         break;
-      case 'diffs':
+      case 'upgrades':
         state = LexiconFilter(
           searchQuery: currentSearch,
-          c1DiffsOnly: true,
+          upgradesOnly: true,
         );
         break;
       case 'trap':
@@ -144,7 +175,7 @@ class LexiconFilterNotifier extends Notifier<LexiconFilter> {
     if (!next.remove(value)) next.add(value);
     state = state.copyWith(
       states: next,
-      c1DiffsOnly: false,
+      upgradesOnly: false,
       interferencesOnly: false,
     );
   }
@@ -172,9 +203,13 @@ final lexiconFilterProvider =
 );
 
 final filteredLexiconProvider = StreamProvider<List<LexicalEntryListItem>>((ref) {
-  final lang = ref.watch(activeLanguageProvider);
+  final trackId = ref.watch(activeTrackIdProvider);
+  if (trackId == null) return Stream.value(const <LexicalEntryListItem>[]);
   final filter = ref.watch(lexiconFilterProvider);
-  return ref.watch(databaseProvider).lexicalDao.watchFilteredEntries(lang, filter);
+  return ref
+      .watch(databaseProvider)
+      .lexicalDao
+      .watchFilteredEntries(trackId, filter);
 });
 
 final entryDetailProvider =

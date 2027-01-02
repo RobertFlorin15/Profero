@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:profero/core/platform/android_bridge.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
 import 'package:profero/core/utils/canonical_normalizer.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/fsrs_dao.dart';
 import 'package:profero/data/db/daos/settings_dao.dart';
 import 'package:profero/domain/services/delta_parser.dart';
@@ -21,6 +22,8 @@ import 'package:profero/features/shared/floating_bottom_nav.dart';
 import 'package:profero/features/shared/profero_header.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/features/today/today_screen.dart';
+import 'package:profero/features/tracks/track_setup_screen.dart';
+import 'package:profero/features/tracks/track_switcher_sheet.dart';
 import 'package:profero/providers/app_providers.dart';
 
 class AppShell extends ConsumerStatefulWidget {
@@ -68,17 +71,24 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   /// 3-way Android Share router:
-  /// 1) LLM JSON delta v1.0 -> Review & Confirm (Step 2)
-  /// 2) Readest export (.json/.md/.txt) -> Readest Import Sheet
+  /// 1) LLM JSON delta -> Review & Confirm (Step 2)
+  /// 2) Readest / Markdown export -> Import Sheet
   /// 3) Plain text quote -> Quick Capture Sheet
-  void _routeIncomingShare(IncomingSharePayload payload) {
+  Future<void> _routeIncomingShare(IncomingSharePayload payload) async {
     if (!mounted) return;
     final body = payload.body.trim();
     if (body.isEmpty) return;
 
+    final tracks = await ref.read(databaseProvider).tracksDao.getAllTracks();
+    if (!mounted || tracks.isEmpty) return;
+
     if (DeltaParser.looksLikeDeltaPayload(body)) {
-      final lang = ref.read(activeLanguageProvider);
-      final parsed = DeltaParser.parse(body, fallbackLanguage: lang);
+      final fallbackId = ref.read(activeTrackIdProvider) ?? tracks.first.id;
+      final parsed = DeltaParser.parse(
+        body,
+        tracks: tracks,
+        fallbackTrackId: fallbackId,
+      );
       if (parsed.isOk) {
         JsonImportSheet.show(
           context,
@@ -121,6 +131,9 @@ class _AppShellState extends ConsumerState<AppShell>
       if (elapsed > const Duration(minutes: 90)) return;
     }
 
+    final tracks = await db.tracksDao.getAllTracks();
+    if (tracks.isEmpty) return;
+
     final bridge = ref.read(androidBridgeProvider);
     final hasText = await bridge.hasPlainTextClipboard();
     if (!hasText) return;
@@ -134,7 +147,8 @@ class _AppShellState extends ConsumerState<AppShell>
 
     final parsed = DeltaParser.parse(
       raw,
-      fallbackLanguage: ref.read(activeLanguageProvider),
+      tracks: tracks,
+      fallbackTrackId: ref.read(activeTrackIdProvider) ?? tracks.first.id,
     );
     if (!parsed.isOk || !mounted) return;
 
@@ -158,23 +172,28 @@ class _AppShellState extends ConsumerState<AppShell>
     }
   }
 
-  Future<void> _copyBriefAndOpenSheet() async {
-    final lang = ref.read(activeLanguageProvider);
-    final brief = await ref.read(briefBuilderProvider).build(lang);
-    await Clipboard.setData(ClipboardData(text: brief.jsonPayload));
+  Future<void> _copyBriefAndOpenSheet(LanguageTrack track) async {
+    final settings = await ref.read(databaseProvider).settingsDao.getSettings();
+    final brief = await ref.read(briefBuilderProvider).build(track);
+    await Clipboard.setData(
+      ClipboardData(
+        text: brief.textToCopy(
+          includeSystemPrompt: settings.includePromptInBrief,
+        ),
+      ),
+    );
     await ref.read(databaseProvider).settingsDao.setValue(
           SettingKeys.lastBriefCopiedAt,
           DateTime.now().toUtc().toIso8601String(),
         );
     if (!mounted) return;
-    await SessionBriefSheet.show(context, brief);
+    await SessionBriefSheet.show(context, track: track, initialBrief: brief);
   }
 
-  Future<void> _openFsrsQueue() async {
-    final lang = ref.read(activeLanguageProvider);
+  Future<void> _openFsrsQueue(LanguageTrack track) async {
     final settings = await ref.read(databaseProvider).settingsDao.getSettings();
     final queue = await ref.read(databaseProvider).fsrsDao.getDueQueue(
-          lang,
+          track.id,
           dailyNewCap: settings.dailyNewCap,
         );
     if (!mounted) return;
@@ -182,14 +201,15 @@ class _AppShellState extends ConsumerState<AppShell>
       showProferoToast(
         context,
         title: 'Queue clear',
-        subtitle: 'No FSRS cards are due for ${lang.toUpperCase()} right now.',
+        subtitle:
+            'No FSRS cards are due for ${track.targetLangName} right now.',
       );
       return;
     }
     final completed = await FsrsReviewScreen.open(
       context,
       queue: queue,
-      language: lang,
+      track: track,
     );
     if (!mounted || completed == 0) return;
     showProferoToast(
@@ -203,19 +223,31 @@ class _AppShellState extends ConsumerState<AppShell>
     final db = ref.read(databaseProvider);
     final detail = await db.lexicalDao.watchEntryDetail(entryId).first;
     if (!mounted || detail?.activeCard == null) return;
+    final track = await db.tracksDao.getById(detail!.entry.trackId);
+    if (!mounted || track == null) return;
     await FsrsReviewScreen.open(
       context,
       queue: [
-        ReviewQueueItem(card: detail!.activeCard!, entry: detail.entry),
+        ReviewQueueItem(card: detail.activeCard!, entry: detail.entry),
       ],
-      language: detail.entry.language,
+      track: track,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final activeLang = ref.watch(activeLanguageProvider);
+    final tracksAsync = ref.watch(tracksStreamProvider);
+    final activeTrack = ref.watch(activeTrackProvider);
     final activeTab = ref.watch(activeTabProvider);
+
+    // Avoid flashing Onboarding before Drift emits existing tracks.
+    if (tracksAsync.isLoading && !tracksAsync.hasValue) {
+      return const Scaffold(backgroundColor: ProferoColors.amoled);
+    }
+
+    if (activeTrack == null) {
+      return const TrackSetupScreen.onboarding();
+    }
 
     return Scaffold(
       backgroundColor: ProferoColors.amoled,
@@ -224,9 +256,8 @@ class _AppShellState extends ConsumerState<AppShell>
         child: Column(
           children: [
             ProferoHeader(
-              activeLanguage: activeLang,
-              onLanguageChanged: (lang) =>
-                  ref.read(activeLanguageProvider.notifier).setLanguage(lang),
+              activeTrack: activeTrack,
+              onOpenTrackSwitcher: () => TrackSwitcherSheet.show(context),
               onOpenSettings: () => SettingsScreen.open(context),
             ),
             Expanded(
@@ -236,10 +267,11 @@ class _AppShellState extends ConsumerState<AppShell>
                     index: activeTab,
                     children: [
                       TodayScreen(
-                        onOpenFsrs: _openFsrsQueue,
+                        track: activeTrack,
+                        onOpenFsrs: () => _openFsrsQueue(activeTrack),
                         onOpenInbox: () =>
                             ref.read(activeTabProvider.notifier).setTab(1),
-                        onCopyBrief: _copyBriefAndOpenSheet,
+                        onCopyBrief: () => _copyBriefAndOpenSheet(activeTrack),
                         onOpenJsonImport: () => JsonImportSheet.show(context),
                         onReviewClipboard: (cand) {
                           JsonImportSheet.show(
@@ -251,13 +283,15 @@ class _AppShellState extends ConsumerState<AppShell>
                         onDismissClipboard: _dismissClipboard,
                       ),
                       InboxScreen(
+                        track: activeTrack,
                         onOpenReadestImport: () =>
                             ReadestImportSheet.show(context),
                         onOpenQuickCapture: () =>
                             QuickCaptureSheet.show(context),
-                        onCopyBrief: _copyBriefAndOpenSheet,
+                        onCopyBrief: () => _copyBriefAndOpenSheet(activeTrack),
                       ),
                       LexiconScreen(
+                        track: activeTrack,
                         onReviewEntryCard: (target) =>
                             _openSingleEntryReview(target.entryId),
                       ),

@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
+import 'package:profero/data/db/app_database.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 
 class ProferoHeader extends StatelessWidget {
   const ProferoHeader({
     super.key,
-    required this.activeLanguage,
-    required this.onLanguageChanged,
+    required this.activeTrack,
+    required this.onOpenTrackSwitcher,
     required this.onOpenSettings,
   });
 
-  final String activeLanguage;
-  final ValueChanged<String> onLanguageChanged;
+  final LanguageTrack activeTrack;
+  final VoidCallback onOpenTrackSwitcher;
   final VoidCallback onOpenSettings;
 
   @override
@@ -35,9 +37,9 @@ class ProferoHeader extends StatelessWidget {
           ),
           Row(
             children: [
-              LangSegmentedToggle(
-                activeLanguage: activeLanguage,
-                onChanged: onLanguageChanged,
+              TrackSelectorPill(
+                track: activeTrack,
+                onTap: onOpenTrackSwitcher,
               ),
               const SizedBox(width: 8),
               GestureDetector(
@@ -73,86 +75,200 @@ class ProferoHeader extends StatelessWidget {
   }
 }
 
-class LangSegmentedToggle extends StatelessWidget {
-  const LangSegmentedToggle({
+class TrackSelectorPill extends StatelessWidget {
+  const TrackSelectorPill({
     super.key,
-    required this.activeLanguage,
-    required this.onChanged,
-    this.compact = false,
+    required this.track,
+    required this.onTap,
   });
 
-  final String activeLanguage;
-  final ValueChanged<String> onChanged;
-  final bool compact;
+  final LanguageTrack track;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(compact ? 2 : 3),
-      decoration: BoxDecoration(
-        color: ProferoColors.surface,
-        borderRadius: BorderRadius.circular(ProferoRadii.pill),
-        border: Border.all(color: ProferoColors.subtleBorder, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _LangButton(
-            label: 'EN',
-            active: activeLanguage == 'en',
-            compact: compact,
-            onTap: () => onChanged('en'),
+    return Semantics(
+      button: true,
+      label: 'Switch language track (${track.targetLangName})',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 30,
+          padding: const EdgeInsets.only(left: 12, right: 9),
+          decoration: BoxDecoration(
+            color: ProferoColors.surface,
+            borderRadius: BorderRadius.circular(ProferoRadii.pill),
+            border: Border.all(color: ProferoColors.subtleBorder, width: 1),
           ),
-          const SizedBox(width: 2),
-          _LangButton(
-            label: 'IT',
-            active: activeLanguage == 'it',
-            compact: compact,
-            onTap: () => onChanged('it'),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                track.targetLangCode.toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                  color: ProferoColors.textPrimary,
+                  fontFeatures: ProferoText.tabular,
+                ),
+              ),
+              const Text(
+                ' · ',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: ProferoColors.textMuted,
+                ),
+              ),
+              Text(
+                track.shortRangeLabel,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.3,
+                  color: ProferoColors.textProse,
+                  fontFeatures: ProferoText.tabular,
+                ),
+              ),
+              const SizedBox(width: 3),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 14,
+                color: ProferoColors.textSecondary,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _LangButton extends StatelessWidget {
-  const _LangButton({
-    required this.label,
-    required this.active,
-    required this.compact,
-    required this.onTap,
+/// Compact track selector used inside modal sheets (Quick Capture, JSON Import).
+class TrackPickerPill extends StatelessWidget {
+  const TrackPickerPill({
+    super.key,
+    required this.tracks,
+    required this.selectedTrackId,
+    required this.onChanged,
   });
 
-  final String label;
-  final bool active;
-  final bool compact;
-  final VoidCallback onTap;
+  final List<LanguageTrack> tracks;
+  final String selectedTrackId;
+  final ValueChanged<LanguageTrack> onChanged;
+
+  LanguageTrack get _current {
+    for (final t in tracks) {
+      if (t.id == selectedTrackId) return t;
+    }
+    return tracks.first;
+  }
+
+  Future<void> _openPicker(BuildContext context) async {
+    if (tracks.length <= 1) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: ProferoColors.sheetScrim,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: ProferoColors.surface,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(ProferoRadii.sheet),
+          ),
+          border: Border(top: BorderSide(color: ProferoColors.hairline)),
+        ),
+        padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('SELECT TRACK', style: ProferoText.microLabel),
+              const SizedBox(height: 10),
+              ...tracks.map((t) {
+                final active = t.id == selectedTrackId;
+                return GestureDetector(
+                  onTap: () {
+                    onChanged(t);
+                    Navigator.of(ctx).pop();
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: ProferoColors.subtleBorder),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${t.targetLangName} · ${t.shortRangeLabel}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight:
+                                active ? FontWeight.w600 : FontWeight.w400,
+                            color: ProferoColors.textPrimary,
+                          ),
+                        ),
+                        if (active)
+                          const Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: ProferoColors.textPrimary,
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (tracks.isEmpty) return const SizedBox.shrink();
+    final cur = _current;
     return GestureDetector(
-      onTap: onTap,
+      onTap: () => _openPicker(context),
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 9 : 11,
-          vertical: compact ? 3.5 : 5,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: active ? ProferoColors.activeChip : Colors.transparent,
+          color: ProferoColors.surface,
           borderRadius: BorderRadius.circular(ProferoRadii.pill),
+          border: Border.all(color: ProferoColors.hairline),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: compact ? 9.5 : 10.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.84,
-            color: active
-                ? ProferoColors.textPrimary
-                : ProferoColors.textSecondary,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              cur.shortBadgeLabel,
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.4,
+                color: ProferoColors.textPrimary,
+                fontFeatures: ProferoText.tabular,
+              ),
+            ),
+            if (tracks.length > 1) ...[
+              const SizedBox(width: 2),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 13,
+                color: ProferoColors.textSecondary,
+              ),
+            ],
+          ],
         ),
       ),
     );
