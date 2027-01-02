@@ -213,5 +213,76 @@ void main() {
       );
       expect(afterSecond!.state, 'passive_recognized');
     });
+
+    test('unified queue promotes queued grammar rule to studying on first drill and never to applied', () async {
+      final topicId = await db.grammarDao.upsertTopicManual(
+        trackId: enTrack.id,
+        title: 'Mixed Conditionals',
+        canonicalOverride: 'mixed_conditionals',
+        cefrLevel: 'B2',
+        category: 'tense_aspect',
+        state: 'queued',
+        formula: 'If + past perf, would + V',
+        summary: 'Past condition, present result.',
+        contrastNote: '',
+      );
+      await db.grammarDao.addDrillCardIfAbsent(
+        topicId: topicId,
+        trackId: enTrack.id,
+        exerciseType: 'cloze',
+        prompt: 'If I had studied, I _____ fluently now.',
+        cue: 'speak',
+        answer: 'would speak',
+        explanation: 'Present consequence.',
+        dueAt: DateTime.now().toUtc().subtract(const Duration(minutes: 5)),
+      );
+
+      final grammarQueue = await db.grammarDao.getDueGrammarQueue(enTrack.id);
+      expect(grammarQueue, hasLength(1));
+      expect(grammarQueue.single.topic.state, 'queued');
+
+      final service = FsrsService(desiredRetention: 0.90, enableFuzzing: false);
+      final unified = UnifiedReviewSessionQueue(
+        grammarQueue.map(GrammarReviewItem.new).toList(),
+      );
+
+      final againRes = await service.applyUnifiedRating(
+        db.fsrsDao,
+        db.grammarDao,
+        unified.current!,
+        fsrs.Rating.again,
+      );
+      expect(againRes.requeueIntraday, isTrue);
+      unified.advance(
+        updatedItem: againRes.updatedItem,
+        requeueIntraday: againRes.requeueIntraday,
+      );
+      expect(unified.remainingCount, 1);
+
+      final afterFirst =
+          await db.grammarDao.findByCanonical(enTrack.id, 'mixed_conditionals');
+      expect(afterFirst!.state, 'studying');
+
+      final easyRes = await service.applyUnifiedRating(
+        db.fsrsDao,
+        db.grammarDao,
+        unified.current!,
+        fsrs.Rating.easy,
+      );
+      expect(easyRes.requeueIntraday, isFalse);
+      unified.advance(
+        updatedItem: easyRes.updatedItem,
+        requeueIntraday: easyRes.requeueIntraday,
+      );
+      expect(unified.isEmpty, isTrue);
+
+      final afterEasy =
+          await db.grammarDao.findByCanonical(enTrack.id, 'mixed_conditionals');
+      expect(afterEasy!.state, 'studying');
+
+      final telemetry = await db.fsrsDao.computeTelemetry(enTrack.id);
+      expect(telemetry.last14Days.last.reviews, greaterThanOrEqualTo(2));
+      expect(telemetry.dueFsrsCount, 1); // 1 lexical card still due
+    });
   });
 }

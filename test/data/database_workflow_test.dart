@@ -254,7 +254,7 @@ void main() {
     );
   });
 
-  test('BriefBuilder builds Schema v2.0 briefs with focus_topics even with zero captures', () async {
+  test('BriefBuilder builds Schema v2.1 briefs with focus_topics and active_grammar_targets', () async {
     final koTrack = await db.tracksDao.createTrack(
       idOverride: 'ko-beginner',
       targetLangCode: 'ko',
@@ -267,6 +267,17 @@ void main() {
       usesNonLatinScript: true,
       focusTopics: const ['Ordering food & cafes', 'Greetings'],
     );
+    await db.grammarDao.upsertTopicManual(
+      trackId: koTrack.id,
+      title: 'Polite Ending -아/어요',
+      canonicalOverride: 'polite_a_eo_yo',
+      cefrLevel: 'A1',
+      category: 'politeness',
+      state: 'studying',
+      formula: 'V-stem + 아/어요',
+      summary: 'Standard polite present ending.',
+      contrastNote: '',
+    );
 
     final builder = BriefBuilder(db);
     final brief = await builder.build(
@@ -276,29 +287,37 @@ void main() {
     );
     expect(brief.captureCount, 0);
     expect(brief.topicCount, 2);
-    expect(brief.jsonPayload, contains('"schema_version": "2.0"'));
+    expect(brief.grammarTargetCount, 1);
+    expect(brief.jsonPayload, contains('"schema_version": "2.1"'));
     expect(brief.jsonPayload, contains('"track_id": "ko-beginner"'));
+    expect(brief.jsonPayload, contains('active_grammar_targets'));
+    expect(brief.jsonPayload, contains('polite_a_eo_yo'));
     expect(brief.jsonPayload, contains('Polite requests at a bakery'));
     expect(brief.jsonPayload, isNot(contains('known_interferences')));
   });
 
-  test('BackupService v2 round-trips language_tracks and writes VACUUM INTO .db', () async {
+  test('BackupService v3 round-trips grammar tables and writes VACUUM INTO .db', () async {
     await seedDemoData(db);
     final backup = BackupService(db);
     final beforeStats = await db.settingsDao.watchDbStats().first;
     expect(beforeStats.totalTracks, 3);
+    expect(beforeStats.totalGrammarTopics, greaterThanOrEqualTo(9));
     final snapshot = await backup.buildJsonSnapshot();
+    expect(snapshot, contains('"backup_version": 3'));
+    expect(snapshot, contains('"grammar_topics"'));
 
     await clearAllProferoData(db);
     final emptyStats = await db.settingsDao.watchDbStats().first;
     expect(emptyStats.totalTracks, 0);
     expect(emptyStats.totalChunks, 0);
+    expect(emptyStats.totalGrammarTopics, 0);
 
     final restoredCount = await backup.restoreJsonSnapshot(snapshot);
     final afterStats = await db.settingsDao.watchDbStats().first;
     expect(restoredCount, beforeStats.totalChunks);
     expect(afterStats.totalTracks, 3);
     expect(afterStats.totalChunks, beforeStats.totalChunks);
+    expect(afterStats.totalGrammarTopics, beforeStats.totalGrammarTopics);
     expect(afterStats.totalInterferences, beforeStats.totalInterferences);
     expect(afterStats.totalInboxPending, beforeStats.totalInboxPending);
 
@@ -307,6 +326,188 @@ void main() {
       final dbFile = await backup.exportSqliteDbFile(targetDir: tmpDir);
       expect(await dbFile.exists(), isTrue);
       expect(await dbFile.length(), greaterThan(4096));
+    } finally {
+      await tmpDir.delete(recursive: true);
+    }
+  });
+
+  test('Grammar delta commit upserts, deduplicates drills, and never downgrades applied', () async {
+    final itTrack = await db.tracksDao.createTrack(
+      idOverride: 'it-reactivation',
+      targetLangCode: 'it',
+      targetLangName: 'Italian',
+      nativeLangCode: 'ro',
+      nativeLangName: 'Romanian',
+      scenario: LearningScenario.reactivation,
+      currentLevel: 'Rusty',
+      targetLevel: 'Fluent',
+      trackInterference: true,
+    );
+
+    final d1 = DeltaParser.parse(
+      '''
+{
+  "schema_version": "2.1",
+  "track_id": "it-reactivation",
+  "grammar_updates": [
+    {
+      "canonical": "congiuntivo_presente",
+      "title": "Congiuntivo Presente",
+      "cefr_level": "B1",
+      "category": "mood_voice",
+      "state": "studying",
+      "formula": "che + -i/-a",
+      "examples": [
+        {
+          "kind": "contrast",
+          "sentence": "Credo che sia vero.",
+          "wrong_sentence": "Credo che è vero."
+        }
+      ],
+      "drill_cards": [
+        {
+          "exercise_type": "conjugate",
+          "prompt": "Credo che _____ (essere) vero.",
+          "cue": "essere",
+          "answer": "sia",
+          "explanation": "Opinion verb."
+        }
+      ]
+    }
+  ]
+}
+''',
+      tracks: [itTrack],
+      fallbackTrackId: itTrack.id,
+    ).delta!;
+    final s1 = await committer.commit(d1);
+    expect(s1.grammarTopicsInserted, 1);
+    expect(s1.grammarDrillsAdded, 1);
+
+    // Promote to applied
+    final promo = DeltaParser.parse(
+      '''
+{
+  "schema_version": "2.1",
+  "track_id": "it-reactivation",
+  "grammar_promotions": [
+    {
+      "canonical": "congiuntivo_presente",
+      "user_example": "Penso che tu abbia ragione."
+    }
+  ]
+}
+''',
+      tracks: [itTrack],
+      fallbackTrackId: itTrack.id,
+    ).delta!;
+    await committer.commit(promo);
+
+    // Re-import as queued with duplicate drill must NOT downgrade applied or duplicate drill
+    final d2 = DeltaParser.parse(
+      '''
+{
+  "schema_version": "2.1",
+  "track_id": "it-reactivation",
+  "grammar_updates": [
+    {
+      "canonical": "congiuntivo_presente",
+      "title": "Congiuntivo Presente",
+      "state": "queued",
+      "drill_cards": [
+        {
+          "exercise_type": "conjugate",
+          "prompt": "Credo che _____ (essere) vero.",
+          "cue": "essere",
+          "answer": "sia"
+        }
+      ]
+    }
+  ]
+}
+''',
+      tracks: [itTrack],
+      fallbackTrackId: itTrack.id,
+    ).delta!;
+    await committer.annotateDedupStatus(d2);
+    expect(d2.grammarUpdates.single.dedupStatus, DeltaDedupStatus.alreadyActive);
+    final s2 = await committer.commit(d2);
+    expect(s2.grammarTopicsMerged, 1);
+    expect(s2.grammarDrillsAdded, 0);
+
+    final topic =
+        await db.grammarDao.findByCanonical(itTrack.id, 'congiuntivo_presente');
+    expect(topic!.state, 'applied');
+    final detail = await db.grammarDao.watchTopicDetail(topic.id).first;
+    expect(detail!.cards, hasLength(1));
+    expect(detail.examples, hasLength(2));
+  });
+
+  test('non-destructive SQLite migration v2 -> v3 preserves existing tracks and entries', () async {
+    final tmpDir = await Directory.systemTemp.createTemp('profero_mig_v2_v3_');
+    final dbFile = File('${tmpDir.path}/profero_v2.db');
+    try {
+      // Create a genuine v2 database using Drift schema with only v2 tables,
+      // then stamp PRAGMA user_version = 2 and drop grammar tables.
+      final seedDb = AppDatabase(NativeDatabase(dbFile));
+      final track = await seedDb.tracksDao.createTrack(
+        idOverride: 'it-reactivation',
+        targetLangCode: 'it',
+        targetLangName: 'Italian',
+        nativeLangCode: 'ro',
+        nativeLangName: 'Romanian',
+        scenario: LearningScenario.reactivation,
+        currentLevel: 'Rusty',
+        targetLevel: 'Fluent',
+      );
+      final now = DateTime.now().toUtc();
+      await seedDb.into(seedDb.lexicalEntries).insert(
+            LexicalEntriesCompanion.insert(
+              trackId: track.id,
+              canonical: 'dipendere da [qlcs]',
+              displayChunk: 'dipendere da [qlcs]',
+              category: 'syntax',
+              createdAt: now,
+              updatedAt: now,
+              stateChangedAt: now,
+            ),
+          );
+      await seedDb.customStatement('DROP TABLE grammar_review_logs');
+      await seedDb.customStatement('DROP TABLE grammar_cards');
+      await seedDb.customStatement('DROP TABLE grammar_examples');
+      await seedDb.customStatement('DROP TABLE grammar_topics');
+      await seedDb.customStatement('PRAGMA user_version = 2');
+      await seedDb.close();
+
+      // Re-open with v3 AppDatabase — should run additive migration v2 -> v3
+      final upgradedDb = AppDatabase(NativeDatabase(dbFile));
+      final tracksAfter = await upgradedDb.tracksDao.getAllTracks();
+      expect(tracksAfter, hasLength(1));
+      expect(tracksAfter.single.id, 'it-reactivation');
+
+      final entryAfter = await upgradedDb.lexicalDao
+          .findByCanonical('it-reactivation', 'dipendere da [qlcs]');
+      expect(entryAfter, isNotNull);
+
+      final counts = await upgradedDb.grammarDao.computeCounts('it-reactivation');
+      expect(counts.all, 0);
+
+      // Verify new grammar tables accept writes immediately
+      await upgradedDb.grammarDao.upsertTopicManual(
+        trackId: 'it-reactivation',
+        title: 'Congiuntivo Presente',
+        cefrLevel: 'B1',
+        category: 'mood_voice',
+        state: 'queued',
+        formula: 'che + -i/-a',
+        summary: 'Opinion trigger.',
+        contrastNote: '',
+      );
+      expect(
+        (await upgradedDb.grammarDao.computeCounts('it-reactivation')).all,
+        1,
+      );
+      await upgradedDb.close();
     } finally {
       await tmpDir.delete(recursive: true);
     }

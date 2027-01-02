@@ -202,5 +202,128 @@ Good luck!
       expect(DeltaParser.parse('{bad json}').isOk, isFalse);
       expect(DeltaParser.parse('{"schema_version":"2.0"}').isOk, isFalse);
     });
+
+    test('parses Schema v2.1 grammar-only payload with promotions and 4 drill types', () {
+      const payload = '''
+```json
+{
+  "schema_version": "2.1",
+  "track_id": "it-reactivation",
+  "language": "it",
+  "session_summary": "Studied Congiuntivo Presente.",
+  "grammar_promotions": [
+    {
+      "canonical": "stare_gerundio",
+      "user_example": "Sto studiando con costanza."
+    }
+  ],
+  "grammar_updates": [
+    {
+      "canonical": "congiuntivo_presente",
+      "title": "Congiuntivo Presente",
+      "cefr_level": "B1",
+      "category": "mood_voice",
+      "state": "studying",
+      "formula": "credo che + -i / -a",
+      "summary": "Used after opinion/doubt verbs.",
+      "contrast_note": "RO: indicative vs IT congiuntivo.",
+      "examples": [
+        {
+          "kind": "contrast",
+          "sentence": "Credo che lui sia pronto.",
+          "wrong_sentence": "Credo che lui è pronto.",
+          "translation": "I think he is ready.",
+          "note": "Opinion verb triggers congiuntivo."
+        }
+      ],
+      "drill_cards": [
+        {
+          "exercise_type": "cloze",
+          "prompt": "Penso che tu avere ragione.",
+          "cue": "avere",
+          "answer": "abbia",
+          "explanation": "Use congiuntivo."
+        },
+        {
+          "exercise_type": "conjugate",
+          "prompt": "Credo che lei _____ (essere) qui.",
+          "cue": "essere · 3sg",
+          "answer": "sia",
+          "explanation": "Irregular congiuntivo."
+        },
+        {
+          "exercise_type": "transform",
+          "prompt": "Anche se piove, usciamo.",
+          "cue": "Use benché",
+          "answer": "Benché piova, usciamo.",
+          "explanation": "Benché triggers congiuntivo."
+        },
+        {
+          "exercise_type": "error_fix",
+          "prompt": "Non credo che viene oggi.",
+          "cue": "Fix mood",
+          "answer": "Non credo che venga oggi.",
+          "explanation": "Negated belief takes congiuntivo."
+        }
+      ]
+    }
+  ]
+}
+```
+''';
+
+      expect(DeltaParser.looksLikeDeltaPayload(payload), isTrue);
+      final res = DeltaParser.parse(
+        payload,
+        tracks: tracks,
+        fallbackTrackId: 'en-level_up',
+      );
+      expect(res.isOk, isTrue);
+      final delta = res.delta!;
+      expect(delta.schemaVersion, '2.1');
+      expect(delta.trackId, 'it-reactivation');
+      expect(delta.grammarPromotions.single.canonical, 'stare_gerundio');
+      expect(delta.grammarUpdates.single.drillCards, hasLength(4));
+      expect(
+        delta.grammarUpdates.single.drillCards.map((d) => d.exerciseType).toList(),
+        ['cloze', 'conjugate', 'transform', 'error_fix'],
+      );
+      expect(delta.grammarUpdates.single.drillCards.first.prompt, contains('_____'));
+    });
+
+    test('auto-repairs malformed grammar v2.1 JSON', () {
+      const broken = '''
+{
+  "schema_version": "2.1",
+  "track_id": "ja-beginner",
+  "language": ja,
+  "grammar_updates": [
+    {
+      "canonical": "tai_desu",
+      "title": "Wanting to Do",
+      "cefr_level": ,
+      "formula": "V-stem + たいです",
+      "drill_cards": [
+        {
+          "exercise_type": "cloze",
+          "prompt": "ラーメンを_____です。",
+          "answer": "食べたい",
+        },
+      ],
+    },
+  ],
+}
+''';
+      final res = DeltaParser.parse(
+        broken,
+        tracks: tracks,
+        fallbackTrackId: 'en-level_up',
+      );
+      expect(res.isOk, isTrue);
+      expect(res.wasAutoRepaired, isTrue);
+      expect(res.delta!.trackId, 'ja-beginner');
+      expect(res.delta!.grammarUpdates.single.canonical, 'tai_desu');
+      expect(res.delta!.grammarUpdates.single.drillCards, hasLength(1));
+    });
   });
 }
