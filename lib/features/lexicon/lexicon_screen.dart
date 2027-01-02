@@ -28,6 +28,7 @@ class ReviewStartTarget {
 class _LexiconScreenState extends ConsumerState<LexiconScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   bool _showFacetPanel = false;
+  bool _showSearch = false;
   String _segment = 'passive';
 
   @override
@@ -39,6 +40,15 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
   void _selectSegment(String seg) {
     setState(() => _segment = seg);
     ref.read(lexiconFilterProvider.notifier).setSegment(seg);
+  }
+
+  void _toggleSearch() {
+    setState(() => _showSearch = !_showSearch);
+    // Closing the field must not leave an invisible query filtering the list.
+    if (!_showSearch) {
+      _searchCtrl.clear();
+      ref.read(lexiconFilterProvider.notifier).setSearchQuery('');
+    }
   }
 
   @override
@@ -65,51 +75,34 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isIt
-                          ? 'INTERFERENCE RADAR'
-                          : (_segment == 'diffs'
-                              ? 'LEXICAL GRAPH · UPGRADES'
-                              : 'LEXICAL GRAPH'),
-                      style: ProferoText.microLabel,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      isIt ? 'Italian · RO → IT' : 'English B2 → C1',
-                      style: ProferoText.screenTitle,
-                    ),
-                  ],
+                child: Text(
+                  isIt ? 'Italian · RO → IT' : 'English B2 → C1',
+                  style: ProferoText.screenTitle,
                 ),
               ),
-              if (_segment == 'diffs' && !isIt)
-                ProferoStateBadge(
-                  label: '${counts?.c1Diffs ?? 0} UPGRADES',
-                  tone: BadgeTone.sage,
-                )
-              else if (_segment == 'trap' && isIt)
-                ProferoStateBadge(
-                  label: '${counts?.interferences ?? 0} TRAPS',
-                  tone: BadgeTone.terra,
-                )
-              else
-                ProferoInlineButton(
-                  label: _showFacetPanel ? 'Hide' : 'Filter',
-                  onPressed: () =>
-                      setState(() => _showFacetPanel = !_showFacetPanel),
-                ),
+              ProferoIconButton(
+                icon: Icons.search_rounded,
+                label: 'Search',
+                active: _showSearch,
+                onPressed: _toggleSearch,
+              ),
+              const SizedBox(width: 8),
+              ProferoIconButton(
+                icon: Icons.filter_list_rounded,
+                label: 'Filter',
+                active: _showFacetPanel,
+                onPressed: () =>
+                    setState(() => _showFacetPanel = !_showFacetPanel),
+              ),
             ],
           ),
           const SizedBox(height: 10),
 
-          // Search bar
+          if (_showSearch) ...[
           TextField(
+            autofocus: true,
             controller: _searchCtrl,
             onChanged: (v) =>
                 ref.read(lexiconFilterProvider.notifier).setSearchQuery(v),
@@ -144,6 +137,7 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
           ),
 
           const SizedBox(height: 8),
+          ],
 
           if (_showFacetPanel) ...[
             SingleChildScrollView(
@@ -225,63 +219,41 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
               ),
             ),
             const SizedBox(height: 8),
-          ] else ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    '${counts?.passive ?? 0} Passive · ${counts?.active ?? 0} Active · ${counts?.unknown ?? 0} Unknown',
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      letterSpacing: 0.5,
-                      color: ProferoColors.textMicro,
-                      fontFeatures: ProferoText.tabular,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${items.length} shown',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: ProferoColors.textMicro,
-                    fontFeatures: ProferoText.tabular,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
           ],
 
-          // Segmented Bar
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: ProferoColors.surface,
-              borderRadius: BorderRadius.circular(ProferoRadii.pill),
-              border: Border.all(color: ProferoColors.subtleBorder),
+          // Segment tabs
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: ProferoColors.subtleBorder),
+              ),
             ),
-            child: Row(
+            // Scrolls when large system fonts make the tabs wider than the screen.
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
               children: [
                 _SegmentBtn(
                   label: 'Passive',
+                  count: counts?.passive ?? 0,
                   active: _segment == 'passive',
                   onTap: () => _selectSegment('passive'),
                 ),
                 _SegmentBtn(
                   label: 'Active',
+                  count: counts?.active ?? 0,
                   active: _segment == 'active',
                   onTap: () => _selectSegment('active'),
                 ),
                 _SegmentBtn(
                   label: isIt ? 'RO → IT' : 'C1 Diffs',
+                  count: (isIt ? counts?.interferences : counts?.c1Diffs) ?? 0,
                   active: isIt ? _segment == 'trap' : _segment == 'diffs',
                   leadingDotColor: isIt ? ProferoColors.accentTerracotta : null,
                   onTap: () => _selectSegment(isIt ? 'trap' : 'diffs'),
                 ),
               ],
+            ),
             ),
           ),
 
@@ -319,9 +291,6 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
               ),
             ),
           ],
-
-          const SizedBox(height: 10),
-          const Divider(height: 1, thickness: 1, color: ProferoColors.subtleBorder),
 
           Expanded(
             child: items.isEmpty
@@ -369,59 +338,40 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
   Widget _buildEntryRow(LexicalEntryListItem item) {
     final e = item.entry;
     if (_segment == 'diffs' && e.b2Original != null) {
+      // The note lives in the detail sheet, one tap away.
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Row(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()}',
-                    overflow: TextOverflow.ellipsis,
-                    style: ProferoText.microLabel.copyWith(fontSize: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '“${e.b2Original}”',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: ProferoColors.textMicro,
+                      decoration: TextDecoration.lineThrough,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                ProferoStateBadge(
-                  label: formatStateShort(e.state),
-                  tone: e.state == 'active_used'
-                      ? BadgeTone.sage
-                      : BadgeTone.neutral,
-                ),
-              ],
-            ),
-            const SizedBox(height: 5),
-            Text(
-              '“${e.b2Original}”',
-              style: const TextStyle(
-                fontSize: 13,
-                color: ProferoColors.textMicro,
-                decoration: TextDecoration.lineThrough,
+                  const SizedBox(height: 5),
+                  Text(
+                    '“${e.displayChunk}”',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: ProferoColors.accentSage,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 3),
-            Text(
-              '“${e.displayChunk}”',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: ProferoColors.accentSage,
-              ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 16,
+              color: ProferoColors.textMicro,
             ),
-            if (e.note.isNotEmpty) ...[
-              const SizedBox(height: 5),
-              Text(
-                e.note,
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.45,
-                  color: ProferoColors.textSecondary,
-                ),
-              ),
-            ],
           ],
         ),
       );
@@ -504,55 +454,39 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
       );
     }
 
-    final dueText = _dueLabel(item);
+    // The tab already names the state, so badge only the exceptions.
+    final tabState =
+        _segment == 'active' ? 'active_used' : 'passive_recognized';
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13),
+      padding: const EdgeInsets.symmetric(vertical: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Text(
                   e.displayChunk,
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: ProferoColors.textPrimary,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              ProferoStateBadge(
-                label: e.isInterference ? 'RO → IT' : formatStateShort(e.state),
-                tone: e.isInterference
-                    ? BadgeTone.terra
-                    : e.state == 'active_used'
-                        ? BadgeTone.sage
-                        : e.state == 'unknown'
-                            ? BadgeTone.muted
-                            : BadgeTone.neutral,
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()}',
-                  overflow: TextOverflow.ellipsis,
-                  style: ProferoText.microLabel.copyWith(fontSize: 10),
+              if (e.isInterference || e.state != tabState) ...[
+                const SizedBox(width: 8),
+                ProferoStateBadge(
+                  label:
+                      e.isInterference ? 'RO → IT' : formatStateShort(e.state),
+                  tone: e.isInterference ? BadgeTone.terra : BadgeTone.neutral,
                 ),
-              ),
+              ],
               const SizedBox(width: 8),
               Text(
-                dueText,
+                _dueLabel(item),
                 style: const TextStyle(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   color: ProferoColors.textMicro,
                   fontFeatures: ProferoText.tabular,
                 ),
@@ -560,13 +494,15 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
             ],
           ),
           if (item.primaryContext != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               item.primaryContext!.sentence,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 13.5,
                 height: 1.5,
-                color: ProferoColors.textProse,
+                color: ProferoColors.textSecondary,
               ),
             ),
           ],
@@ -588,46 +524,50 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
 class _SegmentBtn extends StatelessWidget {
   const _SegmentBtn({
     required this.label,
+    required this.count,
     required this.active,
     required this.onTap,
     this.leadingDotColor,
   });
 
   final String label;
+  final int count;
   final bool active;
   final Color? leadingDotColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
+    final style = TextStyle(
+      fontSize: 13.5,
+      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+      color: active ? ProferoColors.textPrimary : ProferoColors.textMicro,
+      fontFeatures: ProferoText.tabular,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(right: 22),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? ProferoColors.activeChip : Colors.transparent,
-            borderRadius: BorderRadius.circular(ProferoRadii.pill),
+            border: Border(
+              bottom: BorderSide(
+                width: 2,
+                color: active ? ProferoColors.textPrimary : Colors.transparent,
+              ),
+            ),
           ),
-          alignment: Alignment.center,
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
               if (leadingDotColor != null) ...[
                 ProferoDot(color: leadingDotColor!),
                 const SizedBox(width: 6),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: active
-                      ? ProferoColors.textPrimary
-                      : ProferoColors.textSecondary,
-                ),
-              ),
+              Text(label, style: style),
+              const SizedBox(width: 4),
+              Text('$count', style: style),
             ],
           ),
         ),
