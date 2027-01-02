@@ -11,6 +11,7 @@ class SessionBriefBundle {
     required this.captureCount,
     required this.topicCount,
     required this.interferenceCount,
+    this.grammarTargetCount = 0,
     required this.usesLearningTargets,
   });
 
@@ -20,6 +21,7 @@ class SessionBriefBundle {
   final int captureCount;
   final int topicCount;
   final int interferenceCount;
+  final int grammarTargetCount;
   final bool usesLearningTargets;
 
   String textToCopy({required bool includeSystemPrompt}) {
@@ -59,6 +61,8 @@ class BriefBuilder {
     }
 
     final selectedCaptures = await _db.inboxDao.getSelected(track.id);
+    final grammarTargets =
+        await _db.grammarDao.getActiveStudyingTopics(track.id, limit: 3);
     final interferences = track.trackInterference
         ? await _db.lexicalDao.getRecentInterferences(track.id, limit: 5)
         : <LexicalEntry>[];
@@ -70,7 +74,7 @@ class BriefBuilder {
     ];
 
     final payload = <String, dynamic>{
-      'schema_version': '2.0',
+      'schema_version': '2.1',
       'track_id': track.id,
       'target_language': track.targetLangCode,
       'native_language': track.nativeLangCode,
@@ -81,6 +85,16 @@ class BriefBuilder {
         'learning_targets': targetEntries.map((e) => e.canonical).toList()
       else
         'passive_targets': targetEntries.map((e) => e.canonical).toList(),
+      if (grammarTargets.isNotEmpty)
+        'active_grammar_targets': grammarTargets
+            .map(
+              (g) => {
+                'canonical': g.canonical,
+                'title': g.title,
+                if (g.formula.isNotEmpty) 'formula': g.formula,
+              },
+            )
+            .toList(),
       'inbox_captures': selectedCaptures
           .map(
             (h) => {
@@ -112,6 +126,7 @@ class BriefBuilder {
       captureCount: selectedCaptures.length,
       topicCount: topics.length,
       interferenceCount: interferences.length,
+      grammarTargetCount: grammarTargets.length,
       usesLearningTargets: usesLearningTargets,
     );
   }

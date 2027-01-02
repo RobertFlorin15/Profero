@@ -70,6 +70,7 @@ class DbSummaryStats {
     required this.totalInterferences,
     required this.totalInboxPending,
     required this.totalSessions,
+    this.totalGrammarTopics = 0,
   });
 
   final int totalTracks;
@@ -77,6 +78,7 @@ class DbSummaryStats {
   final int totalInterferences;
   final int totalInboxPending;
   final int totalSessions;
+  final int totalGrammarTopics;
 }
 
 @DriftAccessor(
@@ -86,6 +88,7 @@ class DbSummaryStats {
     LexicalEntries,
     InboxItems,
     Sessions,
+    GrammarTopics,
   ],
 )
 class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin {
@@ -122,9 +125,16 @@ class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin 
         (SELECT COUNT(*) FROM lexical_entries) AS chunks,
         (SELECT COUNT(*) FROM lexical_entries WHERE is_interference = 1) AS traps,
         (SELECT COUNT(*) FROM inbox_items WHERE is_processed = 0) AS inbox_pending,
-        (SELECT COUNT(*) FROM sessions) AS sess_count
+        (SELECT COUNT(*) FROM sessions) AS sess_count,
+        (SELECT COUNT(*) FROM grammar_topics) AS grammar_count
       ''',
-      readsFrom: {languageTracks, lexicalEntries, inboxItems, sessions},
+      readsFrom: {
+        languageTracks,
+        lexicalEntries,
+        inboxItems,
+        sessions,
+        grammarTopics,
+      },
     ).watchSingle().map(
           (row) => DbSummaryStats(
             totalTracks: row.read<int>('tracks'),
@@ -132,6 +142,7 @@ class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin 
             totalInterferences: row.read<int>('traps'),
             totalInboxPending: row.read<int>('inbox_pending'),
             totalSessions: row.read<int>('sess_count'),
+            totalGrammarTopics: row.read<int>('grammar_count'),
           ),
         );
   }

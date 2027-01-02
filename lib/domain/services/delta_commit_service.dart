@@ -50,6 +50,34 @@ class DeltaCommitService {
       }
     }
 
+    for (final gp in delta.grammarPromotions) {
+      final existing = await _db.grammarDao.findByCanonical(
+        delta.trackId,
+        gp.canonical,
+      );
+      if (existing == null) {
+        gp.dedupStatus = DeltaDedupStatus.targetMissing;
+      } else if (existing.state == 'applied') {
+        gp.dedupStatus = DeltaDedupStatus.alreadyActive;
+      } else {
+        gp.dedupStatus = DeltaDedupStatus.mergesExisting;
+      }
+    }
+
+    for (final g in delta.grammarUpdates) {
+      final existing = await _db.grammarDao.findByCanonical(
+        delta.trackId,
+        g.canonical,
+      );
+      if (existing == null) {
+        g.dedupStatus = DeltaDedupStatus.newEntry;
+      } else if (existing.state == 'applied') {
+        g.dedupStatus = DeltaDedupStatus.alreadyActive;
+      } else {
+        g.dedupStatus = DeltaDedupStatus.mergesExisting;
+      }
+    }
+
     return delta;
   }
 
@@ -63,6 +91,10 @@ class DeltaCommitService {
     var interferencesApplied = 0;
     var relapsesRecorded = 0;
     var inboxArchived = 0;
+    var grammarPromotionsApplied = 0;
+    var grammarTopicsInserted = 0;
+    var grammarTopicsMerged = 0;
+    var grammarDrillsAdded = 0;
 
     await _db.transaction(() async {
       final selectedPromotions =
@@ -347,6 +379,133 @@ class DeltaCommitService {
       if (delta.processedInboxIds.isNotEmpty) {
         inboxArchived = await _db.inboxDao.markProcessed(delta.processedInboxIds);
       }
+
+      // 5) Grammar promotions: strict -> applied + user_produced example
+      final selectedGrammarPromotions =
+          delta.grammarPromotions.where((g) => g.selected).toList();
+      for (final gp in selectedGrammarPromotions) {
+        final key = normalizeCanonical(gp.canonical);
+        final existing =
+            await _db.grammarDao.findByCanonical(delta.trackId, key);
+        int topicId;
+        if (existing == null) {
+          topicId = await _db.grammarDao.upsertTopicManual(
+            trackId: delta.trackId,
+            title: gp.canonical.replaceAll('_', ' '),
+            canonicalOverride: key,
+            cefrLevel: '',
+            category: 'structure',
+            state: 'applied',
+            formula: '',
+            summary: '',
+            contrastNote: '',
+          );
+        } else {
+          topicId = existing.id;
+          if (existing.state != 'applied') {
+            await _db.grammarDao.updateTopicState(existing.id, 'applied');
+          }
+        }
+        if (gp.userExample.isNotEmpty) {
+          await _db.grammarDao.addExampleIfAbsent(
+            topicId: topicId,
+            kind: 'user_produced',
+            sentence: gp.userExample,
+            createdAt: now,
+          );
+        }
+        grammarPromotionsApplied++;
+      }
+
+      // 6) Grammar updates: canonical upsert per (trackId, canonical); never downgrade 'applied'
+      final selectedGrammarUpdates =
+          delta.grammarUpdates.where((g) => g.selected).toList();
+      for (final g in selectedGrammarUpdates) {
+        final key = normalizeCanonical(g.canonical);
+        final existing =
+            await _db.grammarDao.findByCanonical(delta.trackId, key);
+        int topicId;
+        if (existing == null) {
+          topicId = await _db.grammarDao.upsertTopicManual(
+            trackId: delta.trackId,
+            title: g.title,
+            canonicalOverride: key,
+            cefrLevel: g.cefrLevel,
+            category: g.category,
+            state: g.state,
+            formula: g.formula,
+            summary: g.summary,
+            contrastNote: g.contrastNote,
+          );
+          grammarTopicsInserted++;
+        } else {
+          topicId = existing.id;
+          final nextState = existing.state == 'applied'
+              ? 'applied'
+              : (g.state == 'applied' || g.state == 'studying')
+                  ? g.state
+                  : existing.state;
+          await (_db.update(_db.grammarTopics)
+                ..where((t) => t.id.equals(existing.id)))
+              .write(
+            GrammarTopicsCompanion(
+              title: Value(g.title.isNotEmpty ? g.title : existing.title),
+              cefrLevel: Value(
+                g.cefrLevel.isNotEmpty ? g.cefrLevel : existing.cefrLevel,
+              ),
+              category: Value(
+                g.category.isNotEmpty ? g.category : existing.category,
+              ),
+              state: Value(nextState),
+              formula: Value(
+                g.formula.isNotEmpty ? g.formula : existing.formula,
+              ),
+              summary: Value(
+                g.summary.isNotEmpty ? g.summary : existing.summary,
+              ),
+              contrastNote: Value(
+                g.contrastNote.isNotEmpty
+                    ? g.contrastNote
+                    : existing.contrastNote,
+              ),
+              updatedAt: Value(now),
+              stateChangedAt: existing.state != nextState
+                  ? Value(now)
+                  : const Value.absent(),
+            ),
+          );
+          grammarTopicsMerged++;
+        }
+
+        for (final ex in g.examples) {
+          await _db.grammarDao.addExampleIfAbsent(
+            topicId: topicId,
+            kind: ex.kind,
+            sentence: ex.sentence,
+            wrongSentence: ex.wrongSentence,
+            translation: ex.translation,
+            pronunciation: ex.pronunciation,
+            note: ex.note,
+            createdAt: now,
+          );
+        }
+
+        for (final dr in g.drillCards) {
+          final added = await _db.grammarDao.addDrillCardIfAbsent(
+            topicId: topicId,
+            trackId: delta.trackId,
+            exerciseType: dr.exerciseType,
+            prompt: dr.prompt,
+            cue: dr.cue,
+            answer: dr.answer,
+            pronunciation: dr.pronunciation,
+            translation: dr.translation,
+            explanation: dr.explanation,
+            dueAt: now,
+          );
+          if (added) grammarDrillsAdded++;
+        }
+      }
     });
 
     return DeltaCommitSummary(
@@ -356,6 +515,10 @@ class DeltaCommitService {
       interferencesApplied: interferencesApplied,
       relapsesRecorded: relapsesRecorded,
       inboxArchived: inboxArchived,
+      grammarPromotionsApplied: grammarPromotionsApplied,
+      grammarTopicsInserted: grammarTopicsInserted,
+      grammarTopicsMerged: grammarTopicsMerged,
+      grammarDrillsAdded: grammarDrillsAdded,
     );
   }
 

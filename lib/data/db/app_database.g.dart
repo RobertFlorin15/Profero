@@ -6178,6 +6178,3004 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $GrammarTopicsTable extends GrammarTopics
+    with TableInfo<$GrammarTopicsTable, GrammarTopic> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GrammarTopicsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _canonicalMeta = const VerificationMeta(
+    'canonical',
+  );
+  @override
+  late final GeneratedColumn<String> canonical = GeneratedColumn<String>(
+    'canonical',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cefrLevelMeta = const VerificationMeta(
+    'cefrLevel',
+  );
+  @override
+  late final GeneratedColumn<String> cefrLevel = GeneratedColumn<String>(
+    'cefr_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('structure'),
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('queued'),
+  );
+  static const VerificationMeta _formulaMeta = const VerificationMeta(
+    'formula',
+  );
+  @override
+  late final GeneratedColumn<String> formula = GeneratedColumn<String>(
+    'formula',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _summaryMeta = const VerificationMeta(
+    'summary',
+  );
+  @override
+  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
+    'summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _contrastNoteMeta = const VerificationMeta(
+    'contrastNote',
+  );
+  @override
+  late final GeneratedColumn<String> contrastNote = GeneratedColumn<String>(
+    'contrast_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateChangedAtMeta = const VerificationMeta(
+    'stateChangedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> stateChangedAt =
+      GeneratedColumn<DateTime>(
+        'state_changed_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    trackId,
+    canonical,
+    title,
+    cefrLevel,
+    category,
+    state,
+    formula,
+    summary,
+    contrastNote,
+    sortOrder,
+    createdAt,
+    updatedAt,
+    stateChangedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'grammar_topics';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GrammarTopic> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    if (data.containsKey('canonical')) {
+      context.handle(
+        _canonicalMeta,
+        canonical.isAcceptableOrUnknown(data['canonical']!, _canonicalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_canonicalMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('cefr_level')) {
+      context.handle(
+        _cefrLevelMeta,
+        cefrLevel.isAcceptableOrUnknown(data['cefr_level']!, _cefrLevelMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    }
+    if (data.containsKey('formula')) {
+      context.handle(
+        _formulaMeta,
+        formula.isAcceptableOrUnknown(data['formula']!, _formulaMeta),
+      );
+    }
+    if (data.containsKey('summary')) {
+      context.handle(
+        _summaryMeta,
+        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
+      );
+    }
+    if (data.containsKey('contrast_note')) {
+      context.handle(
+        _contrastNoteMeta,
+        contrastNote.isAcceptableOrUnknown(
+          data['contrast_note']!,
+          _contrastNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('state_changed_at')) {
+      context.handle(
+        _stateChangedAtMeta,
+        stateChangedAt.isAcceptableOrUnknown(
+          data['state_changed_at']!,
+          _stateChangedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stateChangedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {trackId, canonical},
+  ];
+  @override
+  GrammarTopic map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GrammarTopic(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_id'],
+      )!,
+      canonical: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canonical'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      cefrLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cefr_level'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      formula: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}formula'],
+      )!,
+      summary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary'],
+      )!,
+      contrastNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contrast_note'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      stateChangedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}state_changed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GrammarTopicsTable createAlias(String alias) {
+    return $GrammarTopicsTable(attachedDatabase, alias);
+  }
+}
+
+class GrammarTopic extends DataClass implements Insertable<GrammarTopic> {
+  final int id;
+  final String trackId;
+  final String canonical;
+  final String title;
+  final String cefrLevel;
+  final String category;
+  final String state;
+  final String formula;
+  final String summary;
+  final String contrastNote;
+  final int sortOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime stateChangedAt;
+  const GrammarTopic({
+    required this.id,
+    required this.trackId,
+    required this.canonical,
+    required this.title,
+    required this.cefrLevel,
+    required this.category,
+    required this.state,
+    required this.formula,
+    required this.summary,
+    required this.contrastNote,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.stateChangedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['track_id'] = Variable<String>(trackId);
+    map['canonical'] = Variable<String>(canonical);
+    map['title'] = Variable<String>(title);
+    map['cefr_level'] = Variable<String>(cefrLevel);
+    map['category'] = Variable<String>(category);
+    map['state'] = Variable<String>(state);
+    map['formula'] = Variable<String>(formula);
+    map['summary'] = Variable<String>(summary);
+    map['contrast_note'] = Variable<String>(contrastNote);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['state_changed_at'] = Variable<DateTime>(stateChangedAt);
+    return map;
+  }
+
+  GrammarTopicsCompanion toCompanion(bool nullToAbsent) {
+    return GrammarTopicsCompanion(
+      id: Value(id),
+      trackId: Value(trackId),
+      canonical: Value(canonical),
+      title: Value(title),
+      cefrLevel: Value(cefrLevel),
+      category: Value(category),
+      state: Value(state),
+      formula: Value(formula),
+      summary: Value(summary),
+      contrastNote: Value(contrastNote),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      stateChangedAt: Value(stateChangedAt),
+    );
+  }
+
+  factory GrammarTopic.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GrammarTopic(
+      id: serializer.fromJson<int>(json['id']),
+      trackId: serializer.fromJson<String>(json['trackId']),
+      canonical: serializer.fromJson<String>(json['canonical']),
+      title: serializer.fromJson<String>(json['title']),
+      cefrLevel: serializer.fromJson<String>(json['cefrLevel']),
+      category: serializer.fromJson<String>(json['category']),
+      state: serializer.fromJson<String>(json['state']),
+      formula: serializer.fromJson<String>(json['formula']),
+      summary: serializer.fromJson<String>(json['summary']),
+      contrastNote: serializer.fromJson<String>(json['contrastNote']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      stateChangedAt: serializer.fromJson<DateTime>(json['stateChangedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'trackId': serializer.toJson<String>(trackId),
+      'canonical': serializer.toJson<String>(canonical),
+      'title': serializer.toJson<String>(title),
+      'cefrLevel': serializer.toJson<String>(cefrLevel),
+      'category': serializer.toJson<String>(category),
+      'state': serializer.toJson<String>(state),
+      'formula': serializer.toJson<String>(formula),
+      'summary': serializer.toJson<String>(summary),
+      'contrastNote': serializer.toJson<String>(contrastNote),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'stateChangedAt': serializer.toJson<DateTime>(stateChangedAt),
+    };
+  }
+
+  GrammarTopic copyWith({
+    int? id,
+    String? trackId,
+    String? canonical,
+    String? title,
+    String? cefrLevel,
+    String? category,
+    String? state,
+    String? formula,
+    String? summary,
+    String? contrastNote,
+    int? sortOrder,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? stateChangedAt,
+  }) => GrammarTopic(
+    id: id ?? this.id,
+    trackId: trackId ?? this.trackId,
+    canonical: canonical ?? this.canonical,
+    title: title ?? this.title,
+    cefrLevel: cefrLevel ?? this.cefrLevel,
+    category: category ?? this.category,
+    state: state ?? this.state,
+    formula: formula ?? this.formula,
+    summary: summary ?? this.summary,
+    contrastNote: contrastNote ?? this.contrastNote,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    stateChangedAt: stateChangedAt ?? this.stateChangedAt,
+  );
+  GrammarTopic copyWithCompanion(GrammarTopicsCompanion data) {
+    return GrammarTopic(
+      id: data.id.present ? data.id.value : this.id,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      canonical: data.canonical.present ? data.canonical.value : this.canonical,
+      title: data.title.present ? data.title.value : this.title,
+      cefrLevel: data.cefrLevel.present ? data.cefrLevel.value : this.cefrLevel,
+      category: data.category.present ? data.category.value : this.category,
+      state: data.state.present ? data.state.value : this.state,
+      formula: data.formula.present ? data.formula.value : this.formula,
+      summary: data.summary.present ? data.summary.value : this.summary,
+      contrastNote: data.contrastNote.present
+          ? data.contrastNote.value
+          : this.contrastNote,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      stateChangedAt: data.stateChangedAt.present
+          ? data.stateChangedAt.value
+          : this.stateChangedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarTopic(')
+          ..write('id: $id, ')
+          ..write('trackId: $trackId, ')
+          ..write('canonical: $canonical, ')
+          ..write('title: $title, ')
+          ..write('cefrLevel: $cefrLevel, ')
+          ..write('category: $category, ')
+          ..write('state: $state, ')
+          ..write('formula: $formula, ')
+          ..write('summary: $summary, ')
+          ..write('contrastNote: $contrastNote, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('stateChangedAt: $stateChangedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    trackId,
+    canonical,
+    title,
+    cefrLevel,
+    category,
+    state,
+    formula,
+    summary,
+    contrastNote,
+    sortOrder,
+    createdAt,
+    updatedAt,
+    stateChangedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GrammarTopic &&
+          other.id == this.id &&
+          other.trackId == this.trackId &&
+          other.canonical == this.canonical &&
+          other.title == this.title &&
+          other.cefrLevel == this.cefrLevel &&
+          other.category == this.category &&
+          other.state == this.state &&
+          other.formula == this.formula &&
+          other.summary == this.summary &&
+          other.contrastNote == this.contrastNote &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.stateChangedAt == this.stateChangedAt);
+}
+
+class GrammarTopicsCompanion extends UpdateCompanion<GrammarTopic> {
+  final Value<int> id;
+  final Value<String> trackId;
+  final Value<String> canonical;
+  final Value<String> title;
+  final Value<String> cefrLevel;
+  final Value<String> category;
+  final Value<String> state;
+  final Value<String> formula;
+  final Value<String> summary;
+  final Value<String> contrastNote;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime> stateChangedAt;
+  const GrammarTopicsCompanion({
+    this.id = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.canonical = const Value.absent(),
+    this.title = const Value.absent(),
+    this.cefrLevel = const Value.absent(),
+    this.category = const Value.absent(),
+    this.state = const Value.absent(),
+    this.formula = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.contrastNote = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.stateChangedAt = const Value.absent(),
+  });
+  GrammarTopicsCompanion.insert({
+    this.id = const Value.absent(),
+    required String trackId,
+    required String canonical,
+    required String title,
+    this.cefrLevel = const Value.absent(),
+    this.category = const Value.absent(),
+    this.state = const Value.absent(),
+    this.formula = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.contrastNote = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required DateTime stateChangedAt,
+  }) : trackId = Value(trackId),
+       canonical = Value(canonical),
+       title = Value(title),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       stateChangedAt = Value(stateChangedAt);
+  static Insertable<GrammarTopic> custom({
+    Expression<int>? id,
+    Expression<String>? trackId,
+    Expression<String>? canonical,
+    Expression<String>? title,
+    Expression<String>? cefrLevel,
+    Expression<String>? category,
+    Expression<String>? state,
+    Expression<String>? formula,
+    Expression<String>? summary,
+    Expression<String>? contrastNote,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? stateChangedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (trackId != null) 'track_id': trackId,
+      if (canonical != null) 'canonical': canonical,
+      if (title != null) 'title': title,
+      if (cefrLevel != null) 'cefr_level': cefrLevel,
+      if (category != null) 'category': category,
+      if (state != null) 'state': state,
+      if (formula != null) 'formula': formula,
+      if (summary != null) 'summary': summary,
+      if (contrastNote != null) 'contrast_note': contrastNote,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (stateChangedAt != null) 'state_changed_at': stateChangedAt,
+    });
+  }
+
+  GrammarTopicsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? trackId,
+    Value<String>? canonical,
+    Value<String>? title,
+    Value<String>? cefrLevel,
+    Value<String>? category,
+    Value<String>? state,
+    Value<String>? formula,
+    Value<String>? summary,
+    Value<String>? contrastNote,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime>? stateChangedAt,
+  }) {
+    return GrammarTopicsCompanion(
+      id: id ?? this.id,
+      trackId: trackId ?? this.trackId,
+      canonical: canonical ?? this.canonical,
+      title: title ?? this.title,
+      cefrLevel: cefrLevel ?? this.cefrLevel,
+      category: category ?? this.category,
+      state: state ?? this.state,
+      formula: formula ?? this.formula,
+      summary: summary ?? this.summary,
+      contrastNote: contrastNote ?? this.contrastNote,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      stateChangedAt: stateChangedAt ?? this.stateChangedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
+    }
+    if (canonical.present) {
+      map['canonical'] = Variable<String>(canonical.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (cefrLevel.present) {
+      map['cefr_level'] = Variable<String>(cefrLevel.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (formula.present) {
+      map['formula'] = Variable<String>(formula.value);
+    }
+    if (summary.present) {
+      map['summary'] = Variable<String>(summary.value);
+    }
+    if (contrastNote.present) {
+      map['contrast_note'] = Variable<String>(contrastNote.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (stateChangedAt.present) {
+      map['state_changed_at'] = Variable<DateTime>(stateChangedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarTopicsCompanion(')
+          ..write('id: $id, ')
+          ..write('trackId: $trackId, ')
+          ..write('canonical: $canonical, ')
+          ..write('title: $title, ')
+          ..write('cefrLevel: $cefrLevel, ')
+          ..write('category: $category, ')
+          ..write('state: $state, ')
+          ..write('formula: $formula, ')
+          ..write('summary: $summary, ')
+          ..write('contrastNote: $contrastNote, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('stateChangedAt: $stateChangedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GrammarExamplesTable extends GrammarExamples
+    with TableInfo<$GrammarExamplesTable, GrammarExample> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GrammarExamplesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES grammar_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('correct'),
+  );
+  static const VerificationMeta _sentenceMeta = const VerificationMeta(
+    'sentence',
+  );
+  @override
+  late final GeneratedColumn<String> sentence = GeneratedColumn<String>(
+    'sentence',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wrongSentenceMeta = const VerificationMeta(
+    'wrongSentence',
+  );
+  @override
+  late final GeneratedColumn<String> wrongSentence = GeneratedColumn<String>(
+    'wrong_sentence',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _translationMeta = const VerificationMeta(
+    'translation',
+  );
+  @override
+  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
+    'translation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pronunciationMeta = const VerificationMeta(
+    'pronunciation',
+  );
+  @override
+  late final GeneratedColumn<String> pronunciation = GeneratedColumn<String>(
+    'pronunciation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _normalizedHashMeta = const VerificationMeta(
+    'normalizedHash',
+  );
+  @override
+  late final GeneratedColumn<String> normalizedHash = GeneratedColumn<String>(
+    'normalized_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    topicId,
+    kind,
+    sentence,
+    wrongSentence,
+    translation,
+    pronunciation,
+    note,
+    normalizedHash,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'grammar_examples';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GrammarExample> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('sentence')) {
+      context.handle(
+        _sentenceMeta,
+        sentence.isAcceptableOrUnknown(data['sentence']!, _sentenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sentenceMeta);
+    }
+    if (data.containsKey('wrong_sentence')) {
+      context.handle(
+        _wrongSentenceMeta,
+        wrongSentence.isAcceptableOrUnknown(
+          data['wrong_sentence']!,
+          _wrongSentenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('translation')) {
+      context.handle(
+        _translationMeta,
+        translation.isAcceptableOrUnknown(
+          data['translation']!,
+          _translationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pronunciation')) {
+      context.handle(
+        _pronunciationMeta,
+        pronunciation.isAcceptableOrUnknown(
+          data['pronunciation']!,
+          _pronunciationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('normalized_hash')) {
+      context.handle(
+        _normalizedHashMeta,
+        normalizedHash.isAcceptableOrUnknown(
+          data['normalized_hash']!,
+          _normalizedHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_normalizedHashMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {topicId, normalizedHash},
+  ];
+  @override
+  GrammarExample map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GrammarExample(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      sentence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sentence'],
+      )!,
+      wrongSentence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wrong_sentence'],
+      ),
+      translation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation'],
+      ),
+      pronunciation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pronunciation'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      normalizedHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}normalized_hash'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GrammarExamplesTable createAlias(String alias) {
+    return $GrammarExamplesTable(attachedDatabase, alias);
+  }
+}
+
+class GrammarExample extends DataClass implements Insertable<GrammarExample> {
+  final int id;
+  final int topicId;
+  final String kind;
+  final String sentence;
+  final String? wrongSentence;
+  final String? translation;
+  final String? pronunciation;
+  final String note;
+  final String normalizedHash;
+  final DateTime createdAt;
+  const GrammarExample({
+    required this.id,
+    required this.topicId,
+    required this.kind,
+    required this.sentence,
+    this.wrongSentence,
+    this.translation,
+    this.pronunciation,
+    required this.note,
+    required this.normalizedHash,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['topic_id'] = Variable<int>(topicId);
+    map['kind'] = Variable<String>(kind);
+    map['sentence'] = Variable<String>(sentence);
+    if (!nullToAbsent || wrongSentence != null) {
+      map['wrong_sentence'] = Variable<String>(wrongSentence);
+    }
+    if (!nullToAbsent || translation != null) {
+      map['translation'] = Variable<String>(translation);
+    }
+    if (!nullToAbsent || pronunciation != null) {
+      map['pronunciation'] = Variable<String>(pronunciation);
+    }
+    map['note'] = Variable<String>(note);
+    map['normalized_hash'] = Variable<String>(normalizedHash);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  GrammarExamplesCompanion toCompanion(bool nullToAbsent) {
+    return GrammarExamplesCompanion(
+      id: Value(id),
+      topicId: Value(topicId),
+      kind: Value(kind),
+      sentence: Value(sentence),
+      wrongSentence: wrongSentence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wrongSentence),
+      translation: translation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(translation),
+      pronunciation: pronunciation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pronunciation),
+      note: Value(note),
+      normalizedHash: Value(normalizedHash),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory GrammarExample.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GrammarExample(
+      id: serializer.fromJson<int>(json['id']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      sentence: serializer.fromJson<String>(json['sentence']),
+      wrongSentence: serializer.fromJson<String?>(json['wrongSentence']),
+      translation: serializer.fromJson<String?>(json['translation']),
+      pronunciation: serializer.fromJson<String?>(json['pronunciation']),
+      note: serializer.fromJson<String>(json['note']),
+      normalizedHash: serializer.fromJson<String>(json['normalizedHash']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'topicId': serializer.toJson<int>(topicId),
+      'kind': serializer.toJson<String>(kind),
+      'sentence': serializer.toJson<String>(sentence),
+      'wrongSentence': serializer.toJson<String?>(wrongSentence),
+      'translation': serializer.toJson<String?>(translation),
+      'pronunciation': serializer.toJson<String?>(pronunciation),
+      'note': serializer.toJson<String>(note),
+      'normalizedHash': serializer.toJson<String>(normalizedHash),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  GrammarExample copyWith({
+    int? id,
+    int? topicId,
+    String? kind,
+    String? sentence,
+    Value<String?> wrongSentence = const Value.absent(),
+    Value<String?> translation = const Value.absent(),
+    Value<String?> pronunciation = const Value.absent(),
+    String? note,
+    String? normalizedHash,
+    DateTime? createdAt,
+  }) => GrammarExample(
+    id: id ?? this.id,
+    topicId: topicId ?? this.topicId,
+    kind: kind ?? this.kind,
+    sentence: sentence ?? this.sentence,
+    wrongSentence: wrongSentence.present
+        ? wrongSentence.value
+        : this.wrongSentence,
+    translation: translation.present ? translation.value : this.translation,
+    pronunciation: pronunciation.present
+        ? pronunciation.value
+        : this.pronunciation,
+    note: note ?? this.note,
+    normalizedHash: normalizedHash ?? this.normalizedHash,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  GrammarExample copyWithCompanion(GrammarExamplesCompanion data) {
+    return GrammarExample(
+      id: data.id.present ? data.id.value : this.id,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      sentence: data.sentence.present ? data.sentence.value : this.sentence,
+      wrongSentence: data.wrongSentence.present
+          ? data.wrongSentence.value
+          : this.wrongSentence,
+      translation: data.translation.present
+          ? data.translation.value
+          : this.translation,
+      pronunciation: data.pronunciation.present
+          ? data.pronunciation.value
+          : this.pronunciation,
+      note: data.note.present ? data.note.value : this.note,
+      normalizedHash: data.normalizedHash.present
+          ? data.normalizedHash.value
+          : this.normalizedHash,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarExample(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('kind: $kind, ')
+          ..write('sentence: $sentence, ')
+          ..write('wrongSentence: $wrongSentence, ')
+          ..write('translation: $translation, ')
+          ..write('pronunciation: $pronunciation, ')
+          ..write('note: $note, ')
+          ..write('normalizedHash: $normalizedHash, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    topicId,
+    kind,
+    sentence,
+    wrongSentence,
+    translation,
+    pronunciation,
+    note,
+    normalizedHash,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GrammarExample &&
+          other.id == this.id &&
+          other.topicId == this.topicId &&
+          other.kind == this.kind &&
+          other.sentence == this.sentence &&
+          other.wrongSentence == this.wrongSentence &&
+          other.translation == this.translation &&
+          other.pronunciation == this.pronunciation &&
+          other.note == this.note &&
+          other.normalizedHash == this.normalizedHash &&
+          other.createdAt == this.createdAt);
+}
+
+class GrammarExamplesCompanion extends UpdateCompanion<GrammarExample> {
+  final Value<int> id;
+  final Value<int> topicId;
+  final Value<String> kind;
+  final Value<String> sentence;
+  final Value<String?> wrongSentence;
+  final Value<String?> translation;
+  final Value<String?> pronunciation;
+  final Value<String> note;
+  final Value<String> normalizedHash;
+  final Value<DateTime> createdAt;
+  const GrammarExamplesCompanion({
+    this.id = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.sentence = const Value.absent(),
+    this.wrongSentence = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.pronunciation = const Value.absent(),
+    this.note = const Value.absent(),
+    this.normalizedHash = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  GrammarExamplesCompanion.insert({
+    this.id = const Value.absent(),
+    required int topicId,
+    this.kind = const Value.absent(),
+    required String sentence,
+    this.wrongSentence = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.pronunciation = const Value.absent(),
+    this.note = const Value.absent(),
+    required String normalizedHash,
+    required DateTime createdAt,
+  }) : topicId = Value(topicId),
+       sentence = Value(sentence),
+       normalizedHash = Value(normalizedHash),
+       createdAt = Value(createdAt);
+  static Insertable<GrammarExample> custom({
+    Expression<int>? id,
+    Expression<int>? topicId,
+    Expression<String>? kind,
+    Expression<String>? sentence,
+    Expression<String>? wrongSentence,
+    Expression<String>? translation,
+    Expression<String>? pronunciation,
+    Expression<String>? note,
+    Expression<String>? normalizedHash,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (topicId != null) 'topic_id': topicId,
+      if (kind != null) 'kind': kind,
+      if (sentence != null) 'sentence': sentence,
+      if (wrongSentence != null) 'wrong_sentence': wrongSentence,
+      if (translation != null) 'translation': translation,
+      if (pronunciation != null) 'pronunciation': pronunciation,
+      if (note != null) 'note': note,
+      if (normalizedHash != null) 'normalized_hash': normalizedHash,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  GrammarExamplesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? topicId,
+    Value<String>? kind,
+    Value<String>? sentence,
+    Value<String?>? wrongSentence,
+    Value<String?>? translation,
+    Value<String?>? pronunciation,
+    Value<String>? note,
+    Value<String>? normalizedHash,
+    Value<DateTime>? createdAt,
+  }) {
+    return GrammarExamplesCompanion(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      kind: kind ?? this.kind,
+      sentence: sentence ?? this.sentence,
+      wrongSentence: wrongSentence ?? this.wrongSentence,
+      translation: translation ?? this.translation,
+      pronunciation: pronunciation ?? this.pronunciation,
+      note: note ?? this.note,
+      normalizedHash: normalizedHash ?? this.normalizedHash,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (sentence.present) {
+      map['sentence'] = Variable<String>(sentence.value);
+    }
+    if (wrongSentence.present) {
+      map['wrong_sentence'] = Variable<String>(wrongSentence.value);
+    }
+    if (translation.present) {
+      map['translation'] = Variable<String>(translation.value);
+    }
+    if (pronunciation.present) {
+      map['pronunciation'] = Variable<String>(pronunciation.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (normalizedHash.present) {
+      map['normalized_hash'] = Variable<String>(normalizedHash.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarExamplesCompanion(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('kind: $kind, ')
+          ..write('sentence: $sentence, ')
+          ..write('wrongSentence: $wrongSentence, ')
+          ..write('translation: $translation, ')
+          ..write('pronunciation: $pronunciation, ')
+          ..write('note: $note, ')
+          ..write('normalizedHash: $normalizedHash, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GrammarCardsTable extends GrammarCards
+    with TableInfo<$GrammarCardsTable, GrammarCard> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GrammarCardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES grammar_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _exerciseTypeMeta = const VerificationMeta(
+    'exerciseType',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseType = GeneratedColumn<String>(
+    'exercise_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('cloze'),
+  );
+  static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
+  @override
+  late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
+    'prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cueMeta = const VerificationMeta('cue');
+  @override
+  late final GeneratedColumn<String> cue = GeneratedColumn<String>(
+    'cue',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _answerMeta = const VerificationMeta('answer');
+  @override
+  late final GeneratedColumn<String> answer = GeneratedColumn<String>(
+    'answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pronunciationMeta = const VerificationMeta(
+    'pronunciation',
+  );
+  @override
+  late final GeneratedColumn<String> pronunciation = GeneratedColumn<String>(
+    'pronunciation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _translationMeta = const VerificationMeta(
+    'translation',
+  );
+  @override
+  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
+    'translation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _explanationMeta = const VerificationMeta(
+    'explanation',
+  );
+  @override
+  late final GeneratedColumn<String> explanation = GeneratedColumn<String>(
+    'explanation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _fsrsStateMeta = const VerificationMeta(
+    'fsrsState',
+  );
+  @override
+  late final GeneratedColumn<int> fsrsState = GeneratedColumn<int>(
+    'fsrs_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _stepMeta = const VerificationMeta('step');
+  @override
+  late final GeneratedColumn<int> step = GeneratedColumn<int>(
+    'step',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stabilityMeta = const VerificationMeta(
+    'stability',
+  );
+  @override
+  late final GeneratedColumn<double> stability = GeneratedColumn<double>(
+    'stability',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _difficultyMeta = const VerificationMeta(
+    'difficulty',
+  );
+  @override
+  late final GeneratedColumn<double> difficulty = GeneratedColumn<double>(
+    'difficulty',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dueAtMeta = const VerificationMeta('dueAt');
+  @override
+  late final GeneratedColumn<DateTime> dueAt = GeneratedColumn<DateTime>(
+    'due_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastReviewAtMeta = const VerificationMeta(
+    'lastReviewAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastReviewAt = GeneratedColumn<DateTime>(
+    'last_review_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewCountMeta = const VerificationMeta(
+    'reviewCount',
+  );
+  @override
+  late final GeneratedColumn<int> reviewCount = GeneratedColumn<int>(
+    'review_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    topicId,
+    trackId,
+    exerciseType,
+    prompt,
+    cue,
+    answer,
+    pronunciation,
+    translation,
+    explanation,
+    isActive,
+    fsrsState,
+    step,
+    stability,
+    difficulty,
+    dueAt,
+    lastReviewAt,
+    reviewCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'grammar_cards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GrammarCard> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    if (data.containsKey('exercise_type')) {
+      context.handle(
+        _exerciseTypeMeta,
+        exerciseType.isAcceptableOrUnknown(
+          data['exercise_type']!,
+          _exerciseTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('prompt')) {
+      context.handle(
+        _promptMeta,
+        prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_promptMeta);
+    }
+    if (data.containsKey('cue')) {
+      context.handle(
+        _cueMeta,
+        cue.isAcceptableOrUnknown(data['cue']!, _cueMeta),
+      );
+    }
+    if (data.containsKey('answer')) {
+      context.handle(
+        _answerMeta,
+        answer.isAcceptableOrUnknown(data['answer']!, _answerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answerMeta);
+    }
+    if (data.containsKey('pronunciation')) {
+      context.handle(
+        _pronunciationMeta,
+        pronunciation.isAcceptableOrUnknown(
+          data['pronunciation']!,
+          _pronunciationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('translation')) {
+      context.handle(
+        _translationMeta,
+        translation.isAcceptableOrUnknown(
+          data['translation']!,
+          _translationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('explanation')) {
+      context.handle(
+        _explanationMeta,
+        explanation.isAcceptableOrUnknown(
+          data['explanation']!,
+          _explanationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('fsrs_state')) {
+      context.handle(
+        _fsrsStateMeta,
+        fsrsState.isAcceptableOrUnknown(data['fsrs_state']!, _fsrsStateMeta),
+      );
+    }
+    if (data.containsKey('step')) {
+      context.handle(
+        _stepMeta,
+        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
+      );
+    }
+    if (data.containsKey('stability')) {
+      context.handle(
+        _stabilityMeta,
+        stability.isAcceptableOrUnknown(data['stability']!, _stabilityMeta),
+      );
+    }
+    if (data.containsKey('difficulty')) {
+      context.handle(
+        _difficultyMeta,
+        difficulty.isAcceptableOrUnknown(data['difficulty']!, _difficultyMeta),
+      );
+    }
+    if (data.containsKey('due_at')) {
+      context.handle(
+        _dueAtMeta,
+        dueAt.isAcceptableOrUnknown(data['due_at']!, _dueAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dueAtMeta);
+    }
+    if (data.containsKey('last_review_at')) {
+      context.handle(
+        _lastReviewAtMeta,
+        lastReviewAt.isAcceptableOrUnknown(
+          data['last_review_at']!,
+          _lastReviewAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_count')) {
+      context.handle(
+        _reviewCountMeta,
+        reviewCount.isAcceptableOrUnknown(
+          data['review_count']!,
+          _reviewCountMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GrammarCard map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GrammarCard(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_id'],
+      )!,
+      exerciseType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_type'],
+      )!,
+      prompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prompt'],
+      )!,
+      cue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cue'],
+      )!,
+      answer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer'],
+      )!,
+      pronunciation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pronunciation'],
+      ),
+      translation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation'],
+      ),
+      explanation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}explanation'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      fsrsState: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fsrs_state'],
+      )!,
+      step: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step'],
+      ),
+      stability: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}stability'],
+      ),
+      difficulty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difficulty'],
+      ),
+      dueAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_at'],
+      )!,
+      lastReviewAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_review_at'],
+      ),
+      reviewCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}review_count'],
+      )!,
+    );
+  }
+
+  @override
+  $GrammarCardsTable createAlias(String alias) {
+    return $GrammarCardsTable(attachedDatabase, alias);
+  }
+}
+
+class GrammarCard extends DataClass implements Insertable<GrammarCard> {
+  final int id;
+  final int topicId;
+  final String trackId;
+  final String exerciseType;
+  final String prompt;
+  final String cue;
+  final String answer;
+  final String? pronunciation;
+  final String? translation;
+  final String explanation;
+  final bool isActive;
+  final int fsrsState;
+  final int? step;
+  final double? stability;
+  final double? difficulty;
+  final DateTime dueAt;
+  final DateTime? lastReviewAt;
+  final int reviewCount;
+  const GrammarCard({
+    required this.id,
+    required this.topicId,
+    required this.trackId,
+    required this.exerciseType,
+    required this.prompt,
+    required this.cue,
+    required this.answer,
+    this.pronunciation,
+    this.translation,
+    required this.explanation,
+    required this.isActive,
+    required this.fsrsState,
+    this.step,
+    this.stability,
+    this.difficulty,
+    required this.dueAt,
+    this.lastReviewAt,
+    required this.reviewCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['topic_id'] = Variable<int>(topicId);
+    map['track_id'] = Variable<String>(trackId);
+    map['exercise_type'] = Variable<String>(exerciseType);
+    map['prompt'] = Variable<String>(prompt);
+    map['cue'] = Variable<String>(cue);
+    map['answer'] = Variable<String>(answer);
+    if (!nullToAbsent || pronunciation != null) {
+      map['pronunciation'] = Variable<String>(pronunciation);
+    }
+    if (!nullToAbsent || translation != null) {
+      map['translation'] = Variable<String>(translation);
+    }
+    map['explanation'] = Variable<String>(explanation);
+    map['is_active'] = Variable<bool>(isActive);
+    map['fsrs_state'] = Variable<int>(fsrsState);
+    if (!nullToAbsent || step != null) {
+      map['step'] = Variable<int>(step);
+    }
+    if (!nullToAbsent || stability != null) {
+      map['stability'] = Variable<double>(stability);
+    }
+    if (!nullToAbsent || difficulty != null) {
+      map['difficulty'] = Variable<double>(difficulty);
+    }
+    map['due_at'] = Variable<DateTime>(dueAt);
+    if (!nullToAbsent || lastReviewAt != null) {
+      map['last_review_at'] = Variable<DateTime>(lastReviewAt);
+    }
+    map['review_count'] = Variable<int>(reviewCount);
+    return map;
+  }
+
+  GrammarCardsCompanion toCompanion(bool nullToAbsent) {
+    return GrammarCardsCompanion(
+      id: Value(id),
+      topicId: Value(topicId),
+      trackId: Value(trackId),
+      exerciseType: Value(exerciseType),
+      prompt: Value(prompt),
+      cue: Value(cue),
+      answer: Value(answer),
+      pronunciation: pronunciation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pronunciation),
+      translation: translation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(translation),
+      explanation: Value(explanation),
+      isActive: Value(isActive),
+      fsrsState: Value(fsrsState),
+      step: step == null && nullToAbsent ? const Value.absent() : Value(step),
+      stability: stability == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stability),
+      difficulty: difficulty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difficulty),
+      dueAt: Value(dueAt),
+      lastReviewAt: lastReviewAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReviewAt),
+      reviewCount: Value(reviewCount),
+    );
+  }
+
+  factory GrammarCard.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GrammarCard(
+      id: serializer.fromJson<int>(json['id']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      trackId: serializer.fromJson<String>(json['trackId']),
+      exerciseType: serializer.fromJson<String>(json['exerciseType']),
+      prompt: serializer.fromJson<String>(json['prompt']),
+      cue: serializer.fromJson<String>(json['cue']),
+      answer: serializer.fromJson<String>(json['answer']),
+      pronunciation: serializer.fromJson<String?>(json['pronunciation']),
+      translation: serializer.fromJson<String?>(json['translation']),
+      explanation: serializer.fromJson<String>(json['explanation']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      fsrsState: serializer.fromJson<int>(json['fsrsState']),
+      step: serializer.fromJson<int?>(json['step']),
+      stability: serializer.fromJson<double?>(json['stability']),
+      difficulty: serializer.fromJson<double?>(json['difficulty']),
+      dueAt: serializer.fromJson<DateTime>(json['dueAt']),
+      lastReviewAt: serializer.fromJson<DateTime?>(json['lastReviewAt']),
+      reviewCount: serializer.fromJson<int>(json['reviewCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'topicId': serializer.toJson<int>(topicId),
+      'trackId': serializer.toJson<String>(trackId),
+      'exerciseType': serializer.toJson<String>(exerciseType),
+      'prompt': serializer.toJson<String>(prompt),
+      'cue': serializer.toJson<String>(cue),
+      'answer': serializer.toJson<String>(answer),
+      'pronunciation': serializer.toJson<String?>(pronunciation),
+      'translation': serializer.toJson<String?>(translation),
+      'explanation': serializer.toJson<String>(explanation),
+      'isActive': serializer.toJson<bool>(isActive),
+      'fsrsState': serializer.toJson<int>(fsrsState),
+      'step': serializer.toJson<int?>(step),
+      'stability': serializer.toJson<double?>(stability),
+      'difficulty': serializer.toJson<double?>(difficulty),
+      'dueAt': serializer.toJson<DateTime>(dueAt),
+      'lastReviewAt': serializer.toJson<DateTime?>(lastReviewAt),
+      'reviewCount': serializer.toJson<int>(reviewCount),
+    };
+  }
+
+  GrammarCard copyWith({
+    int? id,
+    int? topicId,
+    String? trackId,
+    String? exerciseType,
+    String? prompt,
+    String? cue,
+    String? answer,
+    Value<String?> pronunciation = const Value.absent(),
+    Value<String?> translation = const Value.absent(),
+    String? explanation,
+    bool? isActive,
+    int? fsrsState,
+    Value<int?> step = const Value.absent(),
+    Value<double?> stability = const Value.absent(),
+    Value<double?> difficulty = const Value.absent(),
+    DateTime? dueAt,
+    Value<DateTime?> lastReviewAt = const Value.absent(),
+    int? reviewCount,
+  }) => GrammarCard(
+    id: id ?? this.id,
+    topicId: topicId ?? this.topicId,
+    trackId: trackId ?? this.trackId,
+    exerciseType: exerciseType ?? this.exerciseType,
+    prompt: prompt ?? this.prompt,
+    cue: cue ?? this.cue,
+    answer: answer ?? this.answer,
+    pronunciation: pronunciation.present
+        ? pronunciation.value
+        : this.pronunciation,
+    translation: translation.present ? translation.value : this.translation,
+    explanation: explanation ?? this.explanation,
+    isActive: isActive ?? this.isActive,
+    fsrsState: fsrsState ?? this.fsrsState,
+    step: step.present ? step.value : this.step,
+    stability: stability.present ? stability.value : this.stability,
+    difficulty: difficulty.present ? difficulty.value : this.difficulty,
+    dueAt: dueAt ?? this.dueAt,
+    lastReviewAt: lastReviewAt.present ? lastReviewAt.value : this.lastReviewAt,
+    reviewCount: reviewCount ?? this.reviewCount,
+  );
+  GrammarCard copyWithCompanion(GrammarCardsCompanion data) {
+    return GrammarCard(
+      id: data.id.present ? data.id.value : this.id,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      exerciseType: data.exerciseType.present
+          ? data.exerciseType.value
+          : this.exerciseType,
+      prompt: data.prompt.present ? data.prompt.value : this.prompt,
+      cue: data.cue.present ? data.cue.value : this.cue,
+      answer: data.answer.present ? data.answer.value : this.answer,
+      pronunciation: data.pronunciation.present
+          ? data.pronunciation.value
+          : this.pronunciation,
+      translation: data.translation.present
+          ? data.translation.value
+          : this.translation,
+      explanation: data.explanation.present
+          ? data.explanation.value
+          : this.explanation,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      fsrsState: data.fsrsState.present ? data.fsrsState.value : this.fsrsState,
+      step: data.step.present ? data.step.value : this.step,
+      stability: data.stability.present ? data.stability.value : this.stability,
+      difficulty: data.difficulty.present
+          ? data.difficulty.value
+          : this.difficulty,
+      dueAt: data.dueAt.present ? data.dueAt.value : this.dueAt,
+      lastReviewAt: data.lastReviewAt.present
+          ? data.lastReviewAt.value
+          : this.lastReviewAt,
+      reviewCount: data.reviewCount.present
+          ? data.reviewCount.value
+          : this.reviewCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarCard(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('trackId: $trackId, ')
+          ..write('exerciseType: $exerciseType, ')
+          ..write('prompt: $prompt, ')
+          ..write('cue: $cue, ')
+          ..write('answer: $answer, ')
+          ..write('pronunciation: $pronunciation, ')
+          ..write('translation: $translation, ')
+          ..write('explanation: $explanation, ')
+          ..write('isActive: $isActive, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('step: $step, ')
+          ..write('stability: $stability, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('dueAt: $dueAt, ')
+          ..write('lastReviewAt: $lastReviewAt, ')
+          ..write('reviewCount: $reviewCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    topicId,
+    trackId,
+    exerciseType,
+    prompt,
+    cue,
+    answer,
+    pronunciation,
+    translation,
+    explanation,
+    isActive,
+    fsrsState,
+    step,
+    stability,
+    difficulty,
+    dueAt,
+    lastReviewAt,
+    reviewCount,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GrammarCard &&
+          other.id == this.id &&
+          other.topicId == this.topicId &&
+          other.trackId == this.trackId &&
+          other.exerciseType == this.exerciseType &&
+          other.prompt == this.prompt &&
+          other.cue == this.cue &&
+          other.answer == this.answer &&
+          other.pronunciation == this.pronunciation &&
+          other.translation == this.translation &&
+          other.explanation == this.explanation &&
+          other.isActive == this.isActive &&
+          other.fsrsState == this.fsrsState &&
+          other.step == this.step &&
+          other.stability == this.stability &&
+          other.difficulty == this.difficulty &&
+          other.dueAt == this.dueAt &&
+          other.lastReviewAt == this.lastReviewAt &&
+          other.reviewCount == this.reviewCount);
+}
+
+class GrammarCardsCompanion extends UpdateCompanion<GrammarCard> {
+  final Value<int> id;
+  final Value<int> topicId;
+  final Value<String> trackId;
+  final Value<String> exerciseType;
+  final Value<String> prompt;
+  final Value<String> cue;
+  final Value<String> answer;
+  final Value<String?> pronunciation;
+  final Value<String?> translation;
+  final Value<String> explanation;
+  final Value<bool> isActive;
+  final Value<int> fsrsState;
+  final Value<int?> step;
+  final Value<double?> stability;
+  final Value<double?> difficulty;
+  final Value<DateTime> dueAt;
+  final Value<DateTime?> lastReviewAt;
+  final Value<int> reviewCount;
+  const GrammarCardsCompanion({
+    this.id = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.exerciseType = const Value.absent(),
+    this.prompt = const Value.absent(),
+    this.cue = const Value.absent(),
+    this.answer = const Value.absent(),
+    this.pronunciation = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.step = const Value.absent(),
+    this.stability = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.dueAt = const Value.absent(),
+    this.lastReviewAt = const Value.absent(),
+    this.reviewCount = const Value.absent(),
+  });
+  GrammarCardsCompanion.insert({
+    this.id = const Value.absent(),
+    required int topicId,
+    required String trackId,
+    this.exerciseType = const Value.absent(),
+    required String prompt,
+    this.cue = const Value.absent(),
+    required String answer,
+    this.pronunciation = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.step = const Value.absent(),
+    this.stability = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    required DateTime dueAt,
+    this.lastReviewAt = const Value.absent(),
+    this.reviewCount = const Value.absent(),
+  }) : topicId = Value(topicId),
+       trackId = Value(trackId),
+       prompt = Value(prompt),
+       answer = Value(answer),
+       dueAt = Value(dueAt);
+  static Insertable<GrammarCard> custom({
+    Expression<int>? id,
+    Expression<int>? topicId,
+    Expression<String>? trackId,
+    Expression<String>? exerciseType,
+    Expression<String>? prompt,
+    Expression<String>? cue,
+    Expression<String>? answer,
+    Expression<String>? pronunciation,
+    Expression<String>? translation,
+    Expression<String>? explanation,
+    Expression<bool>? isActive,
+    Expression<int>? fsrsState,
+    Expression<int>? step,
+    Expression<double>? stability,
+    Expression<double>? difficulty,
+    Expression<DateTime>? dueAt,
+    Expression<DateTime>? lastReviewAt,
+    Expression<int>? reviewCount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (topicId != null) 'topic_id': topicId,
+      if (trackId != null) 'track_id': trackId,
+      if (exerciseType != null) 'exercise_type': exerciseType,
+      if (prompt != null) 'prompt': prompt,
+      if (cue != null) 'cue': cue,
+      if (answer != null) 'answer': answer,
+      if (pronunciation != null) 'pronunciation': pronunciation,
+      if (translation != null) 'translation': translation,
+      if (explanation != null) 'explanation': explanation,
+      if (isActive != null) 'is_active': isActive,
+      if (fsrsState != null) 'fsrs_state': fsrsState,
+      if (step != null) 'step': step,
+      if (stability != null) 'stability': stability,
+      if (difficulty != null) 'difficulty': difficulty,
+      if (dueAt != null) 'due_at': dueAt,
+      if (lastReviewAt != null) 'last_review_at': lastReviewAt,
+      if (reviewCount != null) 'review_count': reviewCount,
+    });
+  }
+
+  GrammarCardsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? topicId,
+    Value<String>? trackId,
+    Value<String>? exerciseType,
+    Value<String>? prompt,
+    Value<String>? cue,
+    Value<String>? answer,
+    Value<String?>? pronunciation,
+    Value<String?>? translation,
+    Value<String>? explanation,
+    Value<bool>? isActive,
+    Value<int>? fsrsState,
+    Value<int?>? step,
+    Value<double?>? stability,
+    Value<double?>? difficulty,
+    Value<DateTime>? dueAt,
+    Value<DateTime?>? lastReviewAt,
+    Value<int>? reviewCount,
+  }) {
+    return GrammarCardsCompanion(
+      id: id ?? this.id,
+      topicId: topicId ?? this.topicId,
+      trackId: trackId ?? this.trackId,
+      exerciseType: exerciseType ?? this.exerciseType,
+      prompt: prompt ?? this.prompt,
+      cue: cue ?? this.cue,
+      answer: answer ?? this.answer,
+      pronunciation: pronunciation ?? this.pronunciation,
+      translation: translation ?? this.translation,
+      explanation: explanation ?? this.explanation,
+      isActive: isActive ?? this.isActive,
+      fsrsState: fsrsState ?? this.fsrsState,
+      step: step ?? this.step,
+      stability: stability ?? this.stability,
+      difficulty: difficulty ?? this.difficulty,
+      dueAt: dueAt ?? this.dueAt,
+      lastReviewAt: lastReviewAt ?? this.lastReviewAt,
+      reviewCount: reviewCount ?? this.reviewCount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
+    }
+    if (exerciseType.present) {
+      map['exercise_type'] = Variable<String>(exerciseType.value);
+    }
+    if (prompt.present) {
+      map['prompt'] = Variable<String>(prompt.value);
+    }
+    if (cue.present) {
+      map['cue'] = Variable<String>(cue.value);
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(answer.value);
+    }
+    if (pronunciation.present) {
+      map['pronunciation'] = Variable<String>(pronunciation.value);
+    }
+    if (translation.present) {
+      map['translation'] = Variable<String>(translation.value);
+    }
+    if (explanation.present) {
+      map['explanation'] = Variable<String>(explanation.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (fsrsState.present) {
+      map['fsrs_state'] = Variable<int>(fsrsState.value);
+    }
+    if (step.present) {
+      map['step'] = Variable<int>(step.value);
+    }
+    if (stability.present) {
+      map['stability'] = Variable<double>(stability.value);
+    }
+    if (difficulty.present) {
+      map['difficulty'] = Variable<double>(difficulty.value);
+    }
+    if (dueAt.present) {
+      map['due_at'] = Variable<DateTime>(dueAt.value);
+    }
+    if (lastReviewAt.present) {
+      map['last_review_at'] = Variable<DateTime>(lastReviewAt.value);
+    }
+    if (reviewCount.present) {
+      map['review_count'] = Variable<int>(reviewCount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarCardsCompanion(')
+          ..write('id: $id, ')
+          ..write('topicId: $topicId, ')
+          ..write('trackId: $trackId, ')
+          ..write('exerciseType: $exerciseType, ')
+          ..write('prompt: $prompt, ')
+          ..write('cue: $cue, ')
+          ..write('answer: $answer, ')
+          ..write('pronunciation: $pronunciation, ')
+          ..write('translation: $translation, ')
+          ..write('explanation: $explanation, ')
+          ..write('isActive: $isActive, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('step: $step, ')
+          ..write('stability: $stability, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('dueAt: $dueAt, ')
+          ..write('lastReviewAt: $lastReviewAt, ')
+          ..write('reviewCount: $reviewCount')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GrammarReviewLogsTable extends GrammarReviewLogs
+    with TableInfo<$GrammarReviewLogsTable, GrammarReviewLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GrammarReviewLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<int> cardId = GeneratedColumn<int>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES grammar_cards (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta(
+    'topicId',
+  );
+  @override
+  late final GeneratedColumn<int> topicId = GeneratedColumn<int>(
+    'topic_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES grammar_topics (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES language_tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+    'rating',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reviewAtMeta = const VerificationMeta(
+    'reviewAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewAt = GeneratedColumn<DateTime>(
+    'review_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateBeforeMeta = const VerificationMeta(
+    'stateBefore',
+  );
+  @override
+  late final GeneratedColumn<int> stateBefore = GeneratedColumn<int>(
+    'state_before',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stabilityAfterMeta = const VerificationMeta(
+    'stabilityAfter',
+  );
+  @override
+  late final GeneratedColumn<double> stabilityAfter = GeneratedColumn<double>(
+    'stability_after',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _difficultyAfterMeta = const VerificationMeta(
+    'difficultyAfter',
+  );
+  @override
+  late final GeneratedColumn<double> difficultyAfter = GeneratedColumn<double>(
+    'difficulty_after',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    cardId,
+    topicId,
+    trackId,
+    rating,
+    reviewAt,
+    stateBefore,
+    stabilityAfter,
+    difficultyAfter,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'grammar_review_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GrammarReviewLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('topic_id')) {
+      context.handle(
+        _topicIdMeta,
+        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_topicIdMeta);
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ratingMeta);
+    }
+    if (data.containsKey('review_at')) {
+      context.handle(
+        _reviewAtMeta,
+        reviewAt.isAcceptableOrUnknown(data['review_at']!, _reviewAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reviewAtMeta);
+    }
+    if (data.containsKey('state_before')) {
+      context.handle(
+        _stateBeforeMeta,
+        stateBefore.isAcceptableOrUnknown(
+          data['state_before']!,
+          _stateBeforeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stateBeforeMeta);
+    }
+    if (data.containsKey('stability_after')) {
+      context.handle(
+        _stabilityAfterMeta,
+        stabilityAfter.isAcceptableOrUnknown(
+          data['stability_after']!,
+          _stabilityAfterMeta,
+        ),
+      );
+    }
+    if (data.containsKey('difficulty_after')) {
+      context.handle(
+        _difficultyAfterMeta,
+        difficultyAfter.isAcceptableOrUnknown(
+          data['difficulty_after']!,
+          _difficultyAfterMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GrammarReviewLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GrammarReviewLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}card_id'],
+      )!,
+      topicId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topic_id'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_id'],
+      )!,
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rating'],
+      )!,
+      reviewAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}review_at'],
+      )!,
+      stateBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}state_before'],
+      )!,
+      stabilityAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}stability_after'],
+      ),
+      difficultyAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difficulty_after'],
+      ),
+    );
+  }
+
+  @override
+  $GrammarReviewLogsTable createAlias(String alias) {
+    return $GrammarReviewLogsTable(attachedDatabase, alias);
+  }
+}
+
+class GrammarReviewLog extends DataClass
+    implements Insertable<GrammarReviewLog> {
+  final int id;
+  final int cardId;
+  final int topicId;
+  final String trackId;
+  final int rating;
+  final DateTime reviewAt;
+  final int stateBefore;
+  final double? stabilityAfter;
+  final double? difficultyAfter;
+  const GrammarReviewLog({
+    required this.id,
+    required this.cardId,
+    required this.topicId,
+    required this.trackId,
+    required this.rating,
+    required this.reviewAt,
+    required this.stateBefore,
+    this.stabilityAfter,
+    this.difficultyAfter,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['card_id'] = Variable<int>(cardId);
+    map['topic_id'] = Variable<int>(topicId);
+    map['track_id'] = Variable<String>(trackId);
+    map['rating'] = Variable<int>(rating);
+    map['review_at'] = Variable<DateTime>(reviewAt);
+    map['state_before'] = Variable<int>(stateBefore);
+    if (!nullToAbsent || stabilityAfter != null) {
+      map['stability_after'] = Variable<double>(stabilityAfter);
+    }
+    if (!nullToAbsent || difficultyAfter != null) {
+      map['difficulty_after'] = Variable<double>(difficultyAfter);
+    }
+    return map;
+  }
+
+  GrammarReviewLogsCompanion toCompanion(bool nullToAbsent) {
+    return GrammarReviewLogsCompanion(
+      id: Value(id),
+      cardId: Value(cardId),
+      topicId: Value(topicId),
+      trackId: Value(trackId),
+      rating: Value(rating),
+      reviewAt: Value(reviewAt),
+      stateBefore: Value(stateBefore),
+      stabilityAfter: stabilityAfter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stabilityAfter),
+      difficultyAfter: difficultyAfter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difficultyAfter),
+    );
+  }
+
+  factory GrammarReviewLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GrammarReviewLog(
+      id: serializer.fromJson<int>(json['id']),
+      cardId: serializer.fromJson<int>(json['cardId']),
+      topicId: serializer.fromJson<int>(json['topicId']),
+      trackId: serializer.fromJson<String>(json['trackId']),
+      rating: serializer.fromJson<int>(json['rating']),
+      reviewAt: serializer.fromJson<DateTime>(json['reviewAt']),
+      stateBefore: serializer.fromJson<int>(json['stateBefore']),
+      stabilityAfter: serializer.fromJson<double?>(json['stabilityAfter']),
+      difficultyAfter: serializer.fromJson<double?>(json['difficultyAfter']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'cardId': serializer.toJson<int>(cardId),
+      'topicId': serializer.toJson<int>(topicId),
+      'trackId': serializer.toJson<String>(trackId),
+      'rating': serializer.toJson<int>(rating),
+      'reviewAt': serializer.toJson<DateTime>(reviewAt),
+      'stateBefore': serializer.toJson<int>(stateBefore),
+      'stabilityAfter': serializer.toJson<double?>(stabilityAfter),
+      'difficultyAfter': serializer.toJson<double?>(difficultyAfter),
+    };
+  }
+
+  GrammarReviewLog copyWith({
+    int? id,
+    int? cardId,
+    int? topicId,
+    String? trackId,
+    int? rating,
+    DateTime? reviewAt,
+    int? stateBefore,
+    Value<double?> stabilityAfter = const Value.absent(),
+    Value<double?> difficultyAfter = const Value.absent(),
+  }) => GrammarReviewLog(
+    id: id ?? this.id,
+    cardId: cardId ?? this.cardId,
+    topicId: topicId ?? this.topicId,
+    trackId: trackId ?? this.trackId,
+    rating: rating ?? this.rating,
+    reviewAt: reviewAt ?? this.reviewAt,
+    stateBefore: stateBefore ?? this.stateBefore,
+    stabilityAfter: stabilityAfter.present
+        ? stabilityAfter.value
+        : this.stabilityAfter,
+    difficultyAfter: difficultyAfter.present
+        ? difficultyAfter.value
+        : this.difficultyAfter,
+  );
+  GrammarReviewLog copyWithCompanion(GrammarReviewLogsCompanion data) {
+    return GrammarReviewLog(
+      id: data.id.present ? data.id.value : this.id,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      topicId: data.topicId.present ? data.topicId.value : this.topicId,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      reviewAt: data.reviewAt.present ? data.reviewAt.value : this.reviewAt,
+      stateBefore: data.stateBefore.present
+          ? data.stateBefore.value
+          : this.stateBefore,
+      stabilityAfter: data.stabilityAfter.present
+          ? data.stabilityAfter.value
+          : this.stabilityAfter,
+      difficultyAfter: data.difficultyAfter.present
+          ? data.difficultyAfter.value
+          : this.difficultyAfter,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarReviewLog(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('topicId: $topicId, ')
+          ..write('trackId: $trackId, ')
+          ..write('rating: $rating, ')
+          ..write('reviewAt: $reviewAt, ')
+          ..write('stateBefore: $stateBefore, ')
+          ..write('stabilityAfter: $stabilityAfter, ')
+          ..write('difficultyAfter: $difficultyAfter')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    cardId,
+    topicId,
+    trackId,
+    rating,
+    reviewAt,
+    stateBefore,
+    stabilityAfter,
+    difficultyAfter,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GrammarReviewLog &&
+          other.id == this.id &&
+          other.cardId == this.cardId &&
+          other.topicId == this.topicId &&
+          other.trackId == this.trackId &&
+          other.rating == this.rating &&
+          other.reviewAt == this.reviewAt &&
+          other.stateBefore == this.stateBefore &&
+          other.stabilityAfter == this.stabilityAfter &&
+          other.difficultyAfter == this.difficultyAfter);
+}
+
+class GrammarReviewLogsCompanion extends UpdateCompanion<GrammarReviewLog> {
+  final Value<int> id;
+  final Value<int> cardId;
+  final Value<int> topicId;
+  final Value<String> trackId;
+  final Value<int> rating;
+  final Value<DateTime> reviewAt;
+  final Value<int> stateBefore;
+  final Value<double?> stabilityAfter;
+  final Value<double?> difficultyAfter;
+  const GrammarReviewLogsCompanion({
+    this.id = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.topicId = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.reviewAt = const Value.absent(),
+    this.stateBefore = const Value.absent(),
+    this.stabilityAfter = const Value.absent(),
+    this.difficultyAfter = const Value.absent(),
+  });
+  GrammarReviewLogsCompanion.insert({
+    this.id = const Value.absent(),
+    required int cardId,
+    required int topicId,
+    required String trackId,
+    required int rating,
+    required DateTime reviewAt,
+    required int stateBefore,
+    this.stabilityAfter = const Value.absent(),
+    this.difficultyAfter = const Value.absent(),
+  }) : cardId = Value(cardId),
+       topicId = Value(topicId),
+       trackId = Value(trackId),
+       rating = Value(rating),
+       reviewAt = Value(reviewAt),
+       stateBefore = Value(stateBefore);
+  static Insertable<GrammarReviewLog> custom({
+    Expression<int>? id,
+    Expression<int>? cardId,
+    Expression<int>? topicId,
+    Expression<String>? trackId,
+    Expression<int>? rating,
+    Expression<DateTime>? reviewAt,
+    Expression<int>? stateBefore,
+    Expression<double>? stabilityAfter,
+    Expression<double>? difficultyAfter,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (cardId != null) 'card_id': cardId,
+      if (topicId != null) 'topic_id': topicId,
+      if (trackId != null) 'track_id': trackId,
+      if (rating != null) 'rating': rating,
+      if (reviewAt != null) 'review_at': reviewAt,
+      if (stateBefore != null) 'state_before': stateBefore,
+      if (stabilityAfter != null) 'stability_after': stabilityAfter,
+      if (difficultyAfter != null) 'difficulty_after': difficultyAfter,
+    });
+  }
+
+  GrammarReviewLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? cardId,
+    Value<int>? topicId,
+    Value<String>? trackId,
+    Value<int>? rating,
+    Value<DateTime>? reviewAt,
+    Value<int>? stateBefore,
+    Value<double?>? stabilityAfter,
+    Value<double?>? difficultyAfter,
+  }) {
+    return GrammarReviewLogsCompanion(
+      id: id ?? this.id,
+      cardId: cardId ?? this.cardId,
+      topicId: topicId ?? this.topicId,
+      trackId: trackId ?? this.trackId,
+      rating: rating ?? this.rating,
+      reviewAt: reviewAt ?? this.reviewAt,
+      stateBefore: stateBefore ?? this.stateBefore,
+      stabilityAfter: stabilityAfter ?? this.stabilityAfter,
+      difficultyAfter: difficultyAfter ?? this.difficultyAfter,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<int>(cardId.value);
+    }
+    if (topicId.present) {
+      map['topic_id'] = Variable<int>(topicId.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
+    if (reviewAt.present) {
+      map['review_at'] = Variable<DateTime>(reviewAt.value);
+    }
+    if (stateBefore.present) {
+      map['state_before'] = Variable<int>(stateBefore.value);
+    }
+    if (stabilityAfter.present) {
+      map['stability_after'] = Variable<double>(stabilityAfter.value);
+    }
+    if (difficultyAfter.present) {
+      map['difficulty_after'] = Variable<double>(difficultyAfter.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GrammarReviewLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('topicId: $topicId, ')
+          ..write('trackId: $trackId, ')
+          ..write('rating: $rating, ')
+          ..write('reviewAt: $reviewAt, ')
+          ..write('stateBefore: $stateBefore, ')
+          ..write('stabilityAfter: $stabilityAfter, ')
+          ..write('difficultyAfter: $difficultyAfter')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6192,9 +9190,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FsrsReviewLogsTable fsrsReviewLogs = $FsrsReviewLogsTable(this);
   late final $InboxItemsTable inboxItems = $InboxItemsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $GrammarTopicsTable grammarTopics = $GrammarTopicsTable(this);
+  late final $GrammarExamplesTable grammarExamples = $GrammarExamplesTable(
+    this,
+  );
+  late final $GrammarCardsTable grammarCards = $GrammarCardsTable(this);
+  late final $GrammarReviewLogsTable grammarReviewLogs =
+      $GrammarReviewLogsTable(this);
   late final TracksDao tracksDao = TracksDao(this as AppDatabase);
   late final LexicalDao lexicalDao = LexicalDao(this as AppDatabase);
   late final FsrsDao fsrsDao = FsrsDao(this as AppDatabase);
+  late final GrammarDao grammarDao = GrammarDao(this as AppDatabase);
   late final InboxDao inboxDao = InboxDao(this as AppDatabase);
   late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
   @override
@@ -6211,6 +9217,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     fsrsReviewLogs,
     inboxItems,
     appSettings,
+    grammarTopics,
+    grammarExamples,
+    grammarCards,
+    grammarReviewLogs,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6290,6 +9300,55 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('inbox_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('grammar_topics', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'grammar_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('grammar_examples', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'grammar_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('grammar_cards', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('grammar_cards', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'grammar_cards',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('grammar_review_logs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'grammar_topics',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('grammar_review_logs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'language_tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('grammar_review_logs', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -6435,6 +9494,63 @@ final class $$LanguageTracksTableReferences
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_inboxItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarTopicsTable, List<GrammarTopic>>
+  _grammarTopicsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.grammarTopics,
+    aliasName: 'language_tracks__id__grammar_topics__track_id',
+  );
+
+  $$GrammarTopicsTableProcessedTableManager get grammarTopicsRefs {
+    final manager = $$GrammarTopicsTableTableManager(
+      $_db,
+      $_db.grammarTopics,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_grammarTopicsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarCardsTable, List<GrammarCard>>
+  _grammarCardsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.grammarCards,
+    aliasName: 'language_tracks__id__grammar_cards__track_id',
+  );
+
+  $$GrammarCardsTableProcessedTableManager get grammarCardsRefs {
+    final manager = $$GrammarCardsTableTableManager(
+      $_db,
+      $_db.grammarCards,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_grammarCardsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarReviewLogsTable, List<GrammarReviewLog>>
+  _grammarReviewLogsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.grammarReviewLogs,
+        aliasName: 'language_tracks__id__grammar_review_logs__track_id',
+      );
+
+  $$GrammarReviewLogsTableProcessedTableManager get grammarReviewLogsRefs {
+    final manager = $$GrammarReviewLogsTableTableManager(
+      $_db,
+      $_db.grammarReviewLogs,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _grammarReviewLogsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6661,6 +9777,81 @@ class $$LanguageTracksTableFilterComposer
           }) => $$InboxItemsTableFilterComposer(
             $db: $db,
             $table: $db.inboxItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> grammarTopicsRefs(
+    Expression<bool> Function($$GrammarTopicsTableFilterComposer f) f,
+  ) {
+    final $$GrammarTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> grammarCardsRefs(
+    Expression<bool> Function($$GrammarCardsTableFilterComposer f) f,
+  ) {
+    final $$GrammarCardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarCards,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarCardsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> grammarReviewLogsRefs(
+    Expression<bool> Function($$GrammarReviewLogsTableFilterComposer f) f,
+  ) {
+    final $$GrammarReviewLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarReviewLogs,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarReviewLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarReviewLogs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6994,6 +10185,82 @@ class $$LanguageTracksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> grammarTopicsRefs<T extends Object>(
+    Expression<T> Function($$GrammarTopicsTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> grammarCardsRefs<T extends Object>(
+    Expression<T> Function($$GrammarCardsTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarCardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarCards,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarCardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> grammarReviewLogsRefs<T extends Object>(
+    Expression<T> Function($$GrammarReviewLogsTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarReviewLogsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.grammarReviewLogs,
+          getReferencedColumn: (t) => t.trackId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GrammarReviewLogsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.grammarReviewLogs,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$LanguageTracksTableTableManager
@@ -7015,6 +10282,9 @@ class $$LanguageTracksTableTableManager
             bool fsrsCardsRefs,
             bool fsrsReviewLogsRefs,
             bool inboxItemsRefs,
+            bool grammarTopicsRefs,
+            bool grammarCardsRefs,
+            bool grammarReviewLogsRefs,
           })
         > {
   $$LanguageTracksTableTableManager(
@@ -7133,6 +10403,9 @@ class $$LanguageTracksTableTableManager
                 fsrsCardsRefs = false,
                 fsrsReviewLogsRefs = false,
                 inboxItemsRefs = false,
+                grammarTopicsRefs = false,
+                grammarCardsRefs = false,
+                grammarReviewLogsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7142,6 +10415,9 @@ class $$LanguageTracksTableTableManager
                     if (fsrsCardsRefs) db.fsrsCards,
                     if (fsrsReviewLogsRefs) db.fsrsReviewLogs,
                     if (inboxItemsRefs) db.inboxItems,
+                    if (grammarTopicsRefs) db.grammarTopics,
+                    if (grammarCardsRefs) db.grammarCards,
+                    if (grammarReviewLogsRefs) db.grammarReviewLogs,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7246,6 +10522,66 @@ class $$LanguageTracksTableTableManager
                           referencedColumn: 'track_id',
                           typedResults: items,
                         ),
+                      if (grammarTopicsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          GrammarTopic,
+                          $GrammarTopicsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._grammarTopicsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarTopicsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
+                      if (grammarCardsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          GrammarCard,
+                          $GrammarCardsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._grammarCardsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarCardsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
+                      if (grammarReviewLogsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LanguageTrack,
+                          $LanguageTracksTable,
+                          GrammarReviewLog,
+                          $GrammarReviewLogsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LanguageTracksTableReferences
+                              ._grammarReviewLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LanguageTracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarReviewLogsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7272,6 +10608,9 @@ typedef $$LanguageTracksTableProcessedTableManager =
         bool fsrsCardsRefs,
         bool fsrsReviewLogsRefs,
         bool inboxItemsRefs,
+        bool grammarTopicsRefs,
+        bool grammarCardsRefs,
+        bool grammarReviewLogsRefs,
       })
     >;
 typedef $$LexicalEntriesTableCreateCompanionBuilder =
@@ -11483,6 +14822,2571 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$GrammarTopicsTableCreateCompanionBuilder =
+    GrammarTopicsCompanion Function({
+      Value<int> id,
+      required String trackId,
+      required String canonical,
+      required String title,
+      Value<String> cefrLevel,
+      Value<String> category,
+      Value<String> state,
+      Value<String> formula,
+      Value<String> summary,
+      Value<String> contrastNote,
+      Value<int> sortOrder,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      required DateTime stateChangedAt,
+    });
+typedef $$GrammarTopicsTableUpdateCompanionBuilder =
+    GrammarTopicsCompanion Function({
+      Value<int> id,
+      Value<String> trackId,
+      Value<String> canonical,
+      Value<String> title,
+      Value<String> cefrLevel,
+      Value<String> category,
+      Value<String> state,
+      Value<String> formula,
+      Value<String> summary,
+      Value<String> contrastNote,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime> stateChangedAt,
+    });
+
+final class $$GrammarTopicsTableReferences
+    extends BaseReferences<_$AppDatabase, $GrammarTopicsTable, GrammarTopic> {
+  $$GrammarTopicsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) => db
+      .languageTracks
+      .createAlias('grammar_topics__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarExamplesTable, List<GrammarExample>>
+  _grammarExamplesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.grammarExamples,
+    aliasName: 'grammar_topics__id__grammar_examples__topic_id',
+  );
+
+  $$GrammarExamplesTableProcessedTableManager get grammarExamplesRefs {
+    final manager = $$GrammarExamplesTableTableManager(
+      $_db,
+      $_db.grammarExamples,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _grammarExamplesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarCardsTable, List<GrammarCard>>
+  _grammarCardsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.grammarCards,
+    aliasName: 'grammar_topics__id__grammar_cards__topic_id',
+  );
+
+  $$GrammarCardsTableProcessedTableManager get grammarCardsRefs {
+    final manager = $$GrammarCardsTableTableManager(
+      $_db,
+      $_db.grammarCards,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_grammarCardsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarReviewLogsTable, List<GrammarReviewLog>>
+  _grammarReviewLogsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.grammarReviewLogs,
+        aliasName: 'grammar_topics__id__grammar_review_logs__topic_id',
+      );
+
+  $$GrammarReviewLogsTableProcessedTableManager get grammarReviewLogsRefs {
+    final manager = $$GrammarReviewLogsTableTableManager(
+      $_db,
+      $_db.grammarReviewLogs,
+    ).filter((f) => f.topicId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _grammarReviewLogsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$GrammarTopicsTableFilterComposer
+    extends Composer<_$AppDatabase, $GrammarTopicsTable> {
+  $$GrammarTopicsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canonical => $composableBuilder(
+    column: $table.canonical,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cefrLevel => $composableBuilder(
+    column: $table.cefrLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get formula => $composableBuilder(
+    column: $table.formula,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contrastNote => $composableBuilder(
+    column: $table.contrastNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get stateChangedAt => $composableBuilder(
+    column: $table.stateChangedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> grammarExamplesRefs(
+    Expression<bool> Function($$GrammarExamplesTableFilterComposer f) f,
+  ) {
+    final $$GrammarExamplesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarExamples,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarExamplesTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarExamples,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> grammarCardsRefs(
+    Expression<bool> Function($$GrammarCardsTableFilterComposer f) f,
+  ) {
+    final $$GrammarCardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarCards,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarCardsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> grammarReviewLogsRefs(
+    Expression<bool> Function($$GrammarReviewLogsTableFilterComposer f) f,
+  ) {
+    final $$GrammarReviewLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarReviewLogs,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarReviewLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarReviewLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$GrammarTopicsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GrammarTopicsTable> {
+  $$GrammarTopicsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canonical => $composableBuilder(
+    column: $table.canonical,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cefrLevel => $composableBuilder(
+    column: $table.cefrLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get formula => $composableBuilder(
+    column: $table.formula,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contrastNote => $composableBuilder(
+    column: $table.contrastNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get stateChangedAt => $composableBuilder(
+    column: $table.stateChangedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarTopicsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GrammarTopicsTable> {
+  $$GrammarTopicsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get canonical =>
+      $composableBuilder(column: $table.canonical, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get cefrLevel =>
+      $composableBuilder(column: $table.cefrLevel, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get formula =>
+      $composableBuilder(column: $table.formula, builder: (column) => column);
+
+  GeneratedColumn<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => column);
+
+  GeneratedColumn<String> get contrastNote => $composableBuilder(
+    column: $table.contrastNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get stateChangedAt => $composableBuilder(
+    column: $table.stateChangedAt,
+    builder: (column) => column,
+  );
+
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> grammarExamplesRefs<T extends Object>(
+    Expression<T> Function($$GrammarExamplesTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarExamplesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarExamples,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarExamplesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarExamples,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> grammarCardsRefs<T extends Object>(
+    Expression<T> Function($$GrammarCardsTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarCardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarCards,
+      getReferencedColumn: (t) => t.topicId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarCardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> grammarReviewLogsRefs<T extends Object>(
+    Expression<T> Function($$GrammarReviewLogsTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarReviewLogsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.grammarReviewLogs,
+          getReferencedColumn: (t) => t.topicId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GrammarReviewLogsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.grammarReviewLogs,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$GrammarTopicsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GrammarTopicsTable,
+          GrammarTopic,
+          $$GrammarTopicsTableFilterComposer,
+          $$GrammarTopicsTableOrderingComposer,
+          $$GrammarTopicsTableAnnotationComposer,
+          $$GrammarTopicsTableCreateCompanionBuilder,
+          $$GrammarTopicsTableUpdateCompanionBuilder,
+          (GrammarTopic, $$GrammarTopicsTableReferences),
+          GrammarTopic,
+          PrefetchHooks Function({
+            bool trackId,
+            bool grammarExamplesRefs,
+            bool grammarCardsRefs,
+            bool grammarReviewLogsRefs,
+          })
+        > {
+  $$GrammarTopicsTableTableManager(_$AppDatabase db, $GrammarTopicsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GrammarTopicsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GrammarTopicsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GrammarTopicsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
+                Value<String> canonical = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> cefrLevel = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String> formula = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<String> contrastNote = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime> stateChangedAt = const Value.absent(),
+              }) => GrammarTopicsCompanion(
+                id: id,
+                trackId: trackId,
+                canonical: canonical,
+                title: title,
+                cefrLevel: cefrLevel,
+                category: category,
+                state: state,
+                formula: formula,
+                summary: summary,
+                contrastNote: contrastNote,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                stateChangedAt: stateChangedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String trackId,
+                required String canonical,
+                required String title,
+                Value<String> cefrLevel = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String> formula = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<String> contrastNote = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                required DateTime stateChangedAt,
+              }) => GrammarTopicsCompanion.insert(
+                id: id,
+                trackId: trackId,
+                canonical: canonical,
+                title: title,
+                cefrLevel: cefrLevel,
+                category: category,
+                state: state,
+                formula: formula,
+                summary: summary,
+                contrastNote: contrastNote,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                stateChangedAt: stateChangedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GrammarTopicsTable, GrammarTopic>(table),
+                  $$GrammarTopicsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                trackId = false,
+                grammarExamplesRefs = false,
+                grammarCardsRefs = false,
+                grammarReviewLogsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (grammarExamplesRefs) db.grammarExamples,
+                    if (grammarCardsRefs) db.grammarCards,
+                    if (grammarReviewLogsRefs) db.grammarReviewLogs,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (trackId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.trackId,
+                                    referencedTable:
+                                        $$GrammarTopicsTableReferences
+                                            ._trackIdTable(db),
+                                    referencedColumn:
+                                        $$GrammarTopicsTableReferences
+                                            ._trackIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (grammarExamplesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GrammarTopic,
+                          $GrammarTopicsTable,
+                          GrammarExample,
+                          $GrammarExamplesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GrammarTopicsTableReferences
+                              ._grammarExamplesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GrammarTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarExamplesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                      if (grammarCardsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GrammarTopic,
+                          $GrammarTopicsTable,
+                          GrammarCard,
+                          $GrammarCardsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GrammarTopicsTableReferences
+                              ._grammarCardsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GrammarTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarCardsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                      if (grammarReviewLogsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GrammarTopic,
+                          $GrammarTopicsTable,
+                          GrammarReviewLog,
+                          $GrammarReviewLogsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GrammarTopicsTableReferences
+                              ._grammarReviewLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GrammarTopicsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarReviewLogsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'topic_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$GrammarTopicsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GrammarTopicsTable,
+      GrammarTopic,
+      $$GrammarTopicsTableFilterComposer,
+      $$GrammarTopicsTableOrderingComposer,
+      $$GrammarTopicsTableAnnotationComposer,
+      $$GrammarTopicsTableCreateCompanionBuilder,
+      $$GrammarTopicsTableUpdateCompanionBuilder,
+      (GrammarTopic, $$GrammarTopicsTableReferences),
+      GrammarTopic,
+      PrefetchHooks Function({
+        bool trackId,
+        bool grammarExamplesRefs,
+        bool grammarCardsRefs,
+        bool grammarReviewLogsRefs,
+      })
+    >;
+typedef $$GrammarExamplesTableCreateCompanionBuilder =
+    GrammarExamplesCompanion Function({
+      Value<int> id,
+      required int topicId,
+      Value<String> kind,
+      required String sentence,
+      Value<String?> wrongSentence,
+      Value<String?> translation,
+      Value<String?> pronunciation,
+      Value<String> note,
+      required String normalizedHash,
+      required DateTime createdAt,
+    });
+typedef $$GrammarExamplesTableUpdateCompanionBuilder =
+    GrammarExamplesCompanion Function({
+      Value<int> id,
+      Value<int> topicId,
+      Value<String> kind,
+      Value<String> sentence,
+      Value<String?> wrongSentence,
+      Value<String?> translation,
+      Value<String?> pronunciation,
+      Value<String> note,
+      Value<String> normalizedHash,
+      Value<DateTime> createdAt,
+    });
+
+final class $$GrammarExamplesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $GrammarExamplesTable, GrammarExample> {
+  $$GrammarExamplesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GrammarTopicsTable _topicIdTable(_$AppDatabase db) => db.grammarTopics
+      .createAlias('grammar_examples__topic_id__grammar_topics__id');
+
+  $$GrammarTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$GrammarTopicsTableTableManager(
+      $_db,
+      $_db.grammarTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GrammarExamplesTableFilterComposer
+    extends Composer<_$AppDatabase, $GrammarExamplesTable> {
+  $$GrammarExamplesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sentence => $composableBuilder(
+    column: $table.sentence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wrongSentence => $composableBuilder(
+    column: $table.wrongSentence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get normalizedHash => $composableBuilder(
+    column: $table.normalizedHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GrammarTopicsTableFilterComposer get topicId {
+    final $$GrammarTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarExamplesTableOrderingComposer
+    extends Composer<_$AppDatabase, $GrammarExamplesTable> {
+  $$GrammarExamplesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sentence => $composableBuilder(
+    column: $table.sentence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wrongSentence => $composableBuilder(
+    column: $table.wrongSentence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get normalizedHash => $composableBuilder(
+    column: $table.normalizedHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GrammarTopicsTableOrderingComposer get topicId {
+    final $$GrammarTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarExamplesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GrammarExamplesTable> {
+  $$GrammarExamplesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get sentence =>
+      $composableBuilder(column: $table.sentence, builder: (column) => column);
+
+  GeneratedColumn<String> get wrongSentence => $composableBuilder(
+    column: $table.wrongSentence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get normalizedHash => $composableBuilder(
+    column: $table.normalizedHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$GrammarTopicsTableAnnotationComposer get topicId {
+    final $$GrammarTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarExamplesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GrammarExamplesTable,
+          GrammarExample,
+          $$GrammarExamplesTableFilterComposer,
+          $$GrammarExamplesTableOrderingComposer,
+          $$GrammarExamplesTableAnnotationComposer,
+          $$GrammarExamplesTableCreateCompanionBuilder,
+          $$GrammarExamplesTableUpdateCompanionBuilder,
+          (GrammarExample, $$GrammarExamplesTableReferences),
+          GrammarExample,
+          PrefetchHooks Function({bool topicId})
+        > {
+  $$GrammarExamplesTableTableManager(
+    _$AppDatabase db,
+    $GrammarExamplesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GrammarExamplesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GrammarExamplesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GrammarExamplesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> sentence = const Value.absent(),
+                Value<String?> wrongSentence = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                Value<String?> pronunciation = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String> normalizedHash = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => GrammarExamplesCompanion(
+                id: id,
+                topicId: topicId,
+                kind: kind,
+                sentence: sentence,
+                wrongSentence: wrongSentence,
+                translation: translation,
+                pronunciation: pronunciation,
+                note: note,
+                normalizedHash: normalizedHash,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int topicId,
+                Value<String> kind = const Value.absent(),
+                required String sentence,
+                Value<String?> wrongSentence = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                Value<String?> pronunciation = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                required String normalizedHash,
+                required DateTime createdAt,
+              }) => GrammarExamplesCompanion.insert(
+                id: id,
+                topicId: topicId,
+                kind: kind,
+                sentence: sentence,
+                wrongSentence: wrongSentence,
+                translation: translation,
+                pronunciation: pronunciation,
+                note: note,
+                normalizedHash: normalizedHash,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GrammarExamplesTable, GrammarExample>(table),
+                  $$GrammarExamplesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({topicId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (topicId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.topicId,
+                                referencedTable:
+                                    $$GrammarExamplesTableReferences
+                                        ._topicIdTable(db),
+                                referencedColumn:
+                                    $$GrammarExamplesTableReferences
+                                        ._topicIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GrammarExamplesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GrammarExamplesTable,
+      GrammarExample,
+      $$GrammarExamplesTableFilterComposer,
+      $$GrammarExamplesTableOrderingComposer,
+      $$GrammarExamplesTableAnnotationComposer,
+      $$GrammarExamplesTableCreateCompanionBuilder,
+      $$GrammarExamplesTableUpdateCompanionBuilder,
+      (GrammarExample, $$GrammarExamplesTableReferences),
+      GrammarExample,
+      PrefetchHooks Function({bool topicId})
+    >;
+typedef $$GrammarCardsTableCreateCompanionBuilder =
+    GrammarCardsCompanion Function({
+      Value<int> id,
+      required int topicId,
+      required String trackId,
+      Value<String> exerciseType,
+      required String prompt,
+      Value<String> cue,
+      required String answer,
+      Value<String?> pronunciation,
+      Value<String?> translation,
+      Value<String> explanation,
+      Value<bool> isActive,
+      Value<int> fsrsState,
+      Value<int?> step,
+      Value<double?> stability,
+      Value<double?> difficulty,
+      required DateTime dueAt,
+      Value<DateTime?> lastReviewAt,
+      Value<int> reviewCount,
+    });
+typedef $$GrammarCardsTableUpdateCompanionBuilder =
+    GrammarCardsCompanion Function({
+      Value<int> id,
+      Value<int> topicId,
+      Value<String> trackId,
+      Value<String> exerciseType,
+      Value<String> prompt,
+      Value<String> cue,
+      Value<String> answer,
+      Value<String?> pronunciation,
+      Value<String?> translation,
+      Value<String> explanation,
+      Value<bool> isActive,
+      Value<int> fsrsState,
+      Value<int?> step,
+      Value<double?> stability,
+      Value<double?> difficulty,
+      Value<DateTime> dueAt,
+      Value<DateTime?> lastReviewAt,
+      Value<int> reviewCount,
+    });
+
+final class $$GrammarCardsTableReferences
+    extends BaseReferences<_$AppDatabase, $GrammarCardsTable, GrammarCard> {
+  $$GrammarCardsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $GrammarTopicsTable _topicIdTable(_$AppDatabase db) => db.grammarTopics
+      .createAlias('grammar_cards__topic_id__grammar_topics__id');
+
+  $$GrammarTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$GrammarTopicsTableTableManager(
+      $_db,
+      $_db.grammarTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) => db
+      .languageTracks
+      .createAlias('grammar_cards__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$GrammarReviewLogsTable, List<GrammarReviewLog>>
+  _grammarReviewLogsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.grammarReviewLogs,
+        aliasName: 'grammar_cards__id__grammar_review_logs__card_id',
+      );
+
+  $$GrammarReviewLogsTableProcessedTableManager get grammarReviewLogsRefs {
+    final manager = $$GrammarReviewLogsTableTableManager(
+      $_db,
+      $_db.grammarReviewLogs,
+    ).filter((f) => f.cardId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _grammarReviewLogsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$GrammarCardsTableFilterComposer
+    extends Composer<_$AppDatabase, $GrammarCardsTable> {
+  $$GrammarCardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseType => $composableBuilder(
+    column: $table.exerciseType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prompt => $composableBuilder(
+    column: $table.prompt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cue => $composableBuilder(
+    column: $table.cue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get step => $composableBuilder(
+    column: $table.step,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get stability => $composableBuilder(
+    column: $table.stability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueAt => $composableBuilder(
+    column: $table.dueAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastReviewAt => $composableBuilder(
+    column: $table.lastReviewAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reviewCount => $composableBuilder(
+    column: $table.reviewCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GrammarTopicsTableFilterComposer get topicId {
+    final $$GrammarTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> grammarReviewLogsRefs(
+    Expression<bool> Function($$GrammarReviewLogsTableFilterComposer f) f,
+  ) {
+    final $$GrammarReviewLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.grammarReviewLogs,
+      getReferencedColumn: (t) => t.cardId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarReviewLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarReviewLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$GrammarCardsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GrammarCardsTable> {
+  $$GrammarCardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseType => $composableBuilder(
+    column: $table.exerciseType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prompt => $composableBuilder(
+    column: $table.prompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cue => $composableBuilder(
+    column: $table.cue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get step => $composableBuilder(
+    column: $table.step,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get stability => $composableBuilder(
+    column: $table.stability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dueAt => $composableBuilder(
+    column: $table.dueAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastReviewAt => $composableBuilder(
+    column: $table.lastReviewAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reviewCount => $composableBuilder(
+    column: $table.reviewCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GrammarTopicsTableOrderingComposer get topicId {
+    final $$GrammarTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarCardsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GrammarCardsTable> {
+  $$GrammarCardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseType => $composableBuilder(
+    column: $table.exerciseType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => column);
+
+  GeneratedColumn<String> get cue =>
+      $composableBuilder(column: $table.cue, builder: (column) => column);
+
+  GeneratedColumn<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+
+  GeneratedColumn<String> get pronunciation => $composableBuilder(
+    column: $table.pronunciation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get fsrsState =>
+      $composableBuilder(column: $table.fsrsState, builder: (column) => column);
+
+  GeneratedColumn<int> get step =>
+      $composableBuilder(column: $table.step, builder: (column) => column);
+
+  GeneratedColumn<double> get stability =>
+      $composableBuilder(column: $table.stability, builder: (column) => column);
+
+  GeneratedColumn<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get dueAt =>
+      $composableBuilder(column: $table.dueAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastReviewAt => $composableBuilder(
+    column: $table.lastReviewAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reviewCount => $composableBuilder(
+    column: $table.reviewCount,
+    builder: (column) => column,
+  );
+
+  $$GrammarTopicsTableAnnotationComposer get topicId {
+    final $$GrammarTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> grammarReviewLogsRefs<T extends Object>(
+    Expression<T> Function($$GrammarReviewLogsTableAnnotationComposer a) f,
+  ) {
+    final $$GrammarReviewLogsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.grammarReviewLogs,
+          getReferencedColumn: (t) => t.cardId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$GrammarReviewLogsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.grammarReviewLogs,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$GrammarCardsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GrammarCardsTable,
+          GrammarCard,
+          $$GrammarCardsTableFilterComposer,
+          $$GrammarCardsTableOrderingComposer,
+          $$GrammarCardsTableAnnotationComposer,
+          $$GrammarCardsTableCreateCompanionBuilder,
+          $$GrammarCardsTableUpdateCompanionBuilder,
+          (GrammarCard, $$GrammarCardsTableReferences),
+          GrammarCard,
+          PrefetchHooks Function({
+            bool topicId,
+            bool trackId,
+            bool grammarReviewLogsRefs,
+          })
+        > {
+  $$GrammarCardsTableTableManager(_$AppDatabase db, $GrammarCardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GrammarCardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GrammarCardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GrammarCardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
+                Value<String> exerciseType = const Value.absent(),
+                Value<String> prompt = const Value.absent(),
+                Value<String> cue = const Value.absent(),
+                Value<String> answer = const Value.absent(),
+                Value<String?> pronunciation = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                Value<String> explanation = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> fsrsState = const Value.absent(),
+                Value<int?> step = const Value.absent(),
+                Value<double?> stability = const Value.absent(),
+                Value<double?> difficulty = const Value.absent(),
+                Value<DateTime> dueAt = const Value.absent(),
+                Value<DateTime?> lastReviewAt = const Value.absent(),
+                Value<int> reviewCount = const Value.absent(),
+              }) => GrammarCardsCompanion(
+                id: id,
+                topicId: topicId,
+                trackId: trackId,
+                exerciseType: exerciseType,
+                prompt: prompt,
+                cue: cue,
+                answer: answer,
+                pronunciation: pronunciation,
+                translation: translation,
+                explanation: explanation,
+                isActive: isActive,
+                fsrsState: fsrsState,
+                step: step,
+                stability: stability,
+                difficulty: difficulty,
+                dueAt: dueAt,
+                lastReviewAt: lastReviewAt,
+                reviewCount: reviewCount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int topicId,
+                required String trackId,
+                Value<String> exerciseType = const Value.absent(),
+                required String prompt,
+                Value<String> cue = const Value.absent(),
+                required String answer,
+                Value<String?> pronunciation = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                Value<String> explanation = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> fsrsState = const Value.absent(),
+                Value<int?> step = const Value.absent(),
+                Value<double?> stability = const Value.absent(),
+                Value<double?> difficulty = const Value.absent(),
+                required DateTime dueAt,
+                Value<DateTime?> lastReviewAt = const Value.absent(),
+                Value<int> reviewCount = const Value.absent(),
+              }) => GrammarCardsCompanion.insert(
+                id: id,
+                topicId: topicId,
+                trackId: trackId,
+                exerciseType: exerciseType,
+                prompt: prompt,
+                cue: cue,
+                answer: answer,
+                pronunciation: pronunciation,
+                translation: translation,
+                explanation: explanation,
+                isActive: isActive,
+                fsrsState: fsrsState,
+                step: step,
+                stability: stability,
+                difficulty: difficulty,
+                dueAt: dueAt,
+                lastReviewAt: lastReviewAt,
+                reviewCount: reviewCount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GrammarCardsTable, GrammarCard>(table),
+                  $$GrammarCardsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                topicId = false,
+                trackId = false,
+                grammarReviewLogsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (grammarReviewLogsRefs) db.grammarReviewLogs,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (topicId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.topicId,
+                                    referencedTable:
+                                        $$GrammarCardsTableReferences
+                                            ._topicIdTable(db),
+                                    referencedColumn:
+                                        $$GrammarCardsTableReferences
+                                            ._topicIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (trackId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.trackId,
+                                    referencedTable:
+                                        $$GrammarCardsTableReferences
+                                            ._trackIdTable(db),
+                                    referencedColumn:
+                                        $$GrammarCardsTableReferences
+                                            ._trackIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (grammarReviewLogsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GrammarCard,
+                          $GrammarCardsTable,
+                          GrammarReviewLog,
+                          $GrammarReviewLogsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GrammarCardsTableReferences
+                              ._grammarReviewLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GrammarCardsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grammarReviewLogsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'card_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$GrammarCardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GrammarCardsTable,
+      GrammarCard,
+      $$GrammarCardsTableFilterComposer,
+      $$GrammarCardsTableOrderingComposer,
+      $$GrammarCardsTableAnnotationComposer,
+      $$GrammarCardsTableCreateCompanionBuilder,
+      $$GrammarCardsTableUpdateCompanionBuilder,
+      (GrammarCard, $$GrammarCardsTableReferences),
+      GrammarCard,
+      PrefetchHooks Function({
+        bool topicId,
+        bool trackId,
+        bool grammarReviewLogsRefs,
+      })
+    >;
+typedef $$GrammarReviewLogsTableCreateCompanionBuilder =
+    GrammarReviewLogsCompanion Function({
+      Value<int> id,
+      required int cardId,
+      required int topicId,
+      required String trackId,
+      required int rating,
+      required DateTime reviewAt,
+      required int stateBefore,
+      Value<double?> stabilityAfter,
+      Value<double?> difficultyAfter,
+    });
+typedef $$GrammarReviewLogsTableUpdateCompanionBuilder =
+    GrammarReviewLogsCompanion Function({
+      Value<int> id,
+      Value<int> cardId,
+      Value<int> topicId,
+      Value<String> trackId,
+      Value<int> rating,
+      Value<DateTime> reviewAt,
+      Value<int> stateBefore,
+      Value<double?> stabilityAfter,
+      Value<double?> difficultyAfter,
+    });
+
+final class $$GrammarReviewLogsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $GrammarReviewLogsTable,
+          GrammarReviewLog
+        > {
+  $$GrammarReviewLogsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GrammarCardsTable _cardIdTable(_$AppDatabase db) => db.grammarCards
+      .createAlias('grammar_review_logs__card_id__grammar_cards__id');
+
+  $$GrammarCardsTableProcessedTableManager get cardId {
+    final $_column = $_itemColumn<int>('card_id')!;
+
+    final manager = $$GrammarCardsTableTableManager(
+      $_db,
+      $_db.grammarCards,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_cardIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $GrammarTopicsTable _topicIdTable(_$AppDatabase db) => db.grammarTopics
+      .createAlias('grammar_review_logs__topic_id__grammar_topics__id');
+
+  $$GrammarTopicsTableProcessedTableManager get topicId {
+    final $_column = $_itemColumn<int>('topic_id')!;
+
+    final manager = $$GrammarTopicsTableTableManager(
+      $_db,
+      $_db.grammarTopics,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_topicIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LanguageTracksTable _trackIdTable(_$AppDatabase db) => db
+      .languageTracks
+      .createAlias('grammar_review_logs__track_id__language_tracks__id');
+
+  $$LanguageTracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<String>('track_id')!;
+
+    final manager = $$LanguageTracksTableTableManager(
+      $_db,
+      $_db.languageTracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GrammarReviewLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $GrammarReviewLogsTable> {
+  $$GrammarReviewLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewAt => $composableBuilder(
+    column: $table.reviewAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stateBefore => $composableBuilder(
+    column: $table.stateBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get stabilityAfter => $composableBuilder(
+    column: $table.stabilityAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get difficultyAfter => $composableBuilder(
+    column: $table.difficultyAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GrammarCardsTableFilterComposer get cardId {
+    final $$GrammarCardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.grammarCards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarCardsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrammarTopicsTableFilterComposer get topicId {
+    final $$GrammarTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguageTracksTableFilterComposer get trackId {
+    final $$LanguageTracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableFilterComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarReviewLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GrammarReviewLogsTable> {
+  $$GrammarReviewLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewAt => $composableBuilder(
+    column: $table.reviewAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stateBefore => $composableBuilder(
+    column: $table.stateBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get stabilityAfter => $composableBuilder(
+    column: $table.stabilityAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get difficultyAfter => $composableBuilder(
+    column: $table.difficultyAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GrammarCardsTableOrderingComposer get cardId {
+    final $$GrammarCardsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.grammarCards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarCardsTableOrderingComposer(
+            $db: $db,
+            $table: $db.grammarCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrammarTopicsTableOrderingComposer get topicId {
+    final $$GrammarTopicsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableOrderingComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguageTracksTableOrderingComposer get trackId {
+    final $$LanguageTracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarReviewLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GrammarReviewLogsTable> {
+  $$GrammarReviewLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reviewAt =>
+      $composableBuilder(column: $table.reviewAt, builder: (column) => column);
+
+  GeneratedColumn<int> get stateBefore => $composableBuilder(
+    column: $table.stateBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get stabilityAfter => $composableBuilder(
+    column: $table.stabilityAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get difficultyAfter => $composableBuilder(
+    column: $table.difficultyAfter,
+    builder: (column) => column,
+  );
+
+  $$GrammarCardsTableAnnotationComposer get cardId {
+    final $$GrammarCardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.grammarCards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarCardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarCards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrammarTopicsTableAnnotationComposer get topicId {
+    final $$GrammarTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.topicId,
+      referencedTable: $db.grammarTopics,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrammarTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grammarTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LanguageTracksTableAnnotationComposer get trackId {
+    final $$LanguageTracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.languageTracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LanguageTracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.languageTracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GrammarReviewLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GrammarReviewLogsTable,
+          GrammarReviewLog,
+          $$GrammarReviewLogsTableFilterComposer,
+          $$GrammarReviewLogsTableOrderingComposer,
+          $$GrammarReviewLogsTableAnnotationComposer,
+          $$GrammarReviewLogsTableCreateCompanionBuilder,
+          $$GrammarReviewLogsTableUpdateCompanionBuilder,
+          (GrammarReviewLog, $$GrammarReviewLogsTableReferences),
+          GrammarReviewLog,
+          PrefetchHooks Function({bool cardId, bool topicId, bool trackId})
+        > {
+  $$GrammarReviewLogsTableTableManager(
+    _$AppDatabase db,
+    $GrammarReviewLogsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GrammarReviewLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GrammarReviewLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GrammarReviewLogsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> cardId = const Value.absent(),
+                Value<int> topicId = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
+                Value<int> rating = const Value.absent(),
+                Value<DateTime> reviewAt = const Value.absent(),
+                Value<int> stateBefore = const Value.absent(),
+                Value<double?> stabilityAfter = const Value.absent(),
+                Value<double?> difficultyAfter = const Value.absent(),
+              }) => GrammarReviewLogsCompanion(
+                id: id,
+                cardId: cardId,
+                topicId: topicId,
+                trackId: trackId,
+                rating: rating,
+                reviewAt: reviewAt,
+                stateBefore: stateBefore,
+                stabilityAfter: stabilityAfter,
+                difficultyAfter: difficultyAfter,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int cardId,
+                required int topicId,
+                required String trackId,
+                required int rating,
+                required DateTime reviewAt,
+                required int stateBefore,
+                Value<double?> stabilityAfter = const Value.absent(),
+                Value<double?> difficultyAfter = const Value.absent(),
+              }) => GrammarReviewLogsCompanion.insert(
+                id: id,
+                cardId: cardId,
+                topicId: topicId,
+                trackId: trackId,
+                rating: rating,
+                reviewAt: reviewAt,
+                stateBefore: stateBefore,
+                stabilityAfter: stabilityAfter,
+                difficultyAfter: difficultyAfter,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GrammarReviewLogsTable, GrammarReviewLog>(table),
+                  $$GrammarReviewLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({cardId = false, topicId = false, trackId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (cardId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.cardId,
+                                    referencedTable:
+                                        $$GrammarReviewLogsTableReferences
+                                            ._cardIdTable(db),
+                                    referencedColumn:
+                                        $$GrammarReviewLogsTableReferences
+                                            ._cardIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (topicId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.topicId,
+                                    referencedTable:
+                                        $$GrammarReviewLogsTableReferences
+                                            ._topicIdTable(db),
+                                    referencedColumn:
+                                        $$GrammarReviewLogsTableReferences
+                                            ._topicIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (trackId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.trackId,
+                                    referencedTable:
+                                        $$GrammarReviewLogsTableReferences
+                                            ._trackIdTable(db),
+                                    referencedColumn:
+                                        $$GrammarReviewLogsTableReferences
+                                            ._trackIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$GrammarReviewLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GrammarReviewLogsTable,
+      GrammarReviewLog,
+      $$GrammarReviewLogsTableFilterComposer,
+      $$GrammarReviewLogsTableOrderingComposer,
+      $$GrammarReviewLogsTableAnnotationComposer,
+      $$GrammarReviewLogsTableCreateCompanionBuilder,
+      $$GrammarReviewLogsTableUpdateCompanionBuilder,
+      (GrammarReviewLog, $$GrammarReviewLogsTableReferences),
+      GrammarReviewLog,
+      PrefetchHooks Function({bool cardId, bool topicId, bool trackId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11505,4 +17409,12 @@ class $AppDatabaseManager {
       $$InboxItemsTableTableManager(_db, _db.inboxItems);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$GrammarTopicsTableTableManager get grammarTopics =>
+      $$GrammarTopicsTableTableManager(_db, _db.grammarTopics);
+  $$GrammarExamplesTableTableManager get grammarExamples =>
+      $$GrammarExamplesTableTableManager(_db, _db.grammarExamples);
+  $$GrammarCardsTableTableManager get grammarCards =>
+      $$GrammarCardsTableTableManager(_db, _db.grammarCards);
+  $$GrammarReviewLogsTableTableManager get grammarReviewLogs =>
+      $$GrammarReviewLogsTableTableManager(_db, _db.grammarReviewLogs);
 }

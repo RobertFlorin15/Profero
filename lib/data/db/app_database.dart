@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:profero/data/db/daos/fsrs_dao.dart';
+import 'package:profero/data/db/daos/grammar_dao.dart';
 import 'package:profero/data/db/daos/inbox_dao.dart';
 import 'package:profero/data/db/daos/lexical_dao.dart';
 import 'package:profero/data/db/daos/settings_dao.dart';
@@ -20,11 +21,16 @@ part 'app_database.g.dart';
     FsrsReviewLogs,
     InboxItems,
     AppSettings,
+    GrammarTopics,
+    GrammarExamples,
+    GrammarCards,
+    GrammarReviewLogs,
   ],
   daos: [
     TracksDao,
     LexicalDao,
     FsrsDao,
+    GrammarDao,
     InboxDao,
     SettingsDao,
   ],
@@ -39,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   Future<void> _createIndexes() async {
     await customStatement(
@@ -54,6 +60,19 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_inbox_track_proc ON inbox_items (track_id, is_processed)',
     );
+    await _createGrammarIndexes();
+  }
+
+  Future<void> _createGrammarIndexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_grammar_cards_due ON grammar_cards (track_id, is_active, due_at)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_grammar_logs_review ON grammar_review_logs (track_id, review_at)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_grammar_topics_track ON grammar_topics (track_id, state)',
+    );
   }
 
   @override
@@ -64,9 +83,13 @@ class AppDatabase extends _$AppDatabase {
         },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
-            // Clean reset for Schema v2 (multi-language track architecture).
+            // Clean reset for legacy pre-v2 databases.
             await customStatement('PRAGMA foreign_keys = OFF');
             for (final table in const [
+              'grammar_review_logs',
+              'grammar_cards',
+              'grammar_examples',
+              'grammar_topics',
               'fsrs_review_logs',
               'fsrs_cards',
               'state_transitions',
@@ -82,6 +105,13 @@ class AppDatabase extends _$AppDatabase {
             await m.createAll();
             await _createIndexes();
             await customStatement('PRAGMA foreign_keys = ON');
+          } else if (from < 3) {
+            // Non-destructive additive migration v2 -> v3.
+            await m.createTable(grammarTopics);
+            await m.createTable(grammarExamples);
+            await m.createTable(grammarCards);
+            await m.createTable(grammarReviewLogs);
+            await _createGrammarIndexes();
           }
         },
         beforeOpen: (details) async {

@@ -10,7 +10,7 @@ import 'package:profero/data/db/daos/settings_dao.dart';
 class BackupService {
   BackupService(this._db);
 
-  static const int backupVersion = 2;
+  static const int backupVersion = 3;
   final AppDatabase _db;
 
   Future<String> buildJsonSnapshot() async {
@@ -23,6 +23,10 @@ class BackupService {
     final logs = await _db.select(_db.fsrsReviewLogs).get();
     final inbox = await _db.select(_db.inboxItems).get();
     final settings = await _db.select(_db.appSettings).get();
+    final grammarTopics = await _db.select(_db.grammarTopics).get();
+    final grammarExamples = await _db.select(_db.grammarExamples).get();
+    final grammarCards = await _db.select(_db.grammarCards).get();
+    final grammarLogs = await _db.select(_db.grammarReviewLogs).get();
 
     final payload = {
       'backup_version': backupVersion,
@@ -38,6 +42,10 @@ class BackupService {
         'fsrs_review_logs': logs.map((e) => e.toJson()).toList(),
         'inbox_items': inbox.map((e) => e.toJson()).toList(),
         'app_settings': settings.map((e) => e.toJson()).toList(),
+        'grammar_topics': grammarTopics.map((e) => e.toJson()).toList(),
+        'grammar_examples': grammarExamples.map((e) => e.toJson()).toList(),
+        'grammar_cards': grammarCards.map((e) => e.toJson()).toList(),
+        'grammar_review_logs': grammarLogs.map((e) => e.toJson()).toList(),
       },
     };
 
@@ -75,7 +83,7 @@ class BackupService {
     return outFile;
   }
 
-  /// Atomically restores a versioned JSON backup (v2) inside a single SQLite transaction.
+  /// Atomically restores a versioned JSON backup (v2 or v3) inside a single SQLite transaction.
   Future<int> restoreJsonSnapshot(String rawJson) async {
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map) {
@@ -83,7 +91,7 @@ class BackupService {
     }
     final map = Map<String, dynamic>.from(decoded);
     final version = map['backup_version'];
-    if (version != backupVersion) {
+    if (version != 2 && version != backupVersion) {
       throw FormatException('Unsupported backup version: $version');
     }
     final rawTables = map['tables'];
@@ -119,9 +127,21 @@ class BackupService {
     final inbox = tableRows('inbox_items').map(InboxItem.fromJson).toList();
     final settings =
         tableRows('app_settings').map(AppSetting.fromJson).toList();
+    final grammarTopics =
+        tableRows('grammar_topics').map(GrammarTopic.fromJson).toList();
+    final grammarExamples =
+        tableRows('grammar_examples').map(GrammarExample.fromJson).toList();
+    final grammarCards =
+        tableRows('grammar_cards').map(GrammarCard.fromJson).toList();
+    final grammarLogs =
+        tableRows('grammar_review_logs').map(GrammarReviewLog.fromJson).toList();
 
     await _db.transaction(() async {
       await _db.customStatement('PRAGMA defer_foreign_keys = ON');
+      await _db.delete(_db.grammarReviewLogs).go();
+      await _db.delete(_db.grammarCards).go();
+      await _db.delete(_db.grammarExamples).go();
+      await _db.delete(_db.grammarTopics).go();
       await _db.delete(_db.fsrsReviewLogs).go();
       await _db.delete(_db.fsrsCards).go();
       await _db.delete(_db.stateTransitions).go();
@@ -166,6 +186,34 @@ class BackupService {
           settings,
           mode: InsertMode.insertOrReplace,
         );
+        if (grammarTopics.isNotEmpty) {
+          b.insertAll(
+            _db.grammarTopics,
+            grammarTopics,
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+        if (grammarExamples.isNotEmpty) {
+          b.insertAll(
+            _db.grammarExamples,
+            grammarExamples,
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+        if (grammarCards.isNotEmpty) {
+          b.insertAll(
+            _db.grammarCards,
+            grammarCards,
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+        if (grammarLogs.isNotEmpty) {
+          b.insertAll(
+            _db.grammarReviewLogs,
+            grammarLogs,
+            mode: InsertMode.insertOrReplace,
+          );
+        }
       });
     });
 

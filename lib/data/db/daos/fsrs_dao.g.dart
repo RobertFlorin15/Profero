@@ -11,6 +11,10 @@ mixin _$FsrsDaoMixin on DatabaseAccessor<AppDatabase> {
   $SessionsTable get sessions => attachedDatabase.sessions;
   $StateTransitionsTable get stateTransitions =>
       attachedDatabase.stateTransitions;
+  $GrammarTopicsTable get grammarTopics => attachedDatabase.grammarTopics;
+  $GrammarCardsTable get grammarCards => attachedDatabase.grammarCards;
+  $GrammarReviewLogsTable get grammarReviewLogs =>
+      attachedDatabase.grammarReviewLogs;
   FsrsDaoManager get managers => FsrsDaoManager(this);
 }
 
@@ -40,5 +44,14 @@ class FsrsDaoManager {
       $$StateTransitionsTableTableManager(
         _db.attachedDatabase,
         _db.stateTransitions,
+      );
+  $$GrammarTopicsTableTableManager get grammarTopics =>
+      $$GrammarTopicsTableTableManager(_db.attachedDatabase, _db.grammarTopics);
+  $$GrammarCardsTableTableManager get grammarCards =>
+      $$GrammarCardsTableTableManager(_db.attachedDatabase, _db.grammarCards);
+  $$GrammarReviewLogsTableTableManager get grammarReviewLogs =>
+      $$GrammarReviewLogsTableTableManager(
+        _db.attachedDatabase,
+        _db.grammarReviewLogs,
       );
 }

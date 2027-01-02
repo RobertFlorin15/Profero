@@ -200,3 +200,108 @@ class AppSettings extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+class GrammarTopics extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  TextColumn get canonical => text()();
+  TextColumn get title => text()();
+  TextColumn get cefrLevel => text().withDefault(const Constant(''))();
+  TextColumn get category => text().withDefault(const Constant('structure'))();
+  TextColumn get state =>
+      text().withDefault(const Constant('queued'))(); // 'queued' | 'studying' | 'applied'
+  TextColumn get formula => text().withDefault(const Constant(''))();
+  TextColumn get summary => text().withDefault(const Constant(''))();
+  TextColumn get contrastNote => text().withDefault(const Constant(''))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get stateChangedAt => dateTime()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {trackId, canonical},
+      ];
+}
+
+class GrammarExamples extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get topicId => integer().references(
+        GrammarTopics,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  TextColumn get kind =>
+      text().withDefault(const Constant('correct'))(); // 'correct' | 'contrast' | 'user_produced'
+  TextColumn get sentence => text()();
+  TextColumn get wrongSentence => text().nullable()();
+  TextColumn get translation => text().nullable()();
+  TextColumn get pronunciation => text().nullable()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  TextColumn get normalizedHash => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {topicId, normalizedHash},
+      ];
+}
+
+class GrammarCards extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get topicId => integer().references(
+        GrammarTopics,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  TextColumn get exerciseType =>
+      text().withDefault(const Constant('cloze'))(); // 'cloze' | 'conjugate' | 'transform' | 'error_fix'
+  TextColumn get prompt => text()();
+  TextColumn get cue => text().withDefault(const Constant(''))();
+  TextColumn get answer => text()();
+  TextColumn get pronunciation => text().nullable()();
+  TextColumn get translation => text().nullable()();
+  TextColumn get explanation => text().withDefault(const Constant(''))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get fsrsState =>
+      integer().withDefault(const Constant(1))(); // 1=learning 2=review 3=relearning
+  IntColumn get step => integer().nullable()();
+  RealColumn get stability => real().nullable()();
+  RealColumn get difficulty => real().nullable()();
+  DateTimeColumn get dueAt => dateTime()();
+  DateTimeColumn get lastReviewAt => dateTime().nullable()();
+  IntColumn get reviewCount => integer().withDefault(const Constant(0))();
+}
+
+class GrammarReviewLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get cardId => integer().references(
+        GrammarCards,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  IntColumn get topicId => integer().references(
+        GrammarTopics,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  TextColumn get trackId => text().references(
+        LanguageTracks,
+        #id,
+        onDelete: KeyAction.cascade,
+      )();
+  IntColumn get rating => integer()(); // 1=again 2=hard 3=good 4=easy
+  DateTimeColumn get reviewAt => dateTime()();
+  IntColumn get stateBefore => integer()();
+  RealColumn get stabilityAfter => real().nullable()();
+  RealColumn get difficultyAfter => real().nullable()();
+}

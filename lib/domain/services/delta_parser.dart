@@ -13,7 +13,7 @@ class DeltaParser {
     caseSensitive: false,
   );
   static final RegExp _sectionKeyPattern = RegExp(
-    r'new_items|promotions|interferences',
+    r'new_items|promotions|interferences|grammar_promotions|grammar_updates',
     caseSensitive: false,
   );
 
@@ -192,12 +192,120 @@ class DeltaParser {
       }
     }
 
+    final grammarPromotions = <GrammarPromotionDraft>[];
+    final rawGrammarPromotions = map['grammar_promotions'];
+    if (rawGrammarPromotions is List) {
+      for (final item in rawGrammarPromotions) {
+        if (item is! Map) continue;
+        final gp = Map<String, dynamic>.from(item);
+        final canonical = normalizeCanonical((gp['canonical'] ?? '').toString());
+        if (canonical.isEmpty) continue;
+        grammarPromotions.add(
+          GrammarPromotionDraft(
+            canonical: canonical,
+            userExample: (gp['user_example'] ?? '').toString().trim(),
+          ),
+        );
+      }
+    }
+
+    final grammarUpdates = <GrammarTopicDraft>[];
+    final rawGrammarUpdates = map['grammar_updates'];
+    if (rawGrammarUpdates is List) {
+      for (final item in rawGrammarUpdates) {
+        if (item is! Map) continue;
+        final g = Map<String, dynamic>.from(item);
+        final canonicalRaw = (g['canonical'] ?? g['title'] ?? '').toString().trim();
+        if (canonicalRaw.isEmpty) continue;
+        final canonical = normalizeCanonical(
+          canonicalRaw.replaceAll(RegExp(r'\s+'), '_'),
+        );
+        final title = (g['title'] ?? canonicalRaw).toString().trim();
+        final cefr = (g['cefr_level'] ?? g['level'] ?? '').toString().trim().toUpperCase();
+        final category = _normalizeGrammarCategory(g['category']?.toString());
+        final state = GrammarState.fromDb(g['state']?.toString()).dbValue;
+        final formula = (g['formula'] ?? '').toString().trim();
+        final summary = (g['summary'] ?? '').toString().trim();
+        final contrastNote = (g['contrast_note'] ?? '').toString().trim();
+
+        final examples = <GrammarExampleDraft>[];
+        final rawExamples = g['examples'];
+        if (rawExamples is List) {
+          for (final ex in rawExamples) {
+            if (ex is! Map) continue;
+            final em = Map<String, dynamic>.from(ex);
+            final sentence = (em['sentence'] ?? '').toString().trim();
+            if (sentence.isEmpty) continue;
+            final rawKind = (em['kind'] ?? 'correct').toString().trim().toLowerCase();
+            final kind = (rawKind == 'contrast' || rawKind == 'user_produced')
+                ? rawKind
+                : 'correct';
+            examples.add(
+              GrammarExampleDraft(
+                kind: kind,
+                sentence: sentence,
+                wrongSentence: _optionalString(em['wrong_sentence']),
+                translation: _optionalString(em['translation']),
+                pronunciation: _optionalString(em['pronunciation']),
+                note: (em['note'] ?? '').toString().trim(),
+              ),
+            );
+          }
+        }
+
+        final drills = <GrammarDrillDraft>[];
+        final rawDrills = g['drill_cards'];
+        if (rawDrills is List) {
+          for (final dr in rawDrills) {
+            if (dr is! Map) continue;
+            final dm = Map<String, dynamic>.from(dr);
+            final prompt = (dm['prompt'] ?? '').toString().trim();
+            final answer = (dm['answer'] ?? '').toString().trim();
+            if (prompt.isEmpty || answer.isEmpty) continue;
+            final exType = GrammarExerciseType.fromDb(
+              dm['exercise_type']?.toString(),
+            ).dbValue;
+            drills.add(
+              GrammarDrillDraft(
+                exerciseType: exType,
+                prompt: (exType == 'cloze' && !prompt.contains('_____'))
+                    ? _blankOut(prompt, answer)
+                    : prompt,
+                cue: (dm['cue'] ?? dm['hint'] ?? '').toString().trim(),
+                answer: answer,
+                pronunciation: _optionalString(dm['pronunciation']),
+                translation: _optionalString(dm['translation']),
+                explanation: (dm['explanation'] ?? dm['note'] ?? '').toString().trim(),
+              ),
+            );
+          }
+        }
+
+        grammarUpdates.add(
+          GrammarTopicDraft(
+            canonical: canonical,
+            title: title.isEmpty ? canonical : title,
+            cefrLevel: cefr,
+            category: category,
+            state: state,
+            formula: formula,
+            summary: summary,
+            contrastNote: contrastNote,
+            examples: examples,
+            drillCards: drills,
+          ),
+        );
+      }
+    }
+
     if (promotions.isEmpty &&
         newItems.isEmpty &&
         interferences.isEmpty &&
+        grammarPromotions.isEmpty &&
+        grammarUpdates.isEmpty &&
         processedInboxIds.isEmpty) {
       return const DeltaParseResult.err(
-        'JSON parsed, but contained no promotions, new items, interferences, or inbox IDs.',
+        'JSON parsed, but contained no promotions, new items, interferences, grammar updates, or inbox IDs.',
       );
     }
 
@@ -211,6 +319,8 @@ class DeltaParser {
         promotions: promotions,
         newItems: newItems,
         interferences: interferences,
+        grammarPromotions: grammarPromotions,
+        grammarUpdates: grammarUpdates,
       ),
       wasAutoRepaired: wasAutoRepaired,
     );
@@ -297,7 +407,7 @@ class DeltaParser {
     final firstBrace = cleaned.indexOf('{');
     final lastBrace = cleaned.lastIndexOf('}');
     final keyMatch = RegExp(
-      r'"?(?:schema_version|track_id|language|session_summary|processed_inbox_ids|promotions|new_items|interferences)"?\s*:',
+      r'"?(?:schema_version|track_id|language|session_summary|processed_inbox_ids|promotions|new_items|interferences|grammar_promotions|grammar_updates)"?\s*:',
     ).firstMatch(cleaned);
 
     if (keyMatch != null && (firstBrace == -1 || keyMatch.start < firstBrace)) {
@@ -329,7 +439,7 @@ class DeltaParser {
 
     s = s.replaceAllMapped(
       RegExp(
-        r'("(?:language|track_id|schema_version|base_phrasing|b2_original|translation|pronunciation|source_transfer|natural_target|note|register|category|initial_state|type)"\s*:\s*)(?=,|\r?\n\s*"|\})',
+        r'("(?:language|track_id|schema_version|base_phrasing|b2_original|translation|pronunciation|source_transfer|natural_target|note|register|category|initial_state|type|cefr_level|formula|summary|contrast_note|exercise_type|wrong_sentence)"\s*:\s*)(?=,|\r?\n\s*"|\})',
       ),
       (m) => '${m[1]}null',
     );
@@ -343,7 +453,7 @@ class DeltaParser {
 
     s = s.replaceAllMapped(
       RegExp(
-        r'("(?:schema_version|track_id|language|category|register|initial_state|type)"\s*:\s*"[^"\r\n,\}\]]+)(?=\s*(?:,|\r?\n|\}))',
+        r'("(?:schema_version|track_id|language|category|register|initial_state|type|cefr_level|exercise_type)"\s*:\s*"[^"\r\n,\}\]]+)(?=\s*(?:,|\r?\n|\}))',
       ),
       (m) => '${m[1]}"',
     );
@@ -469,5 +579,11 @@ class DeltaParser {
     if (cleaned == 'falso_amico') return 'false_friend';
     if (LanguageCatalog.interferenceTypes.contains(cleaned)) return cleaned;
     return 'preposition';
+  }
+
+  static String _normalizeGrammarCategory(String? raw) {
+    final cleaned = (raw ?? '').trim().toLowerCase().replaceAll(' ', '_');
+    if (LanguageCatalog.grammarCategories.contains(cleaned)) return cleaned;
+    return 'structure';
   }
 }

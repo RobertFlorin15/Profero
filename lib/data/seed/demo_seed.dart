@@ -12,6 +12,10 @@ import 'package:profero/data/db/daos/settings_dao.dart';
 Future<void> clearAllProferoData(AppDatabase db) async {
   await db.transaction(() async {
     await db.customStatement('PRAGMA defer_foreign_keys = ON');
+    await db.delete(db.grammarReviewLogs).go();
+    await db.delete(db.grammarCards).go();
+    await db.delete(db.grammarExamples).go();
+    await db.delete(db.grammarTopics).go();
     await db.delete(db.fsrsReviewLogs).go();
     await db.delete(db.fsrsCards).go();
     await db.delete(db.stateTransitions).go();
@@ -976,5 +980,505 @@ Future<void> seedDemoData(AppDatabase db) async {
             );
       }
     }
+
+    // Helper for seeding Grammar topics + contrast examples + varied FSRS drills
+    Future<void> insertGrammar({
+      required String trackId,
+      required String canonical,
+      required String title,
+      required String cefr,
+      required String category,
+      required String state,
+      required String formula,
+      required String summary,
+      required String contrastNote,
+      required int sortOrder,
+      required List<({String kind, String sentence, String? wrong, String? translation, String? pronunciation, String note})> examples,
+      required List<({String type, String prompt, String cue, String answer, String? pronunciation, String? translation, String explanation, int dueOffsetMinutes})> drills,
+    }) async {
+      final created = now.subtract(Duration(days: 12 - (sortOrder % 5)));
+      final topicId = await db.into(db.grammarTopics).insert(
+            GrammarTopicsCompanion.insert(
+              trackId: trackId,
+              canonical: canonical,
+              title: title,
+              cefrLevel: Value(cefr),
+              category: Value(category),
+              state: Value(state),
+              formula: Value(formula),
+              summary: Value(summary),
+              contrastNote: Value(contrastNote),
+              sortOrder: Value(sortOrder),
+              createdAt: created,
+              updatedAt: now.subtract(const Duration(days: 1)),
+              stateChangedAt: state == 'applied'
+                  ? now.subtract(const Duration(days: 2))
+                  : created,
+            ),
+          );
+      for (final ex in examples) {
+        await db.grammarDao.addExampleIfAbsent(
+          topicId: topicId,
+          kind: ex.kind,
+          sentence: ex.sentence,
+          wrongSentence: ex.wrong,
+          translation: ex.translation,
+          pronunciation: ex.pronunciation,
+          note: ex.note,
+          createdAt: created,
+        );
+      }
+      for (final dr in drills) {
+        await db.grammarDao.addDrillCardIfAbsent(
+          topicId: topicId,
+          trackId: trackId,
+          exerciseType: dr.type,
+          prompt: dr.prompt,
+          cue: dr.cue,
+          answer: dr.answer,
+          pronunciation: dr.pronunciation,
+          translation: dr.translation,
+          explanation: dr.explanation,
+          dueAt: now.add(Duration(minutes: dr.dueOffsetMinutes)),
+        );
+      }
+    }
+
+    // EN Grammar (Level Up: B2 -> C1)
+    await insertGrammar(
+      trackId: enTrackId,
+      canonical: 'negative_adverbial_inversion',
+      title: 'Negative Adverbial Inversion',
+      cefr: 'C1',
+      category: 'word_order',
+      state: 'studying',
+      formula: 'Never / Seldom / Not only + aux + S + V',
+      summary:
+          'Fronting a negative or restrictive adverbial forces subject-auxiliary inversion for crisp, emphatic editorial tone.',
+      contrastNote:
+          'Always invert the first auxiliary (or insert do/does/did) immediately after the fronted adverbial.',
+      sortOrder: 0,
+      examples: const [
+        (
+          kind: 'contrast',
+          sentence: 'Never have I seen such a clean migration.',
+          wrong: 'Never I have seen such a clean migration.',
+          translation: null,
+          pronunciation: null,
+          note: 'Auxiliary "have" moves before the subject.',
+        ),
+        (
+          kind: 'user_produced',
+          sentence: 'Not only did we ship on time, we also cut memory usage.',
+          wrong: null,
+          translation: null,
+          pronunciation: null,
+          note: 'Produced naturally in session.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'transform',
+          prompt: 'I had rarely encountered a more stubborn regression.',
+          cue: 'Start with "Rarely..."',
+          answer: 'Rarely had I encountered a more stubborn regression.',
+          pronunciation: null,
+          translation: null,
+          explanation: 'Move "had" before "I" after fronting "Rarely".',
+          dueOffsetMinutes: -20,
+        ),
+        (
+          type: 'error_fix',
+          prompt: 'Not only the API slowed down, it dropped packets.',
+          cue: 'Fix the inversion after "Not only"',
+          answer: 'Not only did the API slow down, it dropped packets.',
+          pronunciation: null,
+          translation: null,
+          explanation: 'Insert dummy auxiliary "did" and reset "slowed" to base form.',
+          dueOffsetMinutes: -10,
+        ),
+      ],
+    );
+
+    await insertGrammar(
+      trackId: enTrackId,
+      canonical: 'cleft_sentences',
+      title: 'It- & Wh-Cleft Sentences',
+      cefr: 'C1',
+      category: 'clause_linking',
+      state: 'applied',
+      formula: 'What + S + V + is / It is X that...',
+      summary:
+          'Splits a single clause to spotlight one piece of information with natural spoken or analytical emphasis.',
+      contrastNote:
+          'Prefer "What matters is..." over clunky fillers like "The thing that I want to say is...".',
+      sortOrder: 1,
+      examples: const [
+        (
+          kind: 'correct',
+          sentence: 'What threw us off was the silent schema mismatch.',
+          wrong: null,
+          translation: null,
+          pronunciation: null,
+          note: 'Focuses the cause at the end of the clause.',
+        ),
+        (
+          kind: 'user_produced',
+          sentence: 'It is consistency that beats intensity over six months.',
+          wrong: null,
+          translation: null,
+          pronunciation: null,
+          note: 'Used cleanly during voice retelling.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'transform',
+          prompt: 'The delayed feedback frustrates beginners most.',
+          cue: 'Rewrite as a Wh-cleft ("What...")',
+          answer: 'What frustrates beginners most is the delayed feedback.',
+          pronunciation: null,
+          translation: null,
+          explanation: 'Wh-cleft puts the new/key point after "is".',
+          dueOffsetMinutes: 1440 * 3,
+        ),
+      ],
+    );
+
+    await insertGrammar(
+      trackId: enTrackId,
+      canonical: 'mixed_conditionals',
+      title: 'Mixed Conditionals',
+      cefr: 'B2',
+      category: 'tense_aspect',
+      state: 'queued',
+      formula: 'If + past perfect, would + base verb',
+      summary:
+          'Links an unreal past condition to a present consequence (or a general trait to a past outcome).',
+      contrastNote:
+          'Do not mirror "would have" in the result clause when the consequence is true right now.',
+      sortOrder: 2,
+      examples: const [
+        (
+          kind: 'contrast',
+          sentence: 'If we had kept backups, we would not be scrambling now.',
+          wrong: 'If we had kept backups, we would not have scrambled now.',
+          translation: null,
+          pronunciation: null,
+          note: 'Present result uses "would + base verb".',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'cloze',
+          prompt: 'If I had taken Italian seriously at school, I _____ fluently today.',
+          cue: 'speak · present result',
+          answer: 'would speak',
+          pronunciation: null,
+          translation: null,
+          explanation: 'Past condition + present state = would + base verb.',
+          dueOffsetMinutes: 1440,
+        ),
+      ],
+    );
+
+    // IT Grammar (Reactivation: RO -> IT)
+    await insertGrammar(
+      trackId: itTrackId,
+      canonical: 'congiuntivo_presente',
+      title: 'Congiuntivo Presente',
+      cefr: 'B1',
+      category: 'mood_voice',
+      state: 'studying',
+      formula: 'penso / credo / benché + che + -i / -a',
+      summary:
+          'Required after verbs of opinion, doubt, emotion, and concessive connectors like benché or nonostante.',
+      contrastNote:
+          'RO: uses indicative after "cred că" — Italian switches to congiuntivo ("credo che sia", not "*è").',
+      sortOrder: 0,
+      examples: const [
+        (
+          kind: 'contrast',
+          sentence: 'Penso che tu abbia perfettamente ragione.',
+          wrong: 'Penso che hai perfettamente ragione.',
+          translation: 'I think you are completely right.',
+          pronunciation: null,
+          note: 'Opinion trigger "penso che" takes congiuntivo.',
+        ),
+        (
+          kind: 'correct',
+          sentence: 'Benché sia tardi, preferisco finire questa pagina.',
+          wrong: null,
+          translation: 'Although it is late, I prefer to finish this page.',
+          pronunciation: null,
+          note: 'Concessive "benché" always triggers congiuntivo.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'conjugate',
+          prompt: 'Credo che Marco _____ (essere) già partito.',
+          cue: 'essere · 3rd sg. congiuntivo presente',
+          answer: 'sia',
+          pronunciation: null,
+          translation: 'I believe Marco has already left.',
+          explanation: 'Belief verb "credo che" selects congiuntivo "sia".',
+          dueOffsetMinutes: -25,
+        ),
+        (
+          type: 'transform',
+          prompt: 'Anche se piove, usciamo lo stesso.',
+          cue: 'Replace "Anche se" with "Benché"',
+          answer: 'Benché piova, usciamo lo stesso.',
+          pronunciation: null,
+          translation: 'Even though it is raining, we are going out anyway.',
+          explanation: '"Benché" requires congiuntivo presente "piova".',
+          dueOffsetMinutes: -15,
+        ),
+        (
+          type: 'error_fix',
+          prompt: 'Non sono sicuro che lei capisce il contesto.',
+          cue: 'RO → IT mood trap',
+          answer: 'Non sono sicuro che lei capisca il contesto.',
+          pronunciation: null,
+          translation: "I'm not sure she understands the context.",
+          explanation: 'Uncertainty takes congiuntivo "capisca", not indicative "capisce".',
+          dueOffsetMinutes: -5,
+        ),
+      ],
+    );
+
+    await insertGrammar(
+      trackId: itTrackId,
+      canonical: 'periodo_ipotetico_3',
+      title: 'Periodo Ipotetico (III Tipo)',
+      cefr: 'B2',
+      category: 'mood_voice',
+      state: 'queued',
+      formula: 'Se + congiuntivo trapassato, cond. passato',
+      summary:
+          'Expresses unreal past conditions and hypothetical outcomes that never happened.',
+      contrastNote:
+          'RO: never use conditional in the "se" clause (*se avrei saputo) — always congiuntivo trapassato.',
+      sortOrder: 1,
+      examples: const [
+        (
+          kind: 'contrast',
+          sentence: 'Se lo avessi saputo, sarei venuto prima.',
+          wrong: 'Se lo avrei saputo, sarei venuto prima.',
+          translation: 'If I had known, I would have come earlier.',
+          pronunciation: null,
+          note: '"Se" takes congiuntivo trapassato, main clause takes condizionale passato.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'conjugate',
+          prompt: 'Se _____ (studiare) di più, avremmo passato l’esame.',
+          cue: 'studiare · 1st pl. cong. trapassato',
+          answer: 'avessimo studiato',
+          pronunciation: null,
+          translation: 'If we had studied more, we would have passed the exam.',
+          explanation: 'After "se" in type-3 conditionals, use congiuntivo trapassato.',
+          dueOffsetMinutes: 1440,
+        ),
+      ],
+    );
+
+    await insertGrammar(
+      trackId: itTrackId,
+      canonical: 'pronomi_combinati',
+      title: 'Pronomi Combinati',
+      cefr: 'B2',
+      category: 'pronouns',
+      state: 'studying',
+      formula: 'mi/ti/gli/ci/vi → me/te/glie/ce/ve + lo/la/li/le/ne',
+      summary:
+          'Combines an indirect object pronoun with a direct object pronoun or "ne"; indirect always comes first and shifts -i to -e.',
+      contrastNote:
+          'Unlike Romanian fused forms, Italian combines gli/le + lo/la into one word: "glielo / gliela".',
+      sortOrder: 2,
+      examples: const [
+        (
+          kind: 'correct',
+          sentence: 'Te lo spiego subito appena arrivo.',
+          wrong: null,
+          translation: "I'll explain it to you right away when I arrive.",
+          pronunciation: null,
+          note: 'ti + lo → te lo.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'cloze',
+          prompt: 'Hai visto il mio quaderno? Puoi _____ subito?',
+          cue: 'pass it to me · mi + lo (attached)',
+          answer: 'passarmelo',
+          pronunciation: null,
+          translation: 'Have you seen my notebook? Can you pass it to me right away?',
+          explanation: 'mi + lo attaches to the infinitive as "-melo".',
+          dueOffsetMinutes: -8,
+        ),
+      ],
+    );
+
+    await insertGrammar(
+      trackId: itTrackId,
+      canonical: 'stare_gerundio',
+      title: 'Stare + Gerundio',
+      cefr: 'A2',
+      category: 'tense_aspect',
+      state: 'applied',
+      formula: 'stare (pres./impf.) + V-ando / -endo',
+      summary:
+          'Highlights an action actively unfolding at the exact moment of speech, sharper than simple present.',
+      contrastNote:
+          'Cannot be used with stative verbs (*sto sapendo) or repeated habits (*sto andando in palestra ogni lunedì).',
+      sortOrder: 3,
+      examples: const [
+        (
+          kind: 'user_produced',
+          sentence: 'Sto leggendo un saggio molto interessante sull’architettura.',
+          wrong: null,
+          translation: 'I am reading a very interesting essay on architecture.',
+          pronunciation: null,
+          note: 'Ongoing activity in progress.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'cloze',
+          prompt: 'Scusa, non posso rispondere ora: _____ un caffè con Luca.',
+          cue: 'bere · in progress right now',
+          answer: 'sto bevendo',
+          pronunciation: null,
+          translation: "Sorry, I can't answer right now: I'm having a coffee with Luca.",
+          explanation: 'Use irregular gerund stem "bev-" → "sto bevendo".',
+          dueOffsetMinutes: 1440 * 4,
+        ),
+      ],
+    );
+
+    // JA Grammar (Beginner: A0 -> A2, non-Latin)
+    await insertGrammar(
+      trackId: jaTrackId,
+      canonical: 'te_mo_ii_desu_ka',
+      title: 'Polite Permission 〜てもいいですか',
+      cefr: 'A1',
+      category: 'politeness',
+      state: 'studying',
+      formula: 'V-て + もいいですか',
+      summary:
+          'Polite everyday structure for asking permission in shops, museums, trains, or cafes.',
+      contrastNote:
+          'Remember consonant sound changes in the -te form (e.g., 撮る → 撮って, not *撮るて).',
+      sortOrder: 0,
+      examples: const [
+        (
+          kind: 'contrast',
+          sentence: 'ここで写真を撮ってもいいですか？',
+          wrong: 'ここで写真を撮るてもいいですか？',
+          translation: 'May I take a photo here?',
+          pronunciation: 'koko de shashin o totte mo ii desu ka?',
+          note: 'Godan verb 撮る (toru) becomes 撮って (totte).',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'error_fix',
+          prompt: 'ここで写真を撮るてもいいですか？',
+          cue: 'Fix the -te form of 撮る (toru)',
+          answer: 'ここで写真を撮ってもいいですか？',
+          pronunciation: 'koko de shashin o totte mo ii desu ka?',
+          translation: 'May I take a photo here?',
+          explanation: 'る-ending godan verb 撮る conjugates to 撮って before もいいですか.',
+          dueOffsetMinutes: -18,
+        ),
+        (
+          type: 'conjugate',
+          prompt: '窓を_____もいいですか？ (開ける)',
+          cue: '開ける (akeru) · -te form',
+          answer: '開けて',
+          pronunciation: 'akete',
+          translation: 'May I open the window?',
+          explanation: 'Ichidan verb 開ける drops る and adds て.',
+          dueOffsetMinutes: -8,
+        ),
+      ],
+    );
+
+    await insertGrammar(
+      trackId: jaTrackId,
+      canonical: 'tai_desu',
+      title: 'Wanting to Do 〜たいです',
+      cefr: 'A1',
+      category: 'clause_linking',
+      state: 'queued',
+      formula: 'V-stem + たいです',
+      summary:
+          'Expresses the speaker’s own desire to do an action. Conjugates like an i-adjective.',
+      contrastNote:
+          'Use only for your own desires (or direct questions), not third-person statements.',
+      sortOrder: 1,
+      examples: const [
+        (
+          kind: 'correct',
+          sentence: '来月、京都に行きたいです。',
+          wrong: null,
+          translation: 'I want to go to Kyoto next month.',
+          pronunciation: 'raigetsu, Kyōto ni ikitai desu.',
+          note: '行き (iki) + たいです.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'cloze',
+          prompt: '京都でラーメンを_____です。',
+          cue: '食べる (taberu) · want to eat',
+          answer: '食べたい',
+          pronunciation: 'tabetai',
+          translation: 'I want to eat ramen in Kyoto.',
+          explanation: 'Drop る from 食べる and attach たい.',
+          dueOffsetMinutes: 1440,
+        ),
+      ],
+    );
+
+    await insertGrammar(
+      trackId: jaTrackId,
+      canonical: 'particles_wa_ga',
+      title: 'Particles は vs が',
+      cefr: 'A1',
+      category: 'particles_cases',
+      state: 'queued',
+      formula: 'Topic + は · New / Focus subject + が',
+      summary:
+          'は frames what the sentence is about; が spotlights new information, question words, or existence/ability.',
+      contrastNote:
+          'Question words (誰, 何, どこ) take が, never は (*誰は来ましたか).',
+      sortOrder: 2,
+      examples: const [
+        (
+          kind: 'contrast',
+          sentence: '誰が来ましたか？',
+          wrong: '誰は来ましたか？',
+          translation: 'Who came?',
+          pronunciation: 'dare ga kimashita ka?',
+          note: 'Interrogative subjects always take が.',
+        ),
+      ],
+      drills: const [
+        (
+          type: 'cloze',
+          prompt: 'あそこに猫_____います。',
+          cue: 'particle marking newly noticed subject',
+          answer: 'が',
+          pronunciation: 'ga',
+          translation: 'There is a cat over there.',
+          explanation: 'Existence sentences with いる/ある introduce new subjects with が.',
+          dueOffsetMinutes: 1440 * 2,
+        ),
+      ],
+    );
   });
 }

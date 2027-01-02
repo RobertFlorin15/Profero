@@ -35,6 +35,7 @@ class TodayTelemetry {
     required this.conversionPct,
     required this.activeTrapsCount,
     required this.dueFsrsCount,
+    this.dueGrammarCount = 0,
     required this.last14Days,
     required this.heatmap84Days,
   });
@@ -43,6 +44,7 @@ class TodayTelemetry {
   final int conversionPct;
   final int activeTrapsCount;
   final int dueFsrsCount;
+  final int dueGrammarCount;
   final List<DayActivityPoint> last14Days;
   final List<int> heatmap84Days; // 84 values 0..4, oldest -> newest
 
@@ -51,6 +53,7 @@ class TodayTelemetry {
         conversionPct: 0,
         activeTrapsCount: 0,
         dueFsrsCount: 0,
+        dueGrammarCount: 0,
         last14Days: const [],
         heatmap84Days: List<int>.filled(84, 0),
       );
@@ -63,6 +66,9 @@ class TodayTelemetry {
     LexicalEntries,
     StateTransitions,
     Sessions,
+    GrammarTopics,
+    GrammarCards,
+    GrammarReviewLogs,
   ],
 )
 class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
@@ -225,9 +231,15 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
         (SELECT COUNT(*) FROM fsrs_review_logs WHERE track_id = ?) +
         (SELECT COUNT(*) FROM fsrs_cards WHERE track_id = ?) +
         (SELECT COUNT(*) FROM state_transitions) +
-        (SELECT COUNT(*) FROM sessions WHERE track_id = ?) AS tick
+        (SELECT COUNT(*) FROM sessions WHERE track_id = ?) +
+        (SELECT COUNT(*) FROM grammar_topics WHERE track_id = ?) +
+        (SELECT COUNT(*) FROM grammar_cards WHERE track_id = ?) +
+        (SELECT COUNT(*) FROM grammar_review_logs WHERE track_id = ?) AS tick
       ''',
       variables: [
+        Variable.withString(trackId),
+        Variable.withString(trackId),
+        Variable.withString(trackId),
         Variable.withString(trackId),
         Variable.withString(trackId),
         Variable.withString(trackId),
@@ -239,6 +251,9 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
         fsrsCards,
         stateTransitions,
         sessions,
+        grammarTopics,
+        grammarCards,
+        grammarReviewLogs,
       },
     ).watch();
 
@@ -294,6 +309,23 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
           ))
         .get();
 
+    final gLogs = await (select(grammarReviewLogs)
+          ..where(
+            (t) =>
+                t.trackId.equals(trackId) &
+                t.reviewAt.isBiggerOrEqualValue(eightyFourDaysAgo),
+          ))
+        .get();
+
+    final appliedGrammar = await (select(grammarTopics)
+          ..where(
+            (t) =>
+                t.trackId.equals(trackId) &
+                t.state.equals('applied') &
+                t.stateChangedAt.isBiggerOrEqualValue(eightyFourDaysAgo),
+          ))
+        .get();
+
     final trackSessions = await (select(sessions)
           ..where(
             (t) =>
@@ -307,6 +339,10 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
       final k = dayKey(l.reviewAt);
       reviewsByDay[k] = (reviewsByDay[k] ?? 0) + 1;
     }
+    for (final l in gLogs) {
+      final k = dayKey(l.reviewAt);
+      reviewsByDay[k] = (reviewsByDay[k] ?? 0) + 1;
+    }
 
     final sessionsByDay = <String, int>{};
     for (final s in trackSessions) {
@@ -317,6 +353,10 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
     final promoByDay = <String, int>{};
     for (final p in trackPromotions) {
       final k = dayKey(p.createdAt);
+      promoByDay[k] = (promoByDay[k] ?? 0) + 1;
+    }
+    for (final g in appliedGrammar) {
+      final k = dayKey(g.stateChangedAt);
       promoByDay[k] = (promoByDay[k] ?? 0) + 1;
     }
 
@@ -360,12 +400,17 @@ class FsrsDao extends DatabaseAccessor<AppDatabase> with _$FsrsDaoMixin {
 
     final dueQueue =
         await getDueQueue(trackId, dailyNewCap: dailyNewCap, now: now);
+    final dueGrammarQueue = await db.grammarDao.getDueGrammarQueue(
+      trackId,
+      now: now,
+    );
 
     return TodayTelemetry(
       activated30d: activated30d,
       conversionPct: conversionPct,
       activeTrapsCount: activeTraps,
-      dueFsrsCount: dueQueue.length,
+      dueFsrsCount: dueQueue.length + dueGrammarQueue.length,
+      dueGrammarCount: dueGrammarQueue.length,
       last14Days: last14Days,
       heatmap84Days: heatmap84Days,
     );

@@ -9,6 +9,7 @@ mixin _$SettingsDaoMixin on DatabaseAccessor<AppDatabase> {
   $LexicalEntriesTable get lexicalEntries => attachedDatabase.lexicalEntries;
   $InboxItemsTable get inboxItems => attachedDatabase.inboxItems;
   $SessionsTable get sessions => attachedDatabase.sessions;
+  $GrammarTopicsTable get grammarTopics => attachedDatabase.grammarTopics;
   SettingsDaoManager get managers => SettingsDaoManager(this);
 }
 
@@ -31,4 +32,6 @@ class SettingsDaoManager {
       $$InboxItemsTableTableManager(_db.attachedDatabase, _db.inboxItems);
   $$SessionsTableTableManager get sessions =>
       $$SessionsTableTableManager(_db.attachedDatabase, _db.sessions);
+  $$GrammarTopicsTableTableManager get grammarTopics =>
+      $$GrammarTopicsTableTableManager(_db.attachedDatabase, _db.grammarTopics);
 }
