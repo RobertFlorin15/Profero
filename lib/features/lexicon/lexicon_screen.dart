@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:profero/core/constants/system_prompts.dart';
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
 import 'package:profero/core/utils/canonical_normalizer.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/lexical_dao.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/features/lexicon/sheets/entry_detail_sheet.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
@@ -11,9 +13,11 @@ import 'package:profero/providers/app_providers.dart';
 class LexiconScreen extends ConsumerStatefulWidget {
   const LexiconScreen({
     super.key,
+    required this.track,
     required this.onReviewEntryCard,
   });
 
+  final LanguageTrack track;
   final ValueChanged<ReviewStartTarget> onReviewEntryCard;
 
   @override
@@ -30,6 +34,7 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
   bool _showFacetPanel = false;
   bool _showSearch = false;
   String _segment = 'passive';
+  bool _initializedDefaultSegment = false;
 
   @override
   void dispose() {
@@ -44,30 +49,85 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
 
   void _toggleSearch() {
     setState(() => _showSearch = !_showSearch);
-    // Closing the field must not leave an invisible query filtering the list.
     if (!_showSearch) {
       _searchCtrl.clear();
       ref.read(lexiconFilterProvider.notifier).setSearchQuery('');
     }
   }
 
+  List<_SegmentSpec> _buildSegments(LanguageTrack track, LexiconCounts counts) {
+    final scenario = track.learningScenario;
+    final list = <_SegmentSpec>[];
+    if (scenario == LearningScenario.beginner || counts.unknown > 0) {
+      list.add(_SegmentSpec(id: 'new', label: 'New', count: counts.unknown));
+    }
+    list.add(_SegmentSpec(id: 'passive', label: 'Passive', count: counts.passive));
+    list.add(_SegmentSpec(id: 'active', label: 'Active', count: counts.active));
+    if (scenario == LearningScenario.levelUp || counts.upgrades > 0) {
+      list.add(
+        _SegmentSpec(id: 'upgrades', label: 'Upgrades', count: counts.upgrades),
+      );
+    }
+    if (track.trackInterference || counts.interferences > 0) {
+      list.add(
+        _SegmentSpec(
+          id: 'trap',
+          label: track.interferencePairLabel,
+          count: counts.interferences,
+          leadingDotColor: ProferoColors.accentTerracotta,
+        ),
+      );
+    }
+    return list;
+  }
+
+  String _defaultSegmentFor(LanguageTrack track, LexiconCounts? counts) {
+    if (track.learningScenario == LearningScenario.beginner &&
+        (counts == null || counts.unknown > 0)) {
+      return 'new';
+    }
+    return 'passive';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(activeLanguageProvider);
-    final isIt = lang == 'it';
-    final counts = ref.watch(lexiconCountsProvider).value;
+    ref.listen<String?>(activeTrackIdProvider, (prev, next) {
+      if (prev != next && mounted) {
+        final nextTrack = ref.read(activeTrackProvider);
+        final nextCounts = ref.read(lexiconCountsProvider).value;
+        final nextSeg =
+            nextTrack != null ? _defaultSegmentFor(nextTrack, nextCounts) : 'passive';
+        _searchCtrl.clear();
+        setState(() {
+          _segment = nextSeg;
+          _showSearch = false;
+          _showFacetPanel = false;
+        });
+        ref.read(lexiconFilterProvider.notifier).clearAllFacets();
+        ref.read(lexiconFilterProvider.notifier).setSegment(nextSeg);
+      }
+    });
+
+    final track = widget.track;
+    final counts = ref.watch(lexiconCountsProvider).value ?? LexiconCounts.empty;
     final filter = ref.watch(lexiconFilterProvider);
     final items = ref.watch(filteredLexiconProvider).value ?? const [];
 
-    // Keep segment valid when toggling EN <-> IT
-    if (isIt && _segment == 'diffs') {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _selectSegment('passive'));
-    } else if (!isIt && _segment == 'trap') {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _selectSegment('passive'));
+    if (!_initializedDefaultSegment && ref.watch(lexiconCountsProvider).hasValue) {
+      _initializedDefaultSegment = true;
+      final desired = _defaultSegmentFor(track, counts);
+      if (desired != _segment) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _selectSegment(desired);
+        });
+      }
     }
 
-    final categories =
-        isIt ? ProferoDefaults.itCategories : ProferoDefaults.enCategories;
+    final segments = _buildSegments(track, counts);
+    final effectiveSegment = segments.any((s) => s.id == _segment)
+        ? _segment
+        : segments.first.id;
+    final categories = track.categoryOptions;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 4, 22, 0),
@@ -78,7 +138,8 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
             children: [
               Expanded(
                 child: Text(
-                  isIt ? 'Italian · RO → IT' : 'English B2 → C1',
+                  track.screenTitle,
+                  overflow: TextOverflow.ellipsis,
                   style: ProferoText.screenTitle,
                 ),
               ),
@@ -101,42 +162,41 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
           const SizedBox(height: 10),
 
           if (_showSearch) ...[
-          TextField(
-            autofocus: true,
-            controller: _searchCtrl,
-            onChanged: (v) =>
-                ref.read(lexiconFilterProvider.notifier).setSearchQuery(v),
-            style: const TextStyle(
-              fontSize: 13,
-              color: ProferoColors.textPrimary,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Search chunks, notes, books…',
-              isDense: true,
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                size: 16,
-                color: ProferoColors.textMicro,
+            TextField(
+              autofocus: true,
+              controller: _searchCtrl,
+              onChanged: (v) =>
+                  ref.read(lexiconFilterProvider.notifier).setSearchQuery(v),
+              style: const TextStyle(
+                fontSize: 13,
+                color: ProferoColors.textPrimary,
               ),
-              suffixIcon: _searchCtrl.text.isNotEmpty
-                  ? GestureDetector(
-                      onTap: () {
-                        _searchCtrl.clear();
-                        ref
-                            .read(lexiconFilterProvider.notifier)
-                            .setSearchQuery('');
-                      },
-                      child: const Icon(
-                        Icons.close_rounded,
-                        size: 15,
-                        color: ProferoColors.textMicro,
-                      ),
-                    )
-                  : null,
+              decoration: InputDecoration(
+                hintText: 'Search chunks, meanings, readings, notes…',
+                isDense: true,
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: 16,
+                  color: ProferoColors.textMicro,
+                ),
+                suffixIcon: _searchCtrl.text.isNotEmpty
+                    ? GestureDetector(
+                        onTap: () {
+                          _searchCtrl.clear();
+                          ref
+                              .read(lexiconFilterProvider.notifier)
+                              .setSearchQuery('');
+                        },
+                        child: const Icon(
+                          Icons.close_rounded,
+                          size: 15,
+                          color: ProferoColors.textMicro,
+                        ),
+                      )
+                    : null,
+              ),
             ),
-          ),
-
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
           ],
 
           if (_showFacetPanel) ...[
@@ -145,7 +205,7 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
               child: Row(
                 children: [
                   _FacetChip(
-                    label: 'Unknown',
+                    label: 'New',
                     active: filter.states.contains('unknown'),
                     onTap: () => ref
                         .read(lexiconFilterProvider.notifier)
@@ -202,7 +262,7 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                       ),
                     ),
                   ),
-                  ...ProferoDefaults.registers.map(
+                  ...LanguageCatalog.registers.map(
                     (r) => Padding(
                       padding: const EdgeInsets.only(right: 6),
                       child: _FacetChip(
@@ -228,36 +288,25 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                 bottom: BorderSide(color: ProferoColors.subtleBorder),
               ),
             ),
-            // Scrolls when large system fonts make the tabs wider than the screen.
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-              children: [
-                _SegmentBtn(
-                  label: 'Passive',
-                  count: counts?.passive ?? 0,
-                  active: _segment == 'passive',
-                  onTap: () => _selectSegment('passive'),
-                ),
-                _SegmentBtn(
-                  label: 'Active',
-                  count: counts?.active ?? 0,
-                  active: _segment == 'active',
-                  onTap: () => _selectSegment('active'),
-                ),
-                _SegmentBtn(
-                  label: isIt ? 'RO → IT' : 'C1 Diffs',
-                  count: (isIt ? counts?.interferences : counts?.c1Diffs) ?? 0,
-                  active: isIt ? _segment == 'trap' : _segment == 'diffs',
-                  leadingDotColor: isIt ? ProferoColors.accentTerracotta : null,
-                  onTap: () => _selectSegment(isIt ? 'trap' : 'diffs'),
-                ),
-              ],
-            ),
+                children: segments
+                    .map(
+                      (s) => _SegmentBtn(
+                        label: s.label,
+                        count: s.count,
+                        active: effectiveSegment == s.id,
+                        leadingDotColor: s.leadingDotColor,
+                        onTap: () => _selectSegment(s.id),
+                      ),
+                    )
+                    .toList(),
+              ),
             ),
           ),
 
-          if (isIt && _segment == 'trap') ...[
+          if (effectiveSegment == 'trap') ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -270,24 +319,9 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                 alignment: WrapAlignment.spaceBetween,
                 spacing: 10,
                 runSpacing: 4,
-                children: [
-                  _RadarCount(
-                    label: 'Falso Amico',
-                    value: counts?.interferenceByType['falso_amico'] ?? 0,
-                  ),
-                  _RadarCount(
-                    label: 'Prep',
-                    value: counts?.interferenceByType['preposition'] ?? 0,
-                  ),
-                  _RadarCount(
-                    label: 'Calque',
-                    value: counts?.interferenceByType['calque'] ?? 0,
-                  ),
-                  _RadarCount(
-                    label: 'Aux',
-                    value: counts?.interferenceByType['auxiliary'] ?? 0,
-                  ),
-                ],
+                children: _radarMetrics(counts.interferenceByType)
+                    .map((m) => _RadarCount(label: m.$1, value: m.$2))
+                    .toList(),
               ),
             ),
           ],
@@ -320,12 +354,13 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                         onTap: () => EntryDetailSheet.show(
                           context,
                           entryId: item.entry.id,
+                          track: track,
                           onReviewNow: () => widget.onReviewEntryCard(
                             ReviewStartTarget(entryId: item.entry.id),
                           ),
                         ),
                         behavior: HitTestBehavior.opaque,
-                        child: _buildEntryRow(item),
+                        child: _buildEntryRow(item, effectiveSegment, track),
                       );
                     },
                   ),
@@ -335,10 +370,34 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
     );
   }
 
-  Widget _buildEntryRow(LexicalEntryListItem item) {
+  List<(String, int)> _radarMetrics(Map<String, int> byType) {
+    const core = [
+      ('false_friend', 'False Friend'),
+      ('preposition', 'Prep'),
+      ('calque', 'Calque'),
+      ('auxiliary', 'Aux'),
+    ];
+    final items = <(String, int)>[
+      for (final c in core) (c.$2, byType[c.$1] ?? 0),
+    ];
+    for (final entry in byType.entries) {
+      if (core.any((c) => c.$1 == entry.key)) continue;
+      if (entry.value > 0) {
+        items.add((formatInterferenceType(entry.key), entry.value));
+      }
+    }
+    return items;
+  }
+
+  Widget _buildEntryRow(
+    LexicalEntryListItem item,
+    String segment,
+    LanguageTrack track,
+  ) {
     final e = item.entry;
-    if (_segment == 'diffs' && e.b2Original != null) {
-      // The note lives in the detail sheet, one tap away.
+    if (segment == 'upgrades' &&
+        e.basePhrasing != null &&
+        e.basePhrasing!.trim().isNotEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
@@ -348,7 +407,7 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '“${e.b2Original}”',
+                    '“${e.basePhrasing}”',
                     style: const TextStyle(
                       fontSize: 13,
                       color: ProferoColors.textMicro,
@@ -377,7 +436,7 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
       );
     }
 
-    if (_segment == 'trap' && e.isInterference) {
+    if (segment == 'trap' && e.isInterference) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 13),
         child: Column(
@@ -399,15 +458,18 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                 ),
                 const SizedBox(width: 8),
                 ProferoStateBadge(
-                  label: formatInterferenceType(e.interferenceType),
+                  label: formatInterferenceType(
+                    e.interferenceType,
+                    fallback: track.interferencePairLabel,
+                  ),
                   tone: BadgeTone.terra,
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            if (e.roSource != null && e.roSource!.isNotEmpty)
+            if (e.sourceTransfer != null && e.sourceTransfer!.isNotEmpty)
               Text(
-                e.roSource!,
+                e.sourceTransfer!,
                 style: const TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
@@ -427,9 +489,9 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
                       decoration: TextDecoration.lineThrough,
                     ),
                   ),
-                if (e.naturalIt != null && e.naturalIt!.isNotEmpty)
+                if (e.naturalTarget != null && e.naturalTarget!.isNotEmpty)
                   Text(
-                    e.naturalIt!,
+                    e.naturalTarget!,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -454,11 +516,18 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
       );
     }
 
-    // The tab already names the state, so badge only the exceptions.
-    final tabState =
-        _segment == 'active' ? 'active_used' : 'passive_recognized';
+    final tabState = switch (segment) {
+      'new' => 'unknown',
+      'active' => 'active_used',
+      _ => 'passive_recognized',
+    };
+    final hasReading =
+        e.pronunciation != null && e.pronunciation!.trim().isNotEmpty;
+    final hasTranslation =
+        e.translation != null && e.translation!.trim().isNotEmpty;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -477,8 +546,9 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
               if (e.isInterference || e.state != tabState) ...[
                 const SizedBox(width: 8),
                 ProferoStateBadge(
-                  label:
-                      e.isInterference ? 'RO → IT' : formatStateShort(e.state),
+                  label: e.isInterference
+                      ? track.interferencePairLabel
+                      : formatStateShort(e.state),
                   tone: e.isInterference ? BadgeTone.terra : BadgeTone.neutral,
                 ),
               ],
@@ -493,7 +563,29 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
               ),
             ],
           ),
-          if (item.primaryContext != null) ...[
+          if (hasReading) ...[
+            const SizedBox(height: 3),
+            Text(
+              e.pronunciation!,
+              style: ProferoText.mono(
+                size: 10.5,
+                color: ProferoColors.textMicro,
+              ),
+            ),
+          ],
+          if (hasTranslation) ...[
+            const SizedBox(height: 6),
+            Text(
+              e.translation!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: ProferoColors.textProse,
+              ),
+            ),
+          ] else if (item.primaryContext != null) ...[
             const SizedBox(height: 8),
             Text(
               item.primaryContext!.sentence,
@@ -519,6 +611,20 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
     if (diff.isNegative || diff.inHours < 1) return 'Due today';
     return 'Due in ${formatInterval(diff)}';
   }
+}
+
+class _SegmentSpec {
+  const _SegmentSpec({
+    required this.id,
+    required this.label,
+    required this.count,
+    this.leadingDotColor,
+  });
+
+  final String id;
+  final String label;
+  final int count;
+  final Color? leadingDotColor;
 }
 
 class _SegmentBtn extends StatelessWidget {

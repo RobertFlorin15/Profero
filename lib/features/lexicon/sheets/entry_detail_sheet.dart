@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
 import 'package:profero/core/utils/canonical_normalizer.dart';
 import 'package:profero/data/db/app_database.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/features/lexicon/sheets/edit_entry_sheet.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
@@ -12,15 +13,18 @@ class EntryDetailSheet extends ConsumerWidget {
   const EntryDetailSheet({
     super.key,
     required this.entryId,
+    required this.track,
     required this.onReviewNow,
   });
 
   final int entryId;
+  final LanguageTrack track;
   final VoidCallback onReviewNow;
 
   static Future<void> show(
     BuildContext context, {
     required int entryId,
+    required LanguageTrack track,
     required VoidCallback onReviewNow,
   }) {
     return showModalBottomSheet<void>(
@@ -30,6 +34,7 @@ class EntryDetailSheet extends ConsumerWidget {
       barrierColor: ProferoColors.sheetScrim,
       builder: (_) => EntryDetailSheet(
         entryId: entryId,
+        track: track,
         onReviewNow: onReviewNow,
       ),
     );
@@ -59,6 +64,7 @@ class EntryDetailSheet extends ConsumerWidget {
     final e = bundle.entry;
     final card = bundle.activeCard;
     final fmt = DateFormat('MMM dd');
+    final langCode = track.targetLangCode.toUpperCase();
 
     String? dateFor(String targetState) {
       final matches = bundle.transitions.where((t) => t.toState == targetState);
@@ -76,9 +82,12 @@ class EntryDetailSheet extends ConsumerWidget {
     final producedExample = bundle.examples
         .where((ex) => ex.kind == 'user_produced')
         .lastOrNull;
+    final hasMeaningOrReading =
+        (e.translation != null && e.translation!.trim().isNotEmpty) ||
+            (e.pronunciation != null && e.pronunciation!.trim().isNotEmpty);
 
     return ProferoSheetFrame(
-      title: 'ENTRY DETAIL · ${e.language.toUpperCase()}',
+      title: 'ENTRY DETAIL · $langCode',
       closeLabel: 'Close',
       maxHeightFactor: 0.92,
       footer: Row(
@@ -87,7 +96,8 @@ class EntryDetailSheet extends ConsumerWidget {
             flex: 10,
             child: ProferoSecondaryButton(
               label: 'Edit Entry',
-              onPressed: () => EditEntrySheet.show(context, entry: e),
+              onPressed: () =>
+                  EditEntrySheet.show(context, entry: e, track: track),
             ),
           ),
           const SizedBox(width: 8),
@@ -138,7 +148,7 @@ class EntryDetailSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()} · ID: ${e.language.toUpperCase()}_${e.id.toString().padLeft(3, '0')}',
+              '${formatCategoryLabel(e.category)} · ${e.register.toUpperCase()} · ID: ${langCode}_${e.id.toString().padLeft(3, '0')}',
               style: ProferoText.microLabel.copyWith(fontSize: 10),
             ),
 
@@ -163,7 +173,7 @@ class EntryDetailSheet extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _TimelineNode(
-                          label: 'Unknown',
+                          label: 'New',
                           date: unknownDate,
                           done: true,
                         ),
@@ -186,15 +196,61 @@ class EntryDetailSheet extends ConsumerWidget {
               ),
             ),
 
-            if (e.b2Original != null && e.b2Original!.isNotEmpty)
+            if (hasMeaningOrReading)
               _DetailSection(
-                label: 'B2 → C1 UPGRADE',
+                label: 'MEANING & READING',
+                child: _DetailBlock(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (e.pronunciation != null &&
+                          e.pronunciation!.trim().isNotEmpty)
+                        Text(
+                          e.pronunciation!,
+                          style: ProferoText.mono(
+                            size: 11,
+                            color: ProferoColors.textSecondary,
+                          ),
+                        ),
+                      if (e.translation != null &&
+                          e.translation!.trim().isNotEmpty) ...[
+                        if (e.pronunciation != null &&
+                            e.pronunciation!.trim().isNotEmpty)
+                          const SizedBox(height: 3),
+                        Text(
+                          '“${e.translation}”',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: ProferoColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                      if (e.note.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          e.note,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            height: 1.42,
+                            color: ProferoColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+
+            if (e.basePhrasing != null && e.basePhrasing!.trim().isNotEmpty)
+              _DetailSection(
+                label: '${track.levelRangeLabel.toUpperCase()} UPGRADE',
                 child: _DetailBlock(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '“${e.b2Original}”',
+                        '“${e.basePhrasing}”',
                         style: const TextStyle(
                           fontSize: 12.5,
                           color: ProferoColors.textMicro,
@@ -210,7 +266,7 @@ class EntryDetailSheet extends ConsumerWidget {
                           color: ProferoColors.accentSage,
                         ),
                       ),
-                      if (e.note.isNotEmpty) ...[
+                      if (e.note.isNotEmpty && !hasMeaningOrReading) ...[
                         const SizedBox(height: 4),
                         Text(
                           e.note,
@@ -228,14 +284,15 @@ class EntryDetailSheet extends ConsumerWidget {
 
             if (e.isInterference)
               _DetailSection(
-                label: 'RO → IT INTERFERENCE',
+                label: '${track.interferencePairLabel} INTERFERENCE',
                 child: _DetailBlock(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (e.roSource != null && e.roSource!.isNotEmpty)
+                      if (e.sourceTransfer != null &&
+                          e.sourceTransfer!.isNotEmpty)
                         Text(
-                          e.roSource!,
+                          e.sourceTransfer!,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -255,9 +312,10 @@ class EntryDetailSheet extends ConsumerWidget {
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
-                          if (e.naturalIt != null && e.naturalIt!.isNotEmpty)
+                          if (e.naturalTarget != null &&
+                              e.naturalTarget!.isNotEmpty)
                             Text(
-                              e.naturalIt!,
+                              e.naturalTarget!,
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
@@ -266,7 +324,7 @@ class EntryDetailSheet extends ConsumerWidget {
                             ),
                         ],
                       ),
-                      if (e.note.isNotEmpty) ...[
+                      if (e.note.isNotEmpty && !hasMeaningOrReading) ...[
                         const SizedBox(height: 4),
                         Text(
                           e.note,
@@ -290,7 +348,7 @@ class EntryDetailSheet extends ConsumerWidget {
                   children: [
                     if (sourceExample != null) ...[
                       Text(
-                        'SOURCE · ${(sourceExample.sourceBook ?? 'READING').toUpperCase()}',
+                        'SOURCE · ${(sourceExample.sourceLabel ?? 'PRACTICE').toUpperCase()}',
                         style: ProferoText.mono(
                           size: 9,
                           color: ProferoColors.textMicro,
@@ -300,7 +358,7 @@ class EntryDetailSheet extends ConsumerWidget {
                       Text(
                         sourceExample.sentence,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.5,
                           height: 1.45,
                           color: ProferoColors.textProse,
                         ),

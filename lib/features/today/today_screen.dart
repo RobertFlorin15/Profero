@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/fsrs_dao.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/features/today/widgets/activity_heatmap.dart';
 import 'package:profero/features/today/widgets/clipboard_banner.dart';
@@ -11,6 +13,7 @@ import 'package:profero/providers/app_providers.dart';
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({
     super.key,
+    required this.track,
     required this.onOpenFsrs,
     required this.onOpenInbox,
     required this.onCopyBrief,
@@ -19,6 +22,7 @@ class TodayScreen extends ConsumerWidget {
     required this.onDismissClipboard,
   });
 
+  final LanguageTrack track;
   final VoidCallback onOpenFsrs;
   final VoidCallback onOpenInbox;
   final VoidCallback onCopyBrief;
@@ -28,23 +32,14 @@ class TodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lang = ref.watch(activeLanguageProvider);
     final telemetryAsync = ref.watch(todayTelemetryProvider);
     final inboxCount = ref.watch(pendingInboxCountProvider).value ?? 0;
     final clipCandidate = ref.watch(clipboardCandidateProvider);
     final hasClip = clipCandidate != null;
 
-    final telemetry = telemetryAsync.value ??
-        TodayTelemetry(
-          activated30d: 0,
-          conversionPct: 0,
-          activeTrapsCount: 0,
-          dueFsrsCount: 0,
-          last14Days: const [],
-          heatmap84Days: List<int>.filled(84, 0),
-        );
-
-    final isIt = lang == 'it';
+    final telemetry = telemetryAsync.value ?? TodayTelemetry.empty();
+    final scenario = track.learningScenario;
+    final showTraps = track.trackInterference;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(22, 4, 22, 98),
@@ -59,10 +54,7 @@ class TodayScreen extends ConsumerWidget {
             ),
 
           // Hero activation metric
-          Text(
-            isIt ? 'REACTIVATED · 30 DAYS' : 'ACTIVATED · 30 DAYS',
-            style: ProferoText.microLabel,
-          ),
+          Text(scenario.heroMetricLabel, style: ProferoText.microLabel),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -120,7 +112,7 @@ class TodayScreen extends ConsumerWidget {
               ),
             ],
           ),
-          if (isIt) ...[
+          if (showTraps) ...[
             const SizedBox(height: 4),
             Row(
               children: [
@@ -144,7 +136,10 @@ class TodayScreen extends ConsumerWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const TextSpan(text: ' active RO → IT traps tracked'),
+                        TextSpan(
+                          text:
+                              ' active ${track.interferencePairLabel} traps tracked',
+                        ),
                       ],
                     ),
                   ),
@@ -158,7 +153,7 @@ class TodayScreen extends ConsumerWidget {
           // 14-day dot-matrix chart
           DotMatrixChart(
             points: telemetry.last14Days,
-            height: hasClip ? 58 : (isIt ? 68 : 80),
+            height: hasClip ? 58 : (showTraps ? 68 : 80),
           ),
 
           SizedBox(height: hasClip ? 12 : 14),
@@ -166,7 +161,7 @@ class TodayScreen extends ConsumerWidget {
           // 12-week monochrome heatmap
           ActivityHeatmap(
             levels84: telemetry.heatmap84Days,
-            rightLabel: isIt ? 'REACTIVATING' : 'CONSISTENT',
+            rightLabel: scenario.heatmapLabel,
             rows: hasClip ? 5 : 7,
           ),
 
@@ -186,9 +181,9 @@ class TodayScreen extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _StatCard(
-                  label: 'READEST INBOX',
+                  label: 'INBOX',
                   value: inboxCount,
-                  hint: 'Select →',
+                  hint: inboxCount == 0 ? 'Capture →' : 'Select →',
                   onTap: onOpenInbox,
                 ),
               ),

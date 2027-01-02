@@ -1,27 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:profero/core/constants/system_prompts.dart';
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
 import 'package:profero/core/utils/canonical_normalizer.dart';
 import 'package:profero/data/db/app_database.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
 
 class EditEntrySheet extends ConsumerStatefulWidget {
-  const EditEntrySheet({super.key, required this.entry});
+  const EditEntrySheet({
+    super.key,
+    required this.entry,
+    required this.track,
+  });
 
   final LexicalEntry entry;
+  final LanguageTrack track;
 
   static Future<void> show(
     BuildContext context, {
     required LexicalEntry entry,
+    required LanguageTrack track,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: ProferoColors.sheetScrim,
-      builder: (_) => EditEntrySheet(entry: entry),
+      builder: (_) => EditEntrySheet(entry: entry, track: track),
     );
   }
 
@@ -31,7 +38,9 @@ class EditEntrySheet extends ConsumerStatefulWidget {
 
 class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
   late final TextEditingController _displayCtrl;
-  late final TextEditingController _b2Ctrl;
+  late final TextEditingController _translationCtrl;
+  late final TextEditingController _pronunciationCtrl;
+  late final TextEditingController _baseCtrl;
   late final TextEditingController _noteCtrl;
   late String _state;
   late String _category;
@@ -42,7 +51,9 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
     super.initState();
     final e = widget.entry;
     _displayCtrl = TextEditingController(text: e.displayChunk);
-    _b2Ctrl = TextEditingController(text: e.b2Original ?? '');
+    _translationCtrl = TextEditingController(text: e.translation ?? '');
+    _pronunciationCtrl = TextEditingController(text: e.pronunciation ?? '');
+    _baseCtrl = TextEditingController(text: e.basePhrasing ?? '');
     _noteCtrl = TextEditingController(text: e.note);
     _state = e.state;
     _category = e.category;
@@ -52,7 +63,9 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
   @override
   void dispose() {
     _displayCtrl.dispose();
-    _b2Ctrl.dispose();
+    _translationCtrl.dispose();
+    _pronunciationCtrl.dispose();
+    _baseCtrl.dispose();
     _noteCtrl.dispose();
     super.dispose();
   }
@@ -63,10 +76,12 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
     await ref.read(databaseProvider).lexicalDao.updateEntryManual(
           entryId: widget.entry.id,
           displayChunk: chunk,
+          translation: _translationCtrl.text,
+          pronunciation: _pronunciationCtrl.text,
           category: _category,
           register: _register,
           note: _noteCtrl.text,
-          b2Original: widget.entry.language == 'en' ? _b2Ctrl.text : null,
+          basePhrasing: _baseCtrl.text,
           newState: _state,
         );
     if (!mounted) return;
@@ -74,17 +89,60 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
     showProferoToast(context, title: 'Entry updated');
   }
 
+  Future<void> _confirmDelete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('DELETE ENTRY', style: ProferoText.microLabel),
+        content: Text(
+          'Delete “${widget.entry.displayChunk}” and its FSRS card?',
+          style: const TextStyle(
+            fontSize: 13.5,
+            color: ProferoColors.textProse,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: ProferoColors.textSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(
+                color: ProferoColors.accentTerracotta,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref.read(databaseProvider).lexicalDao.deleteEntry(widget.entry.id);
+    if (!mounted) return;
+    Navigator.of(context).pop(); // close edit sheet
+    Navigator.of(context).maybePop(); // close detail sheet underneath
+    showProferoToast(context, title: 'Entry deleted');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isIt = widget.entry.language == 'it';
-    final categories =
-        isIt ? ProferoDefaults.itCategories : ProferoDefaults.enCategories;
+    final track = widget.track;
+    final categories = track.categoryOptions;
     if (!categories.contains(_category)) {
       _category = categories.first;
     }
+    final showBasePhrasing =
+        track.learningScenario == LearningScenario.levelUp ||
+            (widget.entry.basePhrasing?.trim().isNotEmpty ?? false);
 
     return ProferoSheetFrame(
-      title: 'EDIT ENTRY · ${widget.entry.language.toUpperCase()}',
+      title: 'EDIT ENTRY · ${track.targetLangCode.toUpperCase()}',
       footer: ProferoPrimaryButton(
         label: 'Save Changes',
         onPressed: _save,
@@ -93,11 +151,14 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('LEXICAL STATE (MANUAL OVERRIDE)', style: ProferoText.microLabel),
+            const Text(
+              'LEXICAL STATE (MANUAL OVERRIDE)',
+              style: ProferoText.microLabel,
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
-                ('unknown', 'Unknown'),
+                ('unknown', 'New'),
                 ('passive_recognized', 'Passive'),
                 ('active_used', 'Active'),
               ].map((opt) {
@@ -126,7 +187,8 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
                         opt.$2,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                          fontWeight:
+                              active ? FontWeight.w600 : FontWeight.w500,
                           color: active
                               ? ProferoColors.amoled
                               : ProferoColors.textSecondary,
@@ -142,15 +204,56 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
             const SizedBox(height: 6),
             TextField(
               controller: _displayCtrl,
-              style: const TextStyle(color: ProferoColors.textPrimary, fontSize: 13.5),
+              style: const TextStyle(
+                color: ProferoColors.textPrimary,
+                fontSize: 13.5,
+              ),
             ),
-            if (!isIt) ...[
+            const SizedBox(height: 12),
+            const Text('TRANSLATION (OPTIONAL)', style: ProferoText.microLabel),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _translationCtrl,
+              style: const TextStyle(
+                color: ProferoColors.textProse,
+                fontSize: 13,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Meaning in ${track.nativeLangName}',
+              ),
+            ),
+            if (track.usesNonLatinScript ||
+                (widget.entry.pronunciation?.trim().isNotEmpty ?? false)) ...[
               const SizedBox(height: 12),
-              const Text('B2 ORIGINAL PHRASING', style: ProferoText.microLabel),
+              const Text(
+                'PRONUNCIATION / READING',
+                style: ProferoText.microLabel,
+              ),
               const SizedBox(height: 6),
               TextField(
-                controller: _b2Ctrl,
-                style: const TextStyle(color: ProferoColors.textProse, fontSize: 13),
+                controller: _pronunciationCtrl,
+                style: ProferoText.mono(
+                  size: 12.5,
+                  color: ProferoColors.textProse,
+                ),
+                decoration: const InputDecoration(
+                  hintText: 'e.g., romaji, pinyin, transliteration',
+                ),
+              ),
+            ],
+            if (showBasePhrasing) ...[
+              const SizedBox(height: 12),
+              Text(
+                'BASE PHRASING (${track.currentLevel.toUpperCase()})',
+                style: ProferoText.microLabel,
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _baseCtrl,
+                style: const TextStyle(
+                  color: ProferoColors.textProse,
+                  fontSize: 13,
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -164,12 +267,19 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
                 return GestureDetector(
                   onTap: () => setState(() => _category = c),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
-                      color: active ? ProferoColors.activeChip : Colors.transparent,
+                      color: active
+                          ? ProferoColors.activeChip
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(ProferoRadii.pill),
                       border: Border.all(
-                        color: active ? ProferoColors.strongBorder : ProferoColors.hairline,
+                        color: active
+                            ? ProferoColors.strongBorder
+                            : ProferoColors.hairline,
                       ),
                     ),
                     child: Text(
@@ -191,17 +301,24 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: ProferoDefaults.registers.map((r) {
+              children: LanguageCatalog.registers.map((r) {
                 final active = r == _register;
                 return GestureDetector(
                   onTap: () => setState(() => _register = r),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
-                      color: active ? ProferoColors.activeChip : Colors.transparent,
+                      color: active
+                          ? ProferoColors.activeChip
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(ProferoRadii.pill),
                       border: Border.all(
-                        color: active ? ProferoColors.strongBorder : ProferoColors.hairline,
+                        color: active
+                            ? ProferoColors.strongBorder
+                            : ProferoColors.hairline,
                       ),
                     ),
                     child: Text(
@@ -223,7 +340,31 @@ class _EditEntrySheetState extends ConsumerState<EditEntrySheet> {
             TextField(
               controller: _noteCtrl,
               maxLines: 3,
-              style: const TextStyle(color: ProferoColors.textProse, fontSize: 13),
+              style: const TextStyle(
+                color: ProferoColors.textProse,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 16),
+            GestureDetector(
+              onTap: _confirmDelete,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(ProferoRadii.pill),
+                  border: Border.all(color: const Color(0x66C98A7A)),
+                ),
+                alignment: Alignment.center,
+                child: const Text(
+                  'Delete Entry',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: ProferoColors.accentTerracotta,
+                  ),
+                ),
+              ),
             ),
           ],
         ),

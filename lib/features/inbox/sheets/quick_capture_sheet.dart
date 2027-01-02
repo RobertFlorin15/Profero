@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:profero/core/constants/system_prompts.dart';
+import 'package:profero/core/constants/language_catalog.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
+import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/inbox_dao.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/features/shared/profero_header.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
@@ -43,8 +45,8 @@ class QuickCaptureSheet extends ConsumerStatefulWidget {
 }
 
 class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
-  late String _lang;
-  late String _intent;
+  String? _selectedTrackId;
+  String? _intent;
   late final TextEditingController _sourceCtrl;
   late final TextEditingController _textCtrl;
   bool _selectForBrief = true;
@@ -52,14 +54,12 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
   @override
   void initState() {
     super.initState();
-    _lang = ref.read(activeLanguageProvider);
-    _intent = _intentsFor(_lang).first;
+    final active = ref.read(activeTrackProvider);
+    _selectedTrackId = active?.id;
+    _intent = active?.intentOptions.first;
     _sourceCtrl = TextEditingController(text: widget.initialSource ?? '');
     _textCtrl = TextEditingController(text: widget.initialText ?? '');
   }
-
-  List<String> _intentsFor(String lang) =>
-      lang == 'it' ? ProferoDefaults.itIntentOptions : ProferoDefaults.enIntentOptions;
 
   @override
   void dispose() {
@@ -68,19 +68,20 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save(LanguageTrack track) async {
     final text = _textCtrl.text.trim();
     if (text.isEmpty) return;
-    final book = _sourceCtrl.text.trim().isEmpty
-        ? 'Shared Capture'
+    final source = _sourceCtrl.text.trim().isEmpty
+        ? 'Quick Capture'
         : _sourceCtrl.text.trim();
+    final intent = _intent ?? track.intentOptions.first;
 
     await ref.read(databaseProvider).inboxDao.insertSingle(
           InboxInsertCandidate(
-            language: _lang,
+            trackId: track.id,
             text: text,
-            bookTitle: book,
-            intent: _intent,
+            sourceTitle: source,
+            intent: intent,
             sourceType: widget.fromShare ? 'share' : 'manual',
             isSelected: _selectForBrief,
           ),
@@ -92,18 +93,42 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
       title: 'Captured to Inbox',
       subtitle: _selectForBrief
           ? 'Selected automatically for next Session Brief.'
-          : 'Saved in ${_lang.toUpperCase()} Inbox.',
+          : 'Saved in ${track.targetLangName} Inbox.',
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final intents = _intentsFor(_lang);
+    final tracks = ref.watch(tracksStreamProvider).value ?? const <LanguageTrack>[];
+    if (tracks.isEmpty) {
+      return const ProferoSheetFrame(
+        title: 'QUICK CAPTURE',
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Text(
+            'Add a language track first.',
+            style: TextStyle(color: ProferoColors.textSecondary),
+          ),
+        ),
+      );
+    }
+
+    final track = tracks.firstWhere(
+      (t) => t.id == _selectedTrackId,
+      orElse: () => tracks.first,
+    );
+    final intents = track.intentOptions;
+    final effectiveIntent =
+        (_intent != null && intents.contains(_intent)) ? _intent! : intents.first;
+    final sourceHint = track.learningScenario == LearningScenario.beginner
+        ? 'e.g., Textbook · Podcast · Dialogue'
+        : 'e.g., Book · Essay · Podcast title';
+
     return ProferoSheetFrame(
-      title: 'SHARE TARGET · QUICK CAPTURE',
+      title: widget.fromShare ? 'SHARE TARGET · QUICK CAPTURE' : 'QUICK CAPTURE',
       footer: ProferoPrimaryButton(
         label: 'Save to Inbox',
-        onPressed: _save,
+        onPressed: () => _save(track),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -122,19 +147,19 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
                   Text(
                     widget.fromShare
                         ? 'Received via Android Share'
-                        : 'Manual sentence capture',
+                        : 'Manual phrase capture',
                     style: ProferoText.mono(
                       size: 10.5,
                       color: ProferoColors.textProse,
                     ),
                   ),
-                  LangSegmentedToggle(
-                    activeLanguage: _lang,
-                    compact: true,
+                  TrackPickerPill(
+                    tracks: tracks,
+                    selectedTrackId: track.id,
                     onChanged: (next) {
                       setState(() {
-                        _lang = next;
-                        _intent = _intentsFor(next).first;
+                        _selectedTrackId = next.id;
+                        _intent = next.intentOptions.first;
                       });
                     },
                   ),
@@ -148,7 +173,7 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
               spacing: 6,
               runSpacing: 6,
               children: intents.map((opt) {
-                final active = opt == _intent;
+                final active = opt == effectiveIntent;
                 return GestureDetector(
                   onTap: () => setState(() => _intent = opt),
                   child: Container(
@@ -182,7 +207,7 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
               }).toList(),
             ),
             const SizedBox(height: 14),
-            const Text('SOURCE / BOOK TITLE', style: ProferoText.microLabel),
+            const Text('SOURCE / TITLE', style: ProferoText.microLabel),
             const SizedBox(height: 6),
             TextField(
               controller: _sourceCtrl,
@@ -190,12 +215,10 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
                 fontSize: 13,
                 color: ProferoColors.textPrimary,
               ),
-              decoration: const InputDecoration(
-                hintText: 'e.g., The Economist · Aeon Essays',
-              ),
+              decoration: InputDecoration(hintText: sourceHint),
             ),
             const SizedBox(height: 12),
-            const Text('CAPTURED SENTENCE', style: ProferoText.microLabel),
+            const Text('CAPTURED PHRASE OR SENTENCE', style: ProferoText.microLabel),
             const SizedBox(height: 6),
             TextField(
               controller: _textCtrl,
@@ -206,7 +229,7 @@ class _QuickCaptureSheetState extends ConsumerState<QuickCaptureSheet> {
                 color: ProferoColors.textProse,
               ),
               decoration: const InputDecoration(
-                hintText: 'Paste full sentence or highlight...',
+                hintText: 'Paste phrase, dialogue line, or highlight...',
               ),
             ),
             const SizedBox(height: 12),

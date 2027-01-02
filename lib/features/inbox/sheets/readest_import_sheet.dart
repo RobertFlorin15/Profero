@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:profero/core/constants/system_prompts.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
 import 'package:profero/data/db/daos/inbox_dao.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/domain/services/readest_parser.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
@@ -49,9 +49,13 @@ class _ReadestImportSheetState extends ConsumerState<ReadestImportSheet> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialContent != null && widget.initialContent!.trim().isNotEmpty) {
+    if (widget.initialContent != null &&
+        widget.initialContent!.trim().isNotEmpty) {
       Future.microtask(
-        () => _parseRaw(widget.initialContent!, widget.initialFileName ?? 'shared_export'),
+        () => _parseRaw(
+          widget.initialContent!,
+          widget.initialFileName ?? 'shared_export',
+        ),
       );
     }
   }
@@ -89,14 +93,14 @@ class _ReadestImportSheetState extends ConsumerState<ReadestImportSheet> {
   }
 
   Future<void> _parseRaw(String content, String fileName) async {
+    final track = ref.read(activeTrackProvider);
+    if (track == null) return;
     final db = ref.read(databaseProvider);
-    final lang = ref.read(activeLanguageProvider);
-    final settings = await db.settingsDao.getSettings();
-    final existing = await db.inboxDao.getExistingHashesAndCfis(lang);
+    final existing = await db.inboxDao.getExistingHashesAndCfis(track.id);
     final parsed = ReadestParser.parse(
       content,
-      language: lang,
-      colorMap: settings.colorMapFor(lang),
+      defaultIntent: track.intentOptions.first,
+      colorMap: track.colorMap,
       existingKeys: existing,
       fileName: fileName,
     );
@@ -113,20 +117,20 @@ class _ReadestImportSheetState extends ConsumerState<ReadestImportSheet> {
 
   Future<void> _commit() async {
     final result = _result;
-    if (result == null) return;
+    final track = ref.read(activeTrackProvider);
+    if (result == null || track == null) return;
     final selected = result.highlights.where((h) => h.selected).toList();
     if (selected.isEmpty) return;
 
-    final lang = ref.read(activeLanguageProvider);
     final db = ref.read(databaseProvider);
     final inserted = await db.inboxDao.insertBatchDedup(
       selected
           .map(
             (h) => InboxInsertCandidate(
-              language: lang,
+              trackId: track.id,
               text: h.text,
-              bookTitle: h.bookTitle,
-              chapter: h.chapter,
+              sourceTitle: h.bookTitle,
+              section: h.chapter,
               cfi: h.cfi,
               rawColor: h.rawColor,
               intent: h.intent,
@@ -140,26 +144,21 @@ class _ReadestImportSheetState extends ConsumerState<ReadestImportSheet> {
     Navigator.of(context).pop();
     showProferoToast(
       context,
-      title: 'Readest highlights imported',
-      subtitle: '$inserted added to ${lang.toUpperCase()} Inbox.',
+      title: 'Captures imported',
+      subtitle: '$inserted added to ${track.targetLangName} Inbox.',
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(activeLanguageProvider);
-    final settings = ref.watch(settingsStreamProvider).value;
-    final colorMap = settings?.colorMapFor(lang) ??
-        (lang == 'it'
-            ? ProferoDefaults.defaultItColorMap
-            : ProferoDefaults.defaultEnColorMap);
-
+    final track = ref.watch(activeTrackProvider);
+    final colorMap = track?.colorMap ?? const <String, String>{};
     final result = _result;
     final selectedCount =
         result?.highlights.where((h) => h.selected).length ?? 0;
 
     return ProferoSheetFrame(
-      title: 'READEST EXPORT · IMPORT',
+      title: 'FILE / READEST · IMPORT',
       maxHeightFactor: 0.90,
       footer: result == null
           ? ProferoPrimaryButton(
@@ -168,8 +167,8 @@ class _ReadestImportSheetState extends ConsumerState<ReadestImportSheet> {
             )
           : ProferoPrimaryButton(
               label: selectedCount == 0
-                  ? 'Select highlights to import'
-                  : 'Import $selectedCount Highlight${selectedCount == 1 ? '' : 's'}',
+                  ? 'Select items to import'
+                  : 'Import $selectedCount Item${selectedCount == 1 ? '' : 's'}',
               onPressed: selectedCount > 0 ? _commit : null,
             ),
       child: SingleChildScrollView(
@@ -212,14 +211,17 @@ class _ReadestImportSheetState extends ConsumerState<ReadestImportSheet> {
                         ],
                       ),
                     ),
-                    ProferoStateBadge(label: lang.toUpperCase()),
+                    if (track != null)
+                      ProferoStateBadge(
+                        label: track.targetLangCode.toUpperCase(),
+                      ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
             ] else ...[
               const Text(
-                'Auto-detects Readest JSON (exact highlight colors & CFI) or Markdown/Plain Text exports, skipping duplicates automatically.',
+                'Auto-detects Readest JSON (exact highlight colors & CFI) or Markdown/Plain Text notes, skipping duplicates automatically.',
                 style: TextStyle(
                   fontSize: 12.5,
                   height: 1.5,

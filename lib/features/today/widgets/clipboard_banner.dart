@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
+import 'package:profero/data/db/app_database.dart';
+import 'package:profero/domain/models/track_extensions.dart';
 import 'package:profero/features/shared/profero_widgets.dart';
 import 'package:profero/providers/app_providers.dart';
 
-class ClipboardDetectedBanner extends StatelessWidget {
+class ClipboardDetectedBanner extends ConsumerWidget {
   const ClipboardDetectedBanner({
     super.key,
     required this.candidate,
@@ -16,20 +19,44 @@ class ClipboardDetectedBanner extends StatelessWidget {
   final VoidCallback onDismiss;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final d = candidate.delta;
+    final tracks = ref.watch(tracksStreamProvider).value ?? const <LanguageTrack>[];
+    LanguageTrack? resolvedTrack;
+    for (final t in tracks) {
+      if (t.id == d.trackId) {
+        resolvedTrack = t;
+        break;
+      }
+    }
+
+    final badgeLabel = resolvedTrack != null
+        ? resolvedTrack.targetLangCode.toUpperCase()
+        : (d.languageHint?.toUpperCase() ?? 'V${d.schemaVersion}');
+    final trapLabel = resolvedTrack != null && resolvedTrack.trackInterference
+        ? '${resolvedTrack.interferencePairLabel} trap'
+        : 'interference';
+
     final parts = <String>[];
     if (d.promotions.isNotEmpty) {
-      parts.add('${d.promotions.length} promotion${d.promotions.length == 1 ? '' : 's'}');
+      parts.add(
+        '${d.promotions.length} promotion${d.promotions.length == 1 ? '' : 's'}',
+      );
     }
     if (d.newItems.isNotEmpty) {
-      parts.add('${d.newItems.length} new chunk${d.newItems.length == 1 ? '' : 's'}');
+      parts.add(
+        '${d.newItems.length} new chunk${d.newItems.length == 1 ? '' : 's'}',
+      );
     }
     if (d.interferences.isNotEmpty) {
-      parts.add('${d.interferences.length} RO→IT trap${d.interferences.length == 1 ? '' : 's'}');
+      parts.add(
+        '${d.interferences.length} $trapLabel${d.interferences.length == 1 ? '' : 's'}',
+      );
     }
     if (d.processedInboxIds.isNotEmpty) {
-      parts.add('${d.processedInboxIds.length} inbox ID${d.processedInboxIds.length == 1 ? '' : 's'}');
+      parts.add(
+        '${d.processedInboxIds.length} inbox ID${d.processedInboxIds.length == 1 ? '' : 's'}',
+      );
     }
 
     return Container(
@@ -69,7 +96,7 @@ class ClipboardDetectedBanner extends StatelessWidget {
                   border: Border.all(color: ProferoColors.hairline),
                 ),
                 child: Text(
-                  d.language.toUpperCase(),
+                  badgeLabel,
                   style: const TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w600,
