@@ -36,8 +36,7 @@ class TrackSwitcherSheet extends ConsumerWidget {
           TrackSetupScreen.openCreate(context);
         },
       ),
-      child: Flexible(
-        child: ListView.separated(
+      child: ListView.separated(
           shrinkWrap: true,
           itemCount: tracks.length,
           separatorBuilder: (_, _) => const Divider(
@@ -162,7 +161,6 @@ class TrackSwitcherSheet extends ConsumerWidget {
               ),
             );
           },
-        ),
       ),
     );
   }

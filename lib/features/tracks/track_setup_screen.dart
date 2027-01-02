@@ -880,11 +880,14 @@ class _TrackSetupScreenState extends ConsumerState<TrackSetupScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
-                                    topic,
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      color: ProferoColors.textProse,
+                                  Flexible(
+                                    child: Text(
+                                      topic,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: ProferoColors.textProse,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 5),

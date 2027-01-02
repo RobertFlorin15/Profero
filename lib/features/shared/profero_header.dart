@@ -35,39 +35,45 @@ class ProferoHeader extends StatelessWidget {
               const Text('PROFERO', style: ProferoText.brandWordmark),
             ],
           ),
-          Row(
-            children: [
-              TrackSelectorPill(
-                track: activeTrack,
-                onTap: onOpenTrackSwitcher,
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: onOpenSettings,
-                behavior: HitTestBehavior.opaque,
-                child: Semantics(
-                  button: true,
-                  label: 'Settings',
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: ProferoColors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: ProferoColors.subtleBorder,
-                        width: 1,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: TrackSelectorPill(
+                    track: activeTrack,
+                    onTap: onOpenTrackSwitcher,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: onOpenSettings,
+                  behavior: HitTestBehavior.opaque,
+                  child: Semantics(
+                    button: true,
+                    label: 'Settings',
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: ProferoColors.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: ProferoColors.subtleBorder,
+                          width: 1,
+                        ),
                       ),
-                    ),
-                    child: const Icon(
-                      Icons.tune_rounded,
-                      size: 14,
-                      color: ProferoColors.textSecondary,
+                      child: const Icon(
+                        Icons.tune_rounded,
+                        size: 14,
+                        color: ProferoColors.textSecondary,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -121,14 +127,17 @@ class TrackSelectorPill extends StatelessWidget {
                   color: ProferoColors.textMuted,
                 ),
               ),
-              Text(
-                track.shortRangeLabel,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.3,
-                  color: ProferoColors.textProse,
-                  fontFeatures: ProferoText.tabular,
+              Flexible(
+                child: Text(
+                  track.shortRangeLabel,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.3,
+                    color: ProferoColors.textProse,
+                    fontFeatures: ProferoText.tabular,
+                  ),
                 ),
               ),
               const SizedBox(width: 3),

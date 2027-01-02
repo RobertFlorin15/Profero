@@ -94,9 +94,11 @@ class _LexiconScreenState extends ConsumerState<LexiconScreen> {
     ref.listen<String?>(activeTrackIdProvider, (prev, next) {
       if (prev != next && mounted) {
         final nextTrack = ref.read(activeTrackProvider);
-        final nextCounts = ref.read(lexiconCountsProvider).value;
-        final nextSeg =
-            nextTrack != null ? _defaultSegmentFor(nextTrack, nextCounts) : 'passive';
+        // Pass null counts because lexiconCountsProvider still holds the previous
+        // track's counts during this tick.
+        final nextSeg = nextTrack != null
+            ? _defaultSegmentFor(nextTrack, null)
+            : 'passive';
         _searchCtrl.clear();
         setState(() {
           _segment = nextSeg;
@@ -651,7 +653,7 @@ class _SegmentBtn extends StatelessWidget {
       fontFeatures: ProferoText.tabular,
     );
     return Padding(
-      padding: const EdgeInsets.only(right: 22),
+      padding: const EdgeInsets.only(right: 16),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
