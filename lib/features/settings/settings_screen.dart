@@ -275,7 +275,7 @@ class SettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'SQLite · ${stats?.totalTracks ?? 0} tracks · ${stats?.totalChunks ?? 0} chunks · ${stats?.totalInterferences ?? 0} traps · ${stats?.totalSessions ?? 0} sessions\nLast backup: $lastBackup · Local-first',
+                  'SQLite · ${stats?.totalTracks ?? 0} tracks · ${stats?.totalChunks ?? 0} chunks · ${stats?.totalGrammarTopics ?? 0} rules · ${stats?.totalInterferences ?? 0} traps · ${stats?.totalSessions ?? 0} sessions\nLast backup: $lastBackup · Local-first',
                   style: ProferoText.mono(
                     size: 10.5,
                     height: 1.55,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:profero/core/theme/profero_tokens.dart';
 
-/// Floating text-only 3-tab bottom navigation pill matching Altius & Profero contract.
+/// Floating text-only 4-tab bottom navigation pill matching Altius & Profero contract.
 class FloatingBottomNav extends StatelessWidget {
   const FloatingBottomNav({
     super.key,
@@ -12,7 +12,7 @@ class FloatingBottomNav extends StatelessWidget {
   final int activeIndex;
   final ValueChanged<int> onSelected;
 
-  static const _tabs = ['Today', 'Inbox', 'Lexicon'];
+  static const _tabs = ['Today', 'Inbox', 'Grammar', 'Lexicon'];
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class FloatingBottomNav extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
         child: Container(
-          padding: const EdgeInsets.all(5),
+          padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: ProferoColors.surface,
             borderRadius: BorderRadius.circular(ProferoRadii.pill),
@@ -35,7 +35,10 @@ class FloatingBottomNav extends StatelessWidget {
                   onTap: () => onSelected(idx),
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: active
                           ? ProferoColors.textPrimary
@@ -43,14 +46,19 @@ class FloatingBottomNav extends StatelessWidget {
                       borderRadius: BorderRadius.circular(ProferoRadii.pill),
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      _tabs[idx],
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                        color: active
-                            ? ProferoColors.amoled
-                            : ProferoColors.textSecondary,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _tabs[idx],
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight:
+                              active ? FontWeight.w600 : FontWeight.w500,
+                          color: active
+                              ? ProferoColors.amoled
+                              : ProferoColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),

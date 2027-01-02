@@ -9,8 +9,10 @@ import 'package:profero/data/db/app_database.dart';
 import 'package:profero/data/db/daos/fsrs_dao.dart';
 import 'package:profero/data/db/daos/settings_dao.dart';
 import 'package:profero/domain/services/delta_parser.dart';
+import 'package:profero/domain/services/fsrs_service.dart';
 import 'package:profero/domain/services/readest_parser.dart';
 import 'package:profero/features/fsrs/fsrs_review_screen.dart';
+import 'package:profero/features/grammar/grammar_screen.dart';
 import 'package:profero/features/handshake/sheets/json_import_sheet.dart';
 import 'package:profero/features/handshake/sheets/session_brief_sheet.dart';
 import 'package:profero/features/inbox/inbox_screen.dart';
@@ -191,13 +193,19 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   Future<void> _openFsrsQueue(LanguageTrack track) async {
-    final settings = await ref.read(databaseProvider).settingsDao.getSettings();
-    final queue = await ref.read(databaseProvider).fsrsDao.getDueQueue(
-          track.id,
-          dailyNewCap: settings.dailyNewCap,
-        );
+    final db = ref.read(databaseProvider);
+    final settings = await db.settingsDao.getSettings();
+    final lexicalQueue = await db.fsrsDao.getDueQueue(
+      track.id,
+      dailyNewCap: settings.dailyNewCap,
+    );
+    final grammarQueue = await db.grammarDao.getDueGrammarQueue(track.id);
     if (!mounted) return;
-    if (queue.isEmpty) {
+    final unified = <UnifiedReviewItem>[
+      ...lexicalQueue.map(LexicalReviewItem.new),
+      ...grammarQueue.map(GrammarReviewItem.new),
+    ];
+    if (unified.isEmpty) {
       showProferoToast(
         context,
         title: 'Queue clear',
@@ -208,7 +216,7 @@ class _AppShellState extends ConsumerState<AppShell>
     }
     final completed = await FsrsReviewScreen.open(
       context,
-      queue: queue,
+      queue: unified,
       track: track,
     );
     if (!mounted || completed == 0) return;
@@ -216,6 +224,39 @@ class _AppShellState extends ConsumerState<AppShell>
       context,
       title: 'Review complete',
       subtitle: '$completed card(s) scheduled with FSRS.',
+    );
+  }
+
+  Future<void> _openGrammarDrillQueue(
+    LanguageTrack track, {
+    int? topicId,
+  }) async {
+    final grammarQueue = await ref.read(databaseProvider).grammarDao.getDueGrammarQueue(
+          track.id,
+          topicId: topicId,
+          includeUpcomingForSingleTopic: topicId != null,
+        );
+    if (!mounted) return;
+    if (grammarQueue.isEmpty) {
+      showProferoToast(
+        context,
+        title: 'No drills available',
+        subtitle: topicId != null
+            ? 'Run Study with LLM or Edit to add drill cards.'
+            : 'No grammar drills are due right now.',
+      );
+      return;
+    }
+    final completed = await FsrsReviewScreen.open(
+      context,
+      queue: grammarQueue.map(GrammarReviewItem.new).toList(),
+      track: track,
+    );
+    if (!mounted || completed == 0) return;
+    showProferoToast(
+      context,
+      title: 'Drills complete',
+      subtitle: '$completed grammar drill(s) scheduled with FSRS.',
     );
   }
 
@@ -228,7 +269,9 @@ class _AppShellState extends ConsumerState<AppShell>
     await FsrsReviewScreen.open(
       context,
       queue: [
-        ReviewQueueItem(card: detail.activeCard!, entry: detail.entry),
+        LexicalReviewItem(
+          ReviewQueueItem(card: detail.activeCard!, entry: detail.entry),
+        ),
       ],
       track: track,
     );
@@ -289,6 +332,15 @@ class _AppShellState extends ConsumerState<AppShell>
                         onOpenQuickCapture: () =>
                             QuickCaptureSheet.show(context),
                         onCopyBrief: () => _copyBriefAndOpenSheet(activeTrack),
+                      ),
+                      GrammarScreen(
+                        track: activeTrack,
+                        onDrillAllDue: () =>
+                            _openGrammarDrillQueue(activeTrack),
+                        onDrillTopic: (topicId) => _openGrammarDrillQueue(
+                          activeTrack,
+                          topicId: topicId,
+                        ),
                       ),
                       LexiconScreen(
                         track: activeTrack,

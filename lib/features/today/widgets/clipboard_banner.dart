@@ -53,6 +53,16 @@ class ClipboardDetectedBanner extends ConsumerWidget {
         '${d.interferences.length} $trapLabel${d.interferences.length == 1 ? '' : 's'}',
       );
     }
+    if (d.grammarPromotions.isNotEmpty) {
+      parts.add(
+        '${d.grammarPromotions.length} grammar applied',
+      );
+    }
+    if (d.grammarUpdates.isNotEmpty) {
+      parts.add(
+        '${d.grammarUpdates.length} grammar rule${d.grammarUpdates.length == 1 ? '' : 's'}',
+      );
+    }
     if (d.processedInboxIds.isNotEmpty) {
       parts.add(
         '${d.processedInboxIds.length} inbox ID${d.processedInboxIds.length == 1 ? '' : 's'}',

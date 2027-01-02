@@ -134,9 +134,61 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
     showProferoToast(
       context,
       title: 'Committed to Profero',
-      subtitle:
-          '${summary.totalChanges} change(s) applied · ${summary.inboxArchived} capture(s) archived.',
+      subtitle: [
+        '${summary.totalChanges} change(s) applied',
+        if (summary.grammarDrillsAdded > 0)
+          '${summary.grammarDrillsAdded} drill card(s) added',
+        '${summary.inboxArchived} capture(s) archived.',
+      ].join(' · '),
     );
+  }
+
+  Future<void> _editGrammarPromotion(GrammarPromotionDraft gp) async {
+    final keyCtrl = TextEditingController(text: gp.canonical);
+    final exCtrl = TextEditingController(text: gp.userExample);
+    final ok = await _showMiniEditDialog(
+      title: 'EDIT GRAMMAR PROMOTION',
+      fields: [
+        ('CANONICAL KEY', keyCtrl, 1),
+        ('USER EXAMPLE', exCtrl, 3),
+      ],
+    );
+    if (ok) {
+      setState(() {
+        gp.canonical = keyCtrl.text.trim();
+        gp.userExample = exCtrl.text.trim();
+      });
+    }
+    keyCtrl.dispose();
+    exCtrl.dispose();
+  }
+
+  Future<void> _editGrammarTopic(GrammarTopicDraft g) async {
+    final titleCtrl = TextEditingController(text: g.title);
+    final formulaCtrl = TextEditingController(text: g.formula);
+    final summaryCtrl = TextEditingController(text: g.summary);
+    final contrastCtrl = TextEditingController(text: g.contrastNote);
+    final ok = await _showMiniEditDialog(
+      title: 'EDIT GRAMMAR RULE',
+      fields: [
+        ('TITLE', titleCtrl, 1),
+        ('FORMULA', formulaCtrl, 1),
+        ('SUMMARY', summaryCtrl, 3),
+        ('CONTRAST NOTE', contrastCtrl, 2),
+      ],
+    );
+    if (ok) {
+      setState(() {
+        g.title = titleCtrl.text.trim();
+        g.formula = formulaCtrl.text.trim();
+        g.summary = summaryCtrl.text.trim();
+        g.contrastNote = contrastCtrl.text.trim();
+      });
+    }
+    titleCtrl.dispose();
+    formulaCtrl.dispose();
+    summaryCtrl.dispose();
+    contrastCtrl.dispose();
   }
 
   Future<void> _editPromotion(PromotionDraft p) async {
@@ -506,6 +558,52 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
               ),
             ),
           ],
+          if (delta.grammarPromotions.isNotEmpty) ...[
+            const _GroupLabel(
+              color: ProferoColors.accentSage,
+              label: 'GRAMMAR APPLIED',
+            ),
+            ...delta.grammarPromotions.map(
+              (gp) => _DeltaRow(
+                checked: gp.selected,
+                onChanged: (v) => setState(() => gp.selected = v),
+                title: gp.canonical,
+                titleColor: ProferoColors.accentSage,
+                subtitle: gp.userExample.isNotEmpty
+                    ? '“${gp.userExample}”'
+                    : 'Produced accurately in session',
+                statusTag: _statusLabel(gp.dedupStatus),
+                onEdit: () => _editGrammarPromotion(gp),
+              ),
+            ),
+          ],
+          if (delta.grammarUpdates.isNotEmpty) ...[
+            const _GroupLabel(
+              color: ProferoColors.textPrimary,
+              label: 'GRAMMAR RULES & DRILLS',
+            ),
+            ...delta.grammarUpdates.map(
+              (g) => _DeltaRow(
+                checked: g.selected,
+                onChanged: (v) => setState(() => g.selected = v),
+                title: g.cefrLevel.isNotEmpty
+                    ? '${g.title} · ${g.cefrLevel}'
+                    : g.title,
+                titleColor: ProferoColors.textPrimary,
+                subtitle: [
+                  if (g.formula.isNotEmpty) g.formula,
+                  if (g.examples.isNotEmpty)
+                    '${g.examples.length} example${g.examples.length == 1 ? '' : 's'}',
+                  if (g.drillCards.isNotEmpty)
+                    '${g.drillCards.length} drill${g.drillCards.length == 1 ? '' : 's'}',
+                ].join(' · '),
+                statusTag: g.dedupStatus == DeltaDedupStatus.newEntry
+                    ? 'NEW'
+                    : _statusLabel(g.dedupStatus),
+                onEdit: () => _editGrammarTopic(g),
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -526,7 +624,12 @@ class _JsonImportSheetState extends ConsumerState<JsonImportSheet> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${delta.duplicateMergeCount} existing merged/relapsed · ${delta.processedInboxIds.length} capture(s) archived',
+                  [
+                    '${delta.duplicateMergeCount} updated',
+                    if (delta.selectedDrillCardCount > 0)
+                      '${delta.selectedDrillCardCount} drill card${delta.selectedDrillCardCount == 1 ? '' : 's'} scheduled',
+                    '${delta.processedInboxIds.length} archived',
+                  ].join(' · '),
                   style: ProferoText.mono(
                     size: 10.5,
                     color: ProferoColors.textSecondary,

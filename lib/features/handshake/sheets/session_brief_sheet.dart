@@ -183,6 +183,8 @@ class _SessionBriefSheetState extends ConsumerState<SessionBriefSheet> {
             runSpacing: 5,
             children: [
               _Pill('${_brief.targetCount} targets'),
+              if (_brief.grammarTargetCount > 0)
+                _Pill('${_brief.grammarTargetCount} grammar'),
               _Pill('${_brief.captureCount} captures'),
               _Pill('${_brief.topicCount} topics'),
               if (widget.track.trackInterference)
